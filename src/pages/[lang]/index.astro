@@ -1,0 +1,70 @@
+---
+import Base from '../../layouts/Base.astro';
+import { locales, messages, t, type Locale } from '../../i18n';
+import cityNames from '../../i18n/cities.json';
+import operators from '../../data/operators.json';
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+const locale = Astro.params.lang as Locale;
+const base = import.meta.env.BASE_URL;
+const clientConfig = {
+  locale,
+  base,
+  messages: { ...messages.en, ...messages[locale] },
+  cityNames,
+  operators,
+};
+---
+<Base locale={locale} title={`Sleeper Atlas · ${t(locale, 'site.tagline')}`}>
+  <div class="app">
+    <div id="map" class="map" role="application" aria-label={t(locale, 'site.tagline')}></div>
+
+    <aside class="panel" aria-live="polite">
+      <header class="panel-head">
+        <a class="brand" href={`${base}${locale}/`}>
+          <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><path d="M20.5 7.5a9 9 0 1 0 4 14.6A10.5 10.5 0 0 1 20.5 7.5z" fill="currentColor"/></svg>
+          Sleeper Atlas
+        </a>
+        <nav class="lang" aria-label="Language">
+          {locales.map((l) => (
+            <a href={`${base}${l}/`} data-lang={l} aria-current={l === locale ? 'true' : undefined} lang={l}>
+              {messages[l]['lang.name']}
+            </a>
+          ))}
+        </nav>
+      </header>
+
+      <div class="controls">
+        <label class="field">
+          <span>{t(locale, 'search.label')}</span>
+          <input id="city-input" type="search" list="city-list" autocomplete="off" placeholder={t(locale, 'search.placeholder')} />
+          <datalist id="city-list"></datalist>
+        </label>
+        <label class="field field-date">
+          <span>{t(locale, 'date.label')}</span>
+          <input id="date-input" type="date" />
+        </label>
+      </div>
+
+      <div id="view" class="view">
+        <p class="muted">{t(locale, 'loading')}</p>
+      </div>
+
+      <footer class="panel-foot">{t(locale, 'footer.data')}</footer>
+    </aside>
+
+    <div class="legend" aria-hidden="true">
+      <span><i class="dot before"></i>{t(locale, 'legend.before')}</span>
+      <span><i class="dot on"></i>{t(locale, 'legend.on')}</span>
+      <span><i class="dot after"></i>{t(locale, 'legend.after')}</span>
+    </div>
+  </div>
+
+  <script type="application/json" id="config" set:html={JSON.stringify(clientConfig)}></script>
+  <script>
+    import { start } from '../../lib/app';
+    start();
+  </script>
+</Base>

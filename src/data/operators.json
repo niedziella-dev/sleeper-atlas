@@ -1,0 +1,8 @@
+{
+  "_comment": "Hand-maintained extras per operator (ONTD agency_id). bookingUrl overrides the ONTD website; trafficUrl is the operator's own page for construction works and disruptions. Only add URLs that have been checked by hand.",
+  "ÖBB": {
+    "bookingUrl": "https://www.nightjet.com/",
+    "trafficUrl": "https://www.oebb.at/de/fahrplan/baustelleninformation",
+    "checked": "2026-12-08"
+  }
+}
