@@ -56,6 +56,10 @@ const meta = JSON.parse(await readFile(path.join(OUT, 'meta.json'), 'utf8'));
 const START = meta.start;
 const DAYS = meta.days;
 const stations = JSON.parse(await readFile(path.join(CACHE, 'ontd-stations.json'), 'utf8'));
+// Only legs that start or end in a hub (src/data/hubs.json) are kept: that covers day journeys between the
+// cities people plan with and the day train from a hub to a smaller town; keeping all legs between all
+// night-train towns triples the file (6.6 MB). --all keeps every leg.
+const HUBS = args.all ? null : new Set(JSON.parse(await readFile(path.join(ROOT, 'src/data/hubs.json'), 'utf8')).hubs);
 
 // ---------- dates ----------
 const DAY_MS = 86400000;
@@ -428,6 +432,7 @@ for (const feed of config.feeds) {
         for (let j = i + 1; j < seq.length; j++) {
           const b = seq[j];
           if (b.arr - a.dep > MAX_LEG_MIN || b.arr <= a.dep) break;
+          if (HUBS && !HUBS.has(a.city) && !HUBS.has(b.city)) continue;
           const pk = `${a.city}|${b.city}`, tk = `${a.dep}|${b.arr}`;
           if (!pairTimes.has(pk)) pairTimes.set(pk, new Map());
           const owner = pairTimes.get(pk).get(tk);
@@ -444,9 +449,17 @@ for (const feed of config.feeds) {
             legs.set(key, leg);
             nLegs++;
           }
-          // one entry per departure and arrival time: duplicate trips (other periods, other names) are merged
-          const prev = leg._times.get(tk);
-          leg._times.set(tk, prev ? { train: prev.train, p: mergePattern(prev.p, p) } : { train, p });
+          // one entry per departure and train number: duplicate trips (other periods, other names, a minute's
+          // difference in arrival) are merged; the arrival of the variant that runs on most days is kept
+          const num = /(\d+)\D*$/.exec(train)?.[1] ?? `@${b.arr}`;
+          const lk = `${a.dep}|${num}`;
+          const runs = (x) => x.split('1').length - 1;
+          const prev = leg._times.get(lk);
+          if (!prev) leg._times.set(lk, { train, p, arr: b.arr, n: runs(p) });
+          else {
+            const n = runs(p);
+            leg._times.set(lk, { train: prev.train, p: mergePattern(prev.p, p), arr: n > prev.n ? b.arr : prev.arr, n: Math.max(n, prev.n) });
+          }
           cities.add(a.city).add(b.city);
         }
       }
@@ -466,10 +479,7 @@ for (const feed of config.feeds) {
 const legsOut = [];
 for (const leg of legs.values()) {
   const times = [...leg._times]
-    .map(([k, { train, p }]) => {
-      const [dep, arr] = k.split('|');
-      return [hhmm(+dep), hhmm(+arr), train, { p: patternId(p) }];
-    })
+    .map(([k, { train, p, arr }]) => [hhmm(+k.split('|')[0]), hhmm(arr), train, { p: patternId(p) }])
     .filter((x) => patterns[x[3].p].includes('1') || patterns[x[3].p].includes('E'))
     .sort((a, b) => a[0].localeCompare(b[0]));
   delete leg._times;

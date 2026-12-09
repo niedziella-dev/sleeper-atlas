@@ -43,7 +43,7 @@
   "plusDay": "+{n} day",
   "duration": "{h} h {m} min",
   "weekday.short": "Mon,Tue,Wed,Thu,Fri,Sat,Sun",
-  "footer.data": "Timetables: Open Night Train Database by Back-on-Track (ODbL). Map: Natural Earth. Prototype, check times with the operator before you travel.",
+  "footer.data": "Timetables: Open Night Train Database by Back-on-Track (ODbL). Day trains: official timetables, sources and licences under Service status. Map: Natural Earth. Prototype, check times with the operator before you travel.",
   "loading": "Loading…",
   "error.data": "Could not load the timetable data.",
   "dest.departs": "Departs {date}",
@@ -108,7 +108,7 @@
   "station.to": "To {station}, not the central station",
   "conn.title": "No direct night train. {n} connections with one change:",
   "conn.none": "No direct night train, and no connection with one change near your date.",
-  "conn.hint": "With two night trains, or with a night train and a day train. Day trains are only included for selected routes, checked by hand.",
+  "conn.hint": "With two night trains, or a night train and a day train. Day trains come from the official timetables in the countries that are connected, otherwise from legs checked by hand. See Service status.",
   "conn.via": "Via {city}",
   "conn.sub": "Arrive {date} at {arr}",
   "conn.day": "A day in {city} (about {h} h)",
@@ -239,5 +239,7 @@
   "status.c.feedStale": "could not be updated, data from {date}",
   "status.c.feedOps": "operators: {ops}",
   "status.c.feedFail": "import failed: {names}",
-  "status.c.pill.feed": "Official timetable"
+  "status.c.pill.feed": "Official timetable",
+  "conn.feed": "official timetable, fetched {date}",
+  "guess.dayFeed": "The official timetable reaches {date}. Your travel day is later, so the times are a guess from the same weekdays before."
 }

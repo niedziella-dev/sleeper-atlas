@@ -35,6 +35,16 @@ jobs:
             const byPair = d.legs.map(l => ({ from: l.from, to: l.to, feed: l.feed, op: l.operator, st: l.fromStation + " → " + l.toStation, n: l.times.length, first: l.times.slice(0, 3).map(t => t.slice(0, 3).join(" ")) }));
             require("fs").writeFileSync("docs/feeds-report/legs.json", JSON.stringify(byPair, null, 0).replace(/},{/g, "},\n{"));
           '
+      - name: Sample raw rows (SNCF naming, NL duplicates)
+        run: |
+          for f in fr-sncf nl-openov; do
+            for t in routes.txt trips.txt stop_times.txt; do
+              echo "== $f $t" >> docs/feeds-report/samples.txt
+              unzip -p .cache/feeds/$f.zip "$t" | head -6 >> docs/feeds-report/samples.txt || true
+            done
+          done
+          unzip -p .cache/feeds/fr-sncf.zip trips.txt | grep -c . >> docs/feeds-report/samples.txt || true
+          unzip -p .cache/feeds/fr-sncf.zip trips.txt | awk -F, 'NR>1{print $NF}' | sort | uniq -c | sort -rn | head -5 >> docs/feeds-report/samples.txt || true
       - name: Commit report
         run: |
           git config user.name "github-actions[bot]"

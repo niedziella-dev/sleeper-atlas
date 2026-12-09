@@ -30,6 +30,15 @@ jobs:
       - run: npm ci
       - name: Fetch Open Night Train Database and build city files
         run: npm run data
+      # Official day-train timetables (scripts/feeds.json). The zip files are kept between runs and only
+      # downloaded again when the server says they changed. A feed that fails keeps its last good copy.
+      - uses: actions/cache@v4
+        with:
+          path: .cache/feeds
+          key: feeds-${{ github.run_id }}
+          restore-keys: feeds-
+      - name: Import official day-train timetables
+        run: npm run daytrains
       - name: Build site
         run: npm run build
         env:
