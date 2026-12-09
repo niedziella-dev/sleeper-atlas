@@ -1,5 +1,5 @@
 {
-  "_comment": "Hand-checked day trains between night-train hubs, used for connections with one change (night + day, day + night). times = [departure, arrival, train]. Legs with 'every' are frequent services: departures are estimated (approx) from first/last/every, or 06:00-20:00 hourly when first/last are unknown. ajc = covered by the Agreement on Journey Continuation (true/false), left out when not checked. Re-check each leg after timetable changes. fromStation/toStation = the stations used in the source.",
+  "_comment": "Hand-checked day trains between night-train hubs, used for connections with one change (night + day, day + night). times = [departure, arrival, train]. Legs with 'every' are frequent services: departures are estimated (approx) from first/last/every, or 06:00-20:00 hourly when first/last are unknown. ajc = covered by the Agreement on Journey Continuation (true/false), left out when not checked. Re-check each leg after timetable changes. fromStation/toStation = the stations used in the source. works = planned track works with rail replacement buses (from/to dates, text in en/da, source); shown when a day train falls inside the window.",
   "legs": [
     {
       "from": "innsbruck-at",
@@ -338,37 +338,37 @@
         [
           "06:13",
           "11:28",
-          "EC"
+          "RJ 383"
         ],
         [
           "08:13",
           "13:08",
-          "EC"
+          "ECE 391"
         ],
         [
           "10:13",
           "15:28",
-          "RJ"
+          "RJ 385"
         ],
         [
           "12:13",
           "17:06",
-          "EC"
+          "ECE 393"
         ],
         [
           "14:13",
           "19:03",
-          "EC"
+          "ECE 395"
         ],
         [
           "16:13",
           "21:01",
-          "EC"
+          "ECE 397"
         ],
         [
           "18:13",
           "22:56",
-          "EC"
+          "ECE 399"
         ]
       ],
       "ajc": true,
@@ -376,9 +376,166 @@
       "source": "https://udlandstog.dk/",
       "checked": "2026-12-09",
       "valid": "from 2026-12-13",
-      "note": "Replacement buses on parts of the line from about mid-March to mid-August 2027.",
       "fromStation": "København H",
-      "toStation": "Hamburg Hbf"
+      "toStation": "Hamburg Hbf",
+      "works": {
+        "from": "2027-03-15",
+        "to": "2027-08-15",
+        "en": "Rail replacement buses on part of the line Copenhagen–Hamburg from about mid-March to mid-August 2027 (track works). Sources disagree on exact dates and sections; check dsb.dk.",
+        "da": "Togbus på en del af strækningen København–Hamborg fra ca. midt i marts til midt i august 2027 (sporarbejde). Kilderne er uenige om præcise datoer og strækning; tjek dsb.dk.",
+        "source": "https://www.dsb.dk/trafikinformation/sporfornyelse/sporfornyelse-kh-hmb/"
+      }
+    },
+    {
+      "from": "hamburg-de",
+      "to": "kobenhavn-dk",
+      "operator": "DSB / DB",
+      "times": [
+        [
+          "07:04",
+          "11:47",
+          "ECE 398"
+        ],
+        [
+          "09:03",
+          "13:47",
+          "ECE 396"
+        ],
+        [
+          "10:47",
+          "15:47",
+          "ECE 394"
+        ],
+        [
+          "13:08",
+          "17:47",
+          "RJ 384"
+        ],
+        [
+          "14:52",
+          "19:47",
+          "ECE 392"
+        ],
+        [
+          "17:08",
+          "21:47",
+          "RJ 382"
+        ]
+      ],
+      "ajc": true,
+      "url": "https://www.dsb.dk/",
+      "source": "https://udlandstog.dk/hamborg-togene/",
+      "checked": "2026-12-09",
+      "valid": "from 2026-12-13",
+      "fromStation": "Hamburg Hbf",
+      "toStation": "København H",
+      "works": {
+        "from": "2027-03-15",
+        "to": "2027-08-15",
+        "en": "Rail replacement buses on part of the line Copenhagen–Hamburg from about mid-March to mid-August 2027 (track works). Sources disagree on exact dates and sections; check dsb.dk.",
+        "da": "Togbus på en del af strækningen København–Hamborg fra ca. midt i marts til midt i august 2027 (sporarbejde). Kilderne er uenige om præcise datoer og strækning; tjek dsb.dk.",
+        "source": "https://www.dsb.dk/trafikinformation/sporfornyelse/sporfornyelse-kh-hmb/"
+      }
+    },
+    {
+      "from": "kobenhavn-dk",
+      "to": "berlin-de",
+      "operator": "DSB / DB / ČD",
+      "times": [
+        [
+          "06:22",
+          "13:23",
+          "RJ"
+        ],
+        [
+          "10:22",
+          "17:24",
+          "RJ"
+        ]
+      ],
+      "ajc": true,
+      "url": "https://www.dsb.dk/",
+      "source": "https://nord-guide.com/copenhagen-to-berlin-train",
+      "checked": "2026-12-09",
+      "valid": "until 2026-12-12",
+      "note": "Times from the timetable until 12 December 2026. From 13 December the trains leave Copenhagen at 06:13 and 10:13; the Berlin arrival times are not checked yet.",
+      "fromStation": "København H",
+      "toStation": "Berlin Hbf",
+      "works": {
+        "from": "2027-03-15",
+        "to": "2027-08-15",
+        "en": "Rail replacement buses on part of the line Copenhagen–Hamburg from about mid-March to mid-August 2027 (track works). Sources disagree on exact dates and sections; check dsb.dk.",
+        "da": "Togbus på en del af strækningen København–Hamborg fra ca. midt i marts til midt i august 2027 (sporarbejde). Kilderne er uenige om præcise datoer og strækning; tjek dsb.dk.",
+        "source": "https://www.dsb.dk/trafikinformation/sporfornyelse/sporfornyelse-kh-hmb/"
+      },
+      "note_da": "Tider fra køreplanen til 12. december 2026. Fra 13. december kører togene fra København kl. 06:13 og 10:13; ankomsttiderne i Berlin er ikke tjekket endnu."
+    },
+    {
+      "from": "berlin-de",
+      "to": "kobenhavn-dk",
+      "operator": "DSB / DB / ČD",
+      "times": [
+        [
+          "10:34",
+          "17:38",
+          "RJ"
+        ],
+        [
+          "14:34",
+          "21:38",
+          "RJ"
+        ]
+      ],
+      "ajc": true,
+      "url": "https://www.dsb.dk/",
+      "source": "https://nord-guide.com/copenhagen-to-berlin-train",
+      "checked": "2026-12-09",
+      "valid": "until 2026-12-12",
+      "note": "Times from the timetable until 12 December 2026; not checked for 2027 yet.",
+      "fromStation": "Berlin Hbf",
+      "toStation": "København H",
+      "works": {
+        "from": "2027-03-15",
+        "to": "2027-08-15",
+        "en": "Rail replacement buses on part of the line Copenhagen–Hamburg from about mid-March to mid-August 2027 (track works). Sources disagree on exact dates and sections; check dsb.dk.",
+        "da": "Togbus på en del af strækningen København–Hamborg fra ca. midt i marts til midt i august 2027 (sporarbejde). Kilderne er uenige om præcise datoer og strækning; tjek dsb.dk.",
+        "source": "https://www.dsb.dk/trafikinformation/sporfornyelse/sporfornyelse-kh-hmb/"
+      },
+      "note_da": "Tider fra køreplanen til 12. december 2026; ikke tjekket for 2027 endnu."
+    },
+    {
+      "from": "kobenhavn-dk",
+      "to": "malmo-se",
+      "operator": "Øresundståg",
+      "every": 20,
+      "first": "05:00",
+      "last": "23:40",
+      "min": 40,
+      "ajc": false,
+      "url": "https://www.oresundstag.se/",
+      "source": "https://www.thelocal.dk/20260806/listed-every-international-train-route-from-denmark",
+      "checked": "2026-12-09",
+      "note": "Every 20 minutes, 35–40 minutes, no seat reservation. Øresundståg is not part of the AJC.",
+      "fromStation": "København H",
+      "toStation": "Malmö C",
+      "note_da": "Hvert 20. minut, 35–40 minutter, ingen pladsbillet. Øresundståg er ikke med i AJC."
+    },
+    {
+      "from": "malmo-se",
+      "to": "kobenhavn-dk",
+      "operator": "Øresundståg",
+      "every": 20,
+      "first": "05:00",
+      "last": "23:40",
+      "min": 40,
+      "ajc": false,
+      "url": "https://www.oresundstag.se/",
+      "source": "https://www.thelocal.dk/20260806/listed-every-international-train-route-from-denmark",
+      "checked": "2026-12-09",
+      "note": "Every 20 minutes, 35–40 minutes, no seat reservation. Øresundståg is not part of the AJC.",
+      "fromStation": "Malmö C",
+      "toStation": "København H",
+      "note_da": "Hvert 20. minut, 35–40 minutter, ingen pladsbillet. Øresundståg er ikke med i AJC."
     }
   ]
 }
