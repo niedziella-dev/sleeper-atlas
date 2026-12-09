@@ -318,6 +318,13 @@ function initMap() {
           paint: { 'line-color': ['get', 'color'], 'line-width': ['get', 'width'], 'line-opacity': ['get', 'opacity'], 'line-dasharray': [2, 2] },
         },
         {
+          // Invisible, larger hit area so the small dots are easy to hover and tap.
+          id: 'cities-hit',
+          type: 'circle',
+          source: 'cities',
+          paint: { 'circle-radius': ['max', ['+', ['get', 'r'], 4], 9], 'circle-opacity': 0, 'circle-color': '#000' },
+        },
+        {
           id: 'cities',
           type: 'circle',
           source: 'cities',
@@ -341,7 +348,7 @@ function initMap() {
 
   const hover = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 8, className: 'hover-pop' });
   let hoverId: string | number | undefined;
-  map.on('mousemove', 'cities', (e) => {
+  map.on('mousemove', 'cities-hit', (e) => {
     const f = e.features?.[0];
     if (!f) return;
     map.getCanvas().style.cursor = 'pointer';
@@ -352,14 +359,14 @@ function initMap() {
     else hover.remove();
     highlightRow(f.properties.id);
   });
-  map.on('mouseleave', 'cities', () => {
+  map.on('mouseleave', 'cities-hit', () => {
     map.getCanvas().style.cursor = '';
     if (hoverId !== undefined) map.setFeatureState({ source: 'cities', id: hoverId }, { hover: false });
     hoverId = undefined;
     hover.remove();
     highlightRow(null);
   });
-  map.on('click', 'cities', (e) => {
+  map.on('click', 'cities-hit', (e) => {
     const f = e.features?.[0];
     const id = f?.properties.id as string;
     if (!id) return;
@@ -488,10 +495,17 @@ function placeLabels() {
     if (!el.isConnected) layer.appendChild(el);
     el.className = `lbl k-${l.kind}`;
     const w = el.offsetWidth || cityName(l.id).length * 7, h = 16;
-    const x = p.x + (l.kind === 'stop' ? 12 : 7), y = p.y - h / 2;
-    const box: [number, number, number, number] = [x - 2, y - 1, x + w + 2, y + h + 1];
-    const hit = boxes.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1]);
+    const off = l.kind === 'stop' ? 12 : 7;
+    // try above, right, below, left (users prefer labels above the point)
+    const tries: [number, number][] = [[p.x - w / 2, p.y - off - h], [p.x + off, p.y - h / 2], [p.x - w / 2, p.y + off - 2], [p.x - off - w, p.y - h / 2]];
+    let x = 0, y = 0, box: [number, number, number, number] = [0, 0, 0, 0], hit = true;
+    for (const [tx, ty] of tries) {
+      x = tx; y = ty; box = [x - 2, y - 1, x + w + 2, y + h + 1];
+      hit = boxes.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1]);
+      if (!hit) break;
+    }
     if (hit && l.kind !== 'stop') continue;
+    boxes.push([p.x - 6, p.y - 6, p.x + 6, p.y + 6]);
     boxes.push(box);
     el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
     used.add(l.id);
@@ -569,7 +583,10 @@ function renderIntro() {
   setMapData(
     cities
       .filter((c) => c.dest)
-      .map((c, i) => cityFeature(c, { color: COLORS.accent, r: 2.5 + 6 * Math.sqrt(c.dest / maxDest), opacity: 0.85 }, i)),
+      .sort((a, b) => Number(HUB_RANK.has(a.id)) - Number(HUB_RANK.has(b.id)))
+      .map((c, i) => HUB_RANK.has(c.id)
+        ? cityFeature(c, { color: COLORS.accent, r: 5, opacity: 1 }, i)
+        : cityFeature(c, { color: '#5B6B80', r: 2.2, opacity: 0.55, sw: 0 }, i)),
     []
   );
   setLabels(hubLabels(new Set(), 0));
