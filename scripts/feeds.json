@@ -1,0 +1,169 @@
+{
+  "_comment": "Official day-train timetables (GTFS) imported by scripts/build-daytrains.mjs. One entry per feed; a country can have several. urls are tried in order. agencies.include / agencies.exclude are case-insensitive regexes on agency_name (only rail routes are read anyway: route_type 2 and 100-117 except 109 suburban). Where the feeds live comes from the Transitous feed list (CC0, github.com/public-transport/transitous/tree/main/feeds), checked 2026-12-09; the files are downloaded from the sources themselves. kind: official = published by the operator or a national access point; converted = official data converted to GTFS by a volunteer; community = built by volunteers from official data.",
+  "feeds": [
+    {
+      "id": "fr-sncf",
+      "country": "FR",
+      "name": "SNCF Voyageurs, Horaires SNCF (GTFS)",
+      "kind": "official",
+      "urls": [
+        "https://www.data.gouv.fr/api/1/datasets/r/9ae758ec-cd7a-40cd-a890-bb3963224942",
+        "https://eu.ftp.opendatasoft.com/sncf/plandata/Export_OpenData_SNCF_GTFS_NewTripId.zip"
+      ],
+      "page": "https://transport.data.gouv.fr/datasets/horaires-sncf",
+      "licence": "ODbL 1.0",
+      "attribution": "SNCF Voyageurs",
+      "transitous": "fr / horaires-sncf (Transitous uses a NeTEx copy; GTFS skipped there as 'netex is better')"
+    },
+    {
+      "id": "fi-digitraffic",
+      "country": "FI",
+      "name": "Fintraffic Digitraffic, passenger trains (GTFS)",
+      "kind": "official",
+      "urls": [
+        "https://rata.digitraffic.fi/api/v1/trains/gtfs-passenger-stops.zip"
+      ],
+      "headers": {
+        "Digitraffic-User": "sleeper-atlas"
+      },
+      "page": "https://www.digitraffic.fi/en/railway-traffic/",
+      "licence": "CC BY 4.0",
+      "attribution": "Fintraffic / digitraffic.fi"
+    },
+    {
+      "id": "no-vy",
+      "country": "NO",
+      "name": "Entur, Vy (GTFS)",
+      "kind": "official",
+      "urls": [
+        "https://storage.googleapis.com/marduk-production/outbound/gtfs/rb_vyg-aggregated-gtfs.zip"
+      ],
+      "page": "https://developer.entur.no/open-data/timetable",
+      "licence": "NLOD 2.0",
+      "attribution": "Entur"
+    },
+    {
+      "id": "no-sj",
+      "country": "NO",
+      "name": "Entur, SJ Nord (GTFS)",
+      "kind": "official",
+      "urls": [
+        "https://storage.googleapis.com/marduk-production/outbound/gtfs/rb_sjn-aggregated-gtfs.zip"
+      ],
+      "page": "https://developer.entur.no/open-data/timetable",
+      "licence": "NLOD 2.0",
+      "attribution": "Entur"
+    },
+    {
+      "id": "no-goahead",
+      "country": "NO",
+      "name": "Entur, Go-Ahead Nordic (GTFS)",
+      "kind": "official",
+      "urls": [
+        "https://storage.googleapis.com/marduk-production/outbound/gtfs/rb_goa-aggregated-gtfs.zip"
+      ],
+      "page": "https://developer.entur.no/open-data/timetable",
+      "licence": "NLOD 2.0",
+      "attribution": "Entur"
+    },
+    {
+      "id": "nl-openov",
+      "country": "NL",
+      "name": "OpenOV, Netherlands (GTFS)",
+      "kind": "official",
+      "urls": [
+        "https://gtfs.openov.nl/gtfs-rt/gtfs-openov-nl.zip"
+      ],
+      "page": "https://gtfs.openov.nl/",
+      "licence": "CC0 1.0",
+      "attribution": "OpenOV",
+      "transitous": "nl / OpenOV (drops Eurobahn and VIAS)"
+    },
+    {
+      "id": "be-sncb",
+      "country": "BE",
+      "name": "NMBS/SNCB (GTFS, data.belgianmobility.io)",
+      "kind": "official",
+      "urls": [
+        "https://api-management-discovery-production.azure-api.net/api/gtfs/feed/nmbssncb/static"
+      ],
+      "page": "https://data.belgianmobility.io/en/terms.html",
+      "licence": "CC BY 4.0",
+      "attribution": "Source: NMBS-SNCB – Open Data",
+      "note": "Anonymous quota 100 requests/day, 10/min (checked 2026-12-09)"
+    },
+    {
+      "id": "hr-hzpp",
+      "country": "HR",
+      "name": "HŽ Putnički prijevoz (GTFS)",
+      "kind": "official",
+      "urls": [
+        "https://www.hzpp.hr/api/v1/repository/download/852f76d2-8df3-4957-b30b-dc4b88b1caca"
+      ],
+      "page": "https://www.hzpp.hr/",
+      "licence": "CC0 1.0",
+      "attribution": "HŽ Putnički prijevoz"
+    },
+    {
+      "id": "ro-railway",
+      "country": "RO",
+      "name": "Romanian railway operators, Informatică Feroviară open data (GTFS)",
+      "kind": "converted",
+      "urls": [
+        "https://jbb.ghsq.de/gtfs/ro-railway.gtfs.zip"
+      ],
+      "page": "https://mobilitydatabase.org/feeds/gtfs/mdb-3236",
+      "licence": "OGL-ROU 1.0",
+      "attribution": "Informatică Feroviară (data.gov.ro), GTFS conversion by jbb.ghsq.de"
+    },
+    {
+      "id": "sk-zssk",
+      "country": "SK",
+      "name": "ŽSR / ZSSK timetable (GTFS)",
+      "kind": "official",
+      "urls": [
+        "https://www.zsr.sk/files/pre-cestujucich/cestovny-poriadok/gtfs/gtfs.zip",
+        "https://data.slovensko.sk/datasety/ebeeedf1-aca2-451a-bdc0-35d536714888"
+      ],
+      "page": "https://mobilitydatabase.org/feeds/gtfs/mdb-1832",
+      "licence": "CC0 1.0 / CC BY (sources disagree)",
+      "attribution": "Železnice Slovenskej republiky"
+    },
+    {
+      "id": "si-nap",
+      "country": "SI",
+      "name": "NAP Slovenia, national public transport (GTFS)",
+      "kind": "official",
+      "urls": [
+        "https://b2b.nap.si/data/b2b.gtfs"
+      ],
+      "page": "https://nap.si/en/datasets_details?id=6fc3966a-5e3f-cf10-1df3-70d3af14d03d",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "NAP / DRSI"
+    },
+    {
+      "id": "pl-trains",
+      "country": "PL",
+      "name": "Polish Trains (GTFS from PKP PLK data)",
+      "kind": "community",
+      "urls": [
+        "https://gtfs.kasznia.net/static/polish-trains.zip"
+      ],
+      "page": "https://gtfs.kasznia.net/",
+      "licence": "CC BY 4.0",
+      "attribution": "gtfs.kasznia.net, from PKP Polskie Linie Kolejowe data"
+    },
+    {
+      "id": "bg-bdz",
+      "country": "BG",
+      "name": "BDŽ (GTFS by livetransport.eu)",
+      "kind": "community",
+      "urls": [
+        "https://gtfs.livetransport.eu/gtfs/bdz.zip"
+      ],
+      "page": "https://livetransport.eu/",
+      "licence": "CC BY 4.0",
+      "attribution": "livetransport.eu"
+    }
+  ]
+}

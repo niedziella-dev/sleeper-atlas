@@ -10,3 +10,6 @@ public/data/trips.json
 public/data/agencies.json
 public/data/meta.json
 public/data/to/
+.cache/
+public/data/daytrains.json
+public/data/feeds.json
