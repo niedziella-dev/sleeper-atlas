@@ -45,5 +45,6 @@
   "weekday.short": "Mon,Tue,Wed,Thu,Fri,Sat,Sun",
   "footer.data": "Timetables: Open Night Train Database by Back-on-Track (ODbL). Map: Natural Earth. Prototype, check times with the operator before you travel.",
   "loading": "Loading…",
-  "error.data": "Could not load the timetable data."
+  "error.data": "Could not load the timetable data.",
+  "dest.departs": "Departs {date}"
 }

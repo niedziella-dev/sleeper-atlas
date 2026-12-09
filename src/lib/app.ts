@@ -310,7 +310,7 @@ async function renderFrom(from: string, refit = true) {
   const row = (r: (typeof rows)[number]) => {
     const o = r.best;
     const right = o
-      ? `${esc(o.dep.time)} → ${esc(o.dest.time)}<small>${esc(trips[o.dep.trip]?.train ?? '')} · ${esc(fmtDate(dateAt(o.depDay + o.dest.plus), { weekday: 'short', day: 'numeric', month: 'short' }))}</small>`
+      ? `${esc(o.dep.time)} → ${esc(o.dest.time)}${o.dest.plus ? `<span class="plus">+${o.dest.plus}</span>` : ''}<small>${esc(t('dest.departs', { date: fmtDate(dateAt(o.depDay), { weekday: 'short', day: 'numeric', month: 'short' }) }))} · ${esc(trips[o.dep.trip]?.train ?? '')}</small>`
       : '';
     return `<li><button class="dest" data-id="${r.city}">
       <span class="dot ${o ? o.cat : ''}" aria-label="${o ? esc(t('legend.' + o.cat)) : esc(t('legend.none'))}"></span>
