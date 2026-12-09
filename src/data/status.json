@@ -1,0 +1,7 @@
+{
+  "_comment": "Hand-checked status for trains whose open-data status is out of date. Keyed by trip id (as in trips.json). Shown instead of the data's own note. Re-check before each timetable change.",
+  "trips": {
+    "SJN 475": { "resumes": "2027-02-01", "en": "Suspended since an accident in autumn 2024 because of a shortage of locomotives. SJ Norge says the night train runs again from 1 February 2027.", "da": "Indstillet siden en ulykke i efteråret 2024 på grund af mangel på lokomotiver. SJ Norge skriver, at nattoget kører igen fra 1. februar 2027.", "source": "https://www.sj.no/rutetabell/nordlandsbanen/", "checked": "2026-12-09" },
+    "SJN 476": { "resumes": "2027-02-01", "en": "Suspended since an accident in autumn 2024 because of a shortage of locomotives. SJ Norge says the night train runs again from 1 February 2027.", "da": "Indstillet siden en ulykke i efteråret 2024 på grund af mangel på lokomotiver. SJ Norge skriver, at nattoget kører igen fra 1. februar 2027.", "source": "https://www.sj.no/rutetabell/nordlandsbanen/", "checked": "2026-12-09" }
+  }
+}

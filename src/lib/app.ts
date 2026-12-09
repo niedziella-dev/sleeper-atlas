@@ -20,6 +20,7 @@ type Config = {
   hubs: string[];
   stations: Record<string, Record<string, string>>;
   daylegs: DayLeg[];
+  status: Record<string, { resumes?: string; en: string; da?: string; source: string; checked: string }>;
 };
 type DayLeg = {
   from: string; to: string; operator: string; url: string; source: string; checked: string;
@@ -577,6 +578,111 @@ function renderIntro() {
   fit([[-11, 35], [32, 63]]);
 }
 
+
+// ---------- days with trains around the chosen date ----------
+// Does this train give a night's sleep to `dest` on `day`? (mode dep: leaves that day; arr: arrives that day)
+const runsFor = (dep: Departure, dest: Dest, day: number, mode: Mode = state.mode) => {
+  const s = dep.days[mode === 'arr' ? day - dest.plus : day];
+  return !!s && RUNS.has(s);
+};
+const countFrom = (deps: Departure[], day: number) => {
+  const set = new Set<string>();
+  for (const dep of deps) for (const d of dep.dest) if (d.sleep && runsFor(dep, d, day)) set.add(d.city);
+  return set.size;
+};
+const countTo = (arrs: Departure[], to: string, day: number) => {
+  const set = new Set<string>();
+  for (const a of arrs) if (a.from && a.dest.some((d) => d.city === to && d.sleep && runsFor(a, d, day))) set.add(a.from);
+  return set.size;
+};
+const countRoute = (deps: Departure[], to: string, day: number) => {
+  const set = new Set<string>();
+  for (const dep of deps) for (const d of dep.dest) if (d.city === to && runsFor(dep, d, day)) set.add(dep.trip);
+  return set.size;
+};
+// Nearest days with something, before and after the ±1-day window around `target`
+function nearestDays(count: (d: number) => number, target: number, limit = meta.days) {
+  let before: { day: number; n: number } | null = null, after: { day: number; n: number } | null = null;
+  for (let d = target - 2; d >= Math.max(0, target - limit); d--) { const n = count(d); if (n) { before = { day: d, n }; break; } }
+  for (let d = target + 2; d < Math.min(meta.days, target + limit); d++) { const n = count(d); if (n) { after = { day: d, n }; break; } }
+  return { before, after };
+}
+const STRIP_HALF = 7;
+async function renderStrip(count: ((d: number) => number | Promise<number>) | null) {
+  const box = $<HTMLDivElement>('#daystrip');
+  if (!count) { box.hidden = true; box.innerHTML = ''; return; }
+  const target = dayIndex(state.date);
+  const days = Array.from({ length: STRIP_HALF * 2 + 1 }, (_, k) => target - STRIP_HALF + k);
+  const counts = await Promise.all(days.map((d) => (d < 0 || d >= meta.days ? 0 : count(d))));
+  const wds = weekdays();
+  box.innerHTML = days
+    .map((d, k) => {
+      const date = dateAt(d), n = counts[k];
+      const label = `${fmtDate(date, { weekday: 'long', day: 'numeric', month: 'long' })}: ${n ? t('strip.n', { n }) : t('strip.none')}`;
+      return `<button type="button" class="day${d === target ? ' sel' : ''}${n ? ' has' : ''}" data-day="${d}" ${d < 0 || d >= meta.days ? 'disabled' : ''} aria-label="${esc(label)}" title="${esc(label)}" aria-pressed="${d === target}"><span>${esc(wds[(date.getUTCDay() + 6) % 7].slice(0, 1).toUpperCase())}</span><b>${date.getUTCDate()}</b><i></i></button>`;
+    })
+    .join('');
+  box.hidden = false;
+  box.querySelectorAll<HTMLButtonElement>('button.day').forEach((b) =>
+    b.addEventListener('click', () => {
+      state.date = isoOf(dateAt(+b.dataset.day!));
+      go({});
+    })
+  );
+}
+// Why nothing runs for a long time: hand-checked status first, then the data's own note
+function longGapReason(deps: Departure[], match: (dep: Departure) => boolean) {
+  for (const dep of deps) {
+    if (!match(dep)) continue;
+    const st = cfg.status[dep.trip];
+    if (st) return `${st[cfg.locale as 'da'] ?? st.en} <a href="${esc(st.source)}" target="_blank" rel="noopener">${esc(t('conn.source'))} ↗</a> <span class="muted">(${esc(t('conn.checked', { date: st.checked }))})</span>`;
+  }
+  for (const dep of deps) {
+    if (!match(dep)) continue;
+    const note = trips[dep.trip]?.note;
+    if (dep.days.includes('S') && note) return `${esc(trips[dep.trip].train)}: ${esc(note)}`;
+  }
+  return '';
+}
+function nearestBox(near: ReturnType<typeof nearestDays>, unit: string, reason: string) {
+  const btn = (x: { day: number; n: number }, dir: 'b' | 'a') =>
+    `<button class="btn secondary near" type="button" data-day="${x.day}">${dir === 'b' ? '← ' : ''}${esc(shortDate(x.day))} · ${esc(t(unit, { n: x.n }))}${dir === 'a' ? ' →' : ''}</button>`;
+  const far = (x: { day: number } | null) => !x || Math.abs(x.day - dayIndex(state.date)) > 30;
+  const head = `<strong>${esc(t('near.none', { date: shortDate(dayIndex(state.date)) }))}</strong>`;
+  let body = '';
+  if (near.before && !far(near.before)) body += btn(near.before, 'b');
+  if (near.after && !far(near.after)) body += btn(near.after, 'a');
+  if (!body && near.after) body = `<p class="small">${esc(t('near.next', { date: fmtDate(dateAt(near.after.day), { day: 'numeric', month: 'long', year: 'numeric' }) }))}</p>${btn(near.after, 'a')}`;
+  if (!body && near.before) body = btn(near.before, 'b');
+  if (!near.before && !near.after) body = `<p class="small">${esc(t('near.never'))}</p>`;
+  return `<div class="nearest">${head}<div class="near-btns">${body}</div>${reason ? `<p class="small">${reason}</p>` : ''}</div>`;
+}
+function wireNearest() {
+  view().querySelectorAll<HTMLButtonElement>('button.near').forEach((b) =>
+    b.addEventListener('click', () => {
+      state.date = isoOf(dateAt(+b.dataset.day!));
+      go({});
+    })
+  );
+}
+// "Next time" text for a destination with no train near the date
+function nextText(deps: Departure[], city: string, target: number) {
+  let next = -1;
+  for (let d = target + 2; d < meta.days && next < 0; d++) for (const dep of deps) for (const x of dep.dest) if (x.city === city && x.sleep && runsFor(dep, x, d)) next = d;
+  const dep = deps.find((dd) => dd.dest.some((x) => x.city === city && x.sleep));
+  if (next < 0) {
+    const st = dep && cfg.status[dep.trip];
+    if (st?.resumes) return t('next.resumes', { date: fmtDate(new Date(st.resumes + 'T00:00:00Z'), { day: 'numeric', month: 'short', year: 'numeric' }) });
+    return dep?.days.includes('S') ? t('status.S') : t('next.none');
+  }
+  if (dep) {
+    const p = pattern(dep, next);
+    if (p.seasonal && p.first >= 0 && next - target > 30) return t('next.season', { from: shortDate(p.first), to: shortDate(p.last) });
+    if (!p.daily && !p.unknown) return t('next.days', { days: daysList(p.runs), date: shortDate(next) });
+  }
+  return t('next.date', { date: shortDate(next) });
+}
+
 async function renderFrom(from: string, refit = true) {
   const deps = await departuresFrom(from);
   const target = dayIndex(state.date);
@@ -584,8 +690,10 @@ async function renderFrom(from: string, refit = true) {
   currentDestinations = new Set(rows.map((r) => r.city));
   // main list: places you can sleep your way to; the rest (arrives mid-night, short hops) folded away
   const withTrain = rows.filter((r) => r.best && r.sleep);
-  const without = rows.filter((r) => !(r.best && r.sleep));
+  const notNear = rows.filter((r) => !r.best && r.sleep);
+  const without = rows.filter((r) => !r.sleep);
   const fromCity = cityById.get(from)!;
+  const near = withTrain.length ? null : nearestDays((d) => countFrom(deps, d), target);
 
   const row = (r: (typeof rows)[number]) => {
     const o = r.best;
@@ -594,7 +702,7 @@ async function renderFrom(from: string, refit = true) {
       : '';
     return `<li><button class="dest" data-id="${r.city}">
       <span class="dot ${o ? o.cat : ''}" aria-label="${o ? esc(catText(o.cat)) : esc(t('legend.none'))}"></span>
-      <span><span class="name">${esc(cityName(r.city))}</span><br><span class="sub">${o ? esc(fmtDuration(o.dest.min)) : esc(t('legend.none'))}</span>${stationFlags(o)}</span>
+      <span><span class="name">${esc(cityName(r.city))}</span><br><span class="sub">${o ? esc(fmtDuration(o.dest.min)) : r.sleep ? esc(nextText(deps, r.city, target)) : esc(t('legend.none'))}</span>${stationFlags(o)}</span>
       <span class="time">${right}</span></button></li>`;
   };
 
@@ -603,8 +711,10 @@ async function renderFrom(from: string, refit = true) {
     <h2>${esc(cityName(from))}</h2>
     <p class="muted small">${esc(t('dest.count', { n: rows.filter((r) => r.sleep).length }))} · ${esc(t(state.mode === 'arr' ? 'date.hint' : 'date.hintDep'))}</p>
     <button class="btn secondary wide" type="button" id="build-trip">＋ ${esc(t('from.buildTrip'))}</button>
-    ${withTrain.length ? `<ul class="dest-list">${withTrain.map(row).join('')}</ul>` : `<p>${esc(t('dest.none'))}</p>`}
-    ${without.length ? `<details><summary class="small muted" style="margin-top:14px;cursor:pointer">${esc(t('dest.showAll'))} (${without.length})</summary><ul class="dest-list">${without.map(row).join('')}</ul></details>` : ''}`;
+    ${withTrain.length ? `<ul class="dest-list">${withTrain.map(row).join('')}</ul>` : nearestBox(near!, 'near.unit.from', longGapReason(deps, (d) => d.dest.some((x) => x.sleep)))}
+    ${notNear.length ? `<h3>${esc(t('next.head'))}</h3><ul class="dest-list">${notNear.map(row).join('')}</ul>` : ''}
+    ${without.length ? `<details><summary class="small muted" style="margin-top:14px;cursor:pointer">${esc(t('dest.showAllNight'))} (${without.length})</summary><ul class="dest-list">${without.map(row).join('')}</ul></details>` : ''}`;
+  wireNearest();
   view().querySelector('.back')!.addEventListener('click', () => go({ from: null, to: null }));
   view().querySelector('#build-trip')!.addEventListener('click', () => startTrip([{ city: from, lo: 0, hi: 0 }]));
   view().querySelectorAll<HTMLButtonElement>('.dest').forEach((b) => {
@@ -629,6 +739,14 @@ async function renderFrom(from: string, refit = true) {
       coords.push([c.lon, c.lat]);
       lbl.push({ id: r.city, prio: 1000 - importance(r.city) / 2, kind: 'main' });
     }
+    if (!main && r.sleep) {
+      const dep = deps.find((d) => d.dest.some((x) => x.city === r.city && x.sleep));
+      const dest = dep?.dest.find((x) => x.city === r.city);
+      if (dep && dest) {
+        routes.push({ type: 'Feature', id: routes.length, geometry: { type: 'LineString', coordinates: pathOf({ dep, dest, depDay: target, status: '-', cat: 'on' }) }, properties: { color: COLORS.none, width: 1.4, opacity: 0.8, dashed: true, city: r.city } });
+        if (!withTrain.length) coords.push([c.lon, c.lat]);
+      }
+    }
     if (main && r.best)
       routes.push({
         type: 'Feature',
@@ -638,10 +756,11 @@ async function renderFrom(from: string, refit = true) {
       });
   }
   feats.push(cityFeature(fromCity, { color: COLORS.accent, r: 8, opacity: 1 }, i++));
-  routeIndex = new Map(routes.map((f) => [f.properties!.city as string, f.id as number]));
+  routeIndex = new Map(routes.filter((f) => !f.properties!.dashed).map((f) => [f.properties!.city as string, f.id as number]));
   setMapData(feats, routes);
   setLabels([...lbl, ...hubLabels(new Set(lbl.map((l) => l.id)))]);
   catLegend();
+  await renderStrip((d) => countFrom(deps, d));
   onCityClick = (id, ll) => {
     if (id !== from && currentDestinations.has(id)) go({ to: id });
     else defaultCard(id, ll);
@@ -671,7 +790,9 @@ async function renderTo(to: string, refit = true) {
       importance(b.city) - importance(a.city)
   );
   const main = rows.filter((r) => r.best && r.sleep);
-  const other = rows.filter((r) => !(r.best && r.sleep));
+  const notNear = rows.filter((r) => !r.best && r.sleep);
+  const other = rows.filter((r) => !r.sleep);
+  const near = main.length ? null : nearestDays((d) => countTo(arrivals, to, d), target);
   currentDestinations = new Set(rows.map((r) => r.city));
 
   const row = (r: (typeof rows)[number]) => {
@@ -681,15 +802,17 @@ async function renderTo(to: string, refit = true) {
       : '';
     return `<li><button class="dest" data-id="${r.city}">
       <span class="dot ${o ? o.cat : ''}" aria-label="${o ? esc(catText(o.cat)) : esc(t('legend.none'))}"></span>
-      <span><span class="name">${esc(cityName(r.city))}</span><br><span class="sub">${o ? esc(fmtDuration(o.dest.min)) : esc(t('legend.none'))}</span>${stationFlags(o)}</span>
+      <span><span class="name">${esc(cityName(r.city))}</span><br><span class="sub">${o ? esc(fmtDuration(o.dest.min)) : r.sleep ? esc(nextText(byOrigin.get(r.city)!, to, target)) : esc(t('legend.none'))}</span>${stationFlags(o)}</span>
       <span class="time">${right}</span></button></li>`;
   };
   view().innerHTML = `
     <button class="back" type="button">← ${esc(t('back'))}</button>
     <h2>${esc(t('to.title', { city: cityName(to) }))}</h2>
     <p class="muted small">${esc(t('to.count', { n: rows.filter((r) => r.sleep).length }))} · ${esc(t('to.hint'))}</p>
-    ${main.length ? `<ul class="dest-list">${main.map(row).join('')}</ul>` : `<p>${esc(t('to.none'))}</p>`}
-    ${other.length ? `<details><summary class="small muted" style="margin-top:14px;cursor:pointer">${esc(t('to.other'))} (${other.length})</summary><ul class="dest-list">${other.map(row).join('')}</ul></details>` : ''}`;
+    ${main.length ? `<ul class="dest-list">${main.map(row).join('')}</ul>` : nearestBox(near!, 'near.unit.to', longGapReason(arrivals, (d) => d.dest.some((x) => x.city === to && x.sleep)))}
+    ${notNear.length ? `<h3>${esc(t('next.headTo'))}</h3><ul class="dest-list">${notNear.map(row).join('')}</ul>` : ''}
+    ${other.length ? `<details><summary class="small muted" style="margin-top:14px;cursor:pointer">${esc(t('to.otherNight'))} (${other.length})</summary><ul class="dest-list">${other.map(row).join('')}</ul></details>` : ''}`;
+  wireNearest();
   view().querySelector('.back')!.addEventListener('click', () => go({ to: null }));
   view().querySelectorAll<HTMLButtonElement>('.dest').forEach((b) => {
     b.addEventListener('click', () => go({ from: b.dataset.id!, to }));
@@ -724,7 +847,13 @@ async function renderTo(to: string, refit = true) {
       lbl.push({ id: r.city, prio: 1000 - importance(r.city) / 2, kind: 'main' });
     }
   }
+  for (const r of notNear) {
+    const dep = byOrigin.get(r.city)!.find((d) => d.dest.some((x) => x.city === to && x.sleep));
+    const dest = dep?.dest.find((x) => x.city === to);
+    if (dep && dest) routes.push({ type: 'Feature', id: routes.length, geometry: { type: 'LineString', coordinates: pathOf({ dep, dest, depDay: target, status: '-', cat: 'on' }) }, properties: { color: COLORS.none, width: 1.4, opacity: 0.8, dashed: true } });
+  }
   feats.push(cityFeature(toCity, { color: COLORS.accent, r: 8, opacity: 1 }, i++));
+  await renderStrip((d) => countTo(arrivals, to, d));
   setMapData(feats, routes);
   setLabels([...lbl, ...hubLabels(new Set(lbl.map((l) => l.id)))]);
   catLegend();
@@ -998,7 +1127,7 @@ async function renderRoute(from: string, to: string) {
       ${statusWarn}
       ${stationNotes(o)}
       ${classes ? `<div class="chips">${classes}</div>` : ''}
-      ${trip.note ? `<div class="warn"><strong>${esc(t('route.note'))}:</strong> ${esc(trip.note)}</div>` : ''}
+      ${cfg.status[o.dep.trip] ? `<div class="warn">${longGapReason([o.dep], () => true)}</div>` : trip.note ? `<div class="warn"><strong>${esc(t('route.note'))}:</strong> ${esc(trip.note)}</div>` : ''}
       <h3>${esc(t('route.nights'))}</h3>
       <div class="nights">${Array.from({ length: 14 }, (_, k) => nightCell(o, k - 3)).join('')}</div>
       <div class="actions">${book}${traffic}${runs ? `<button class="btn secondary add-trip" type="button" data-day="${o.depDay}">＋ ${esc(t('route.addTrip'))}</button>` : ''}</div>
@@ -1007,11 +1136,15 @@ async function renderRoute(from: string, to: string) {
   };
 
   if (!list.length) return renderConnections(from, to, target);
+  const runsNear = list.some((o) => RUNS.has(o.status));
+  const near = runsNear ? null : nearestDays((d) => countRoute(deps, to, d), target);
+  await renderStrip((d) => countRoute(deps, to, d));
 
   view().innerHTML = `
     <button class="back" type="button">← ${esc(cityName(from))}</button>
     <h2>${esc(cityName(from))} → ${esc(cityName(to))}</h2>
     <p class="muted small">${esc(t('route.options', { n: list.length }))} · ${esc(t('route.bookHint'))}</p>
+    ${near ? nearestBox(near, 'near.unit.route', longGapReason(deps, (d) => d.dest.some((x) => x.city === to))) : ''}
     ${anyExpected ? `<div class="warn">${esc(t('route.dataWarn'))}</div>` : ''}
     <div class="night-legend">
       <span><i style="background:var(--st-run)"></i>${esc(t('status.R'))}</span>
@@ -1021,6 +1154,7 @@ async function renderRoute(from: string, to: string) {
       <span><i style="background:var(--st-none)"></i>${esc(t('status.-'))}</span>
     </div>
     ${list.map(card).join('')}`;
+  wireNearest();
   view().querySelector('.back')!.addEventListener('click', () => go({ to: null }));
   view().querySelectorAll<HTMLButtonElement>('.add-trip').forEach((b) =>
     b.addEventListener('click', () => {
@@ -1062,17 +1196,27 @@ async function renderRoute(from: string, to: string) {
 // No direct night train between the two cities: show connections with one change.
 async function renderConnections(from: string, to: string, target: number) {
   const conns = await viaConnections(from, to, target);
+  const connCount = async (d: number) => (await viaConnections(from, to, d)).filter((c) => c.delta === 0).length;
+  await renderStrip(connCount);
+  let nearConn = '';
+  if (!conns.length) {
+    const counts = new Map<number, number>();
+    for (let k = 2; k <= 30; k++) for (const d of [target - k, target + k]) if (d >= 0 && d < meta.days) counts.set(d, await connCount(d));
+    const near = nearestDays((d) => counts.get(d) ?? 0, target, 31);
+    if (near.before || near.after) nearConn = nearestBox(near, 'near.unit.conn', '');
+  }
   const shown = conns.slice(0, 5), more = conns.slice(5);
   const anyExpected = conns.some((c) => c.a?.status === 'E' || c.b?.status === 'E');
   view().innerHTML = `
     <button class="back" type="button">← ${esc(cityName(from))}</button>
     <h2>${esc(cityName(from))} → ${esc(cityName(to))}</h2>
     <p class="muted small">${esc(conns.length === 1 ? t('conn.title1') : conns.length ? t('conn.title', { n: conns.length }) : t('conn.none'))}</p>
-    ${conns.length ? `<p class="small">${esc(t('conn.hint'))}</p>` : `<button class="btn secondary build-empty" type="button">＋ ${esc(t('conn.buildEmpty', { from: cityName(from) }))}</button>`}
+    ${conns.length ? `<p class="small">${esc(t('conn.hint'))}</p>` : `${nearConn}<button class="btn secondary build-empty" type="button">＋ ${esc(t('conn.buildEmpty', { from: cityName(from) }))}</button>`}
     ${anyExpected ? `<div class="warn">${esc(t('route.dataWarn'))}</div>` : ''}
     ${shown.map(connCard).join('')}
     ${more.length ? `<details><summary class="small muted" style="margin-top:14px;cursor:pointer">${esc(t('conn.more', { n: more.length }))}</summary>${more.map((c, i) => connCard(c, i + 5)).join('')}</details>` : ''}`;
   view().querySelector('.back')!.addEventListener('click', () => go({ to: null }));
+  wireNearest();
   view().querySelector('.build-empty')?.addEventListener('click', () => startTrip([{ city: from, lo: 0, hi: 0 }]));
   view().querySelectorAll<HTMLButtonElement>('.build-trip').forEach((btn) =>
     btn.addEventListener('click', () => {
@@ -1414,6 +1558,7 @@ async function render(refit = true) {
   $('#date-label').textContent = t('date.field');
   $<HTMLInputElement>('#date-input').value = state.date;
   document.body.classList.toggle('trip-mode', !!trip);
+  if (trip || (!state.from && !state.to)) renderStrip(null);
   if (trip) await renderTrip(trip, refit);
   else if (state.from && state.to) await renderRoute(state.from, state.to);
   else if (state.from) await renderFrom(state.from, refit);
