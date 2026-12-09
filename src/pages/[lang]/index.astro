@@ -7,6 +7,7 @@ import hubs from '../../data/hubs.json';
 import stations from '../../data/stations.json';
 import daylegs from '../../data/daylegs.json';
 import status from '../../data/status.json';
+import countries from '../../data/countries.json';
 
 export function getStaticPaths() {
   return locales.map((lang) => ({ params: { lang } }));
@@ -23,6 +24,7 @@ const clientConfig = {
   stations,
   daylegs: daylegs.legs,
   status: status.trips,
+  countries: countries.countries,
 };
 ---
 <Base locale={locale} title={`Sleeper Atlas · ${t(locale, 'site.tagline')}`}>
@@ -75,7 +77,7 @@ const clientConfig = {
         <p class="muted">{t(locale, 'loading')}</p>
       </div>
 
-      <footer class="panel-foot">{t(locale, 'footer.data')}</footer>
+      <footer class="panel-foot"><a href="?view=status" id="status-link">{t(locale, 'status.title')}</a> · {t(locale, 'footer.data')}</footer>
     </aside>
 
     <div id="legend" class="legend" aria-hidden="true"></div>

@@ -46,6 +46,10 @@ const TIMETABLE_YEARS = {
   2027: ['2026-12-13', '2027-12-11'],
   2028: ['2027-12-12', '2028-12-09'],
 };
+// The timetable year the build starts in, and the next one
+const CURRENT_YEAR = Number(Object.entries(TIMETABLE_YEARS).find(([, [a, b]]) => START >= a && START <= b)?.[0] ?? START.slice(0, 4));
+const NEXT_YEAR = CURRENT_YEAR + 1;
+const NEXT_FROM = TIMETABLE_YEARS[NEXT_YEAR]?.[0] ?? `${NEXT_YEAR}-12-31`;
 const TZ_OFFSET_MIN = { GMT: 0, WET: 0, CET: 60, EET: 120, TRT: 180, MSK: 180 };
 const WEEKDAYS = { mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6, sun: 0, son: 0 };
 
@@ -176,6 +180,11 @@ const cityFiles = new Map(); // id -> departures[]
 const arriveFiles = new Map(); // id -> arrivals[] (same shape as departures, one dest each)
 const tripsOut = {};
 const skipped = [];
+// For the service status page: how much of the window is a guess, and which trains are suspended
+const guessInfo = { trips: 0, undated: 0, active: 0, firstGuess: null, publishedNext: 0 };
+const suspendedOut = [];
+// Per country (ONTD stop_country): how far the published night-train timetable reaches, and from when the site guesses
+const countryInfo = new Map(); // code -> { trips, officialTo, guessFrom }
 
 // When ONTD has no city name, derive one from the station name ("Koblenz Hbf" -> "Koblenz").
 const STATION_SUFFIX = /\s+(hbf|hauptbahnhof|bf|bahnhof|centraal|centrale|central|centrum|c|h|nord|sud|süd|ost|west|główny|glowny|miasto|guillemins|midi|zuid|termini|sbb|hb|gare|station|stazione|est|ouest)$/i;
@@ -265,6 +274,31 @@ for (const trip of Object.values(trips)) {
   const localDayOff = (utc, tz) => Math.floor((utc + tz) / 1440);
 
   const cal = calendar(trip, addDays(startDate, -2), DAYS + 4); // index 2 == START
+  guessInfo.active++;
+  const svc = parseService(trip.service_id);
+  const e = cal.indexOf('E', 2);
+  if (e >= 0 && !svc.from) guessInfo.undated++;
+  else if (e >= 0) {
+    guessInfo.trips++;
+    const ds = iso(addDays(startDate, e - 2));
+    if (!guessInfo.firstGuess || ds < guessInfo.firstGuess) guessInfo.firstGuess = ds;
+  }
+  if (svc.to && svc.to >= NEXT_FROM) guessInfo.publishedNext++;
+  {
+    const lastR = cal.lastIndexOf('R');
+    const officialTo = lastR >= 2 ? iso(addDays(startDate, lastR - 2)) : null;
+    const guessFrom = e >= 0 && svc.from ? iso(addDays(startDate, e - 2)) : null; // undated trips are counted apart
+    const codes = new Set(seq.map((ts) => stops[ts.stop_id]?.stop_country).filter(Boolean));
+    for (const code of codes) {
+      const ci = countryInfo.get(code) ?? { trips: 0, officialTo: null, guessFrom: null, undated: 0 };
+      ci.trips++;
+      if (e >= 0 && !svc.from) ci.undated++;
+      if (officialTo && (!ci.officialTo || officialTo > ci.officialTo)) ci.officialTo = officialTo;
+      if (guessFrom && (!ci.guessFrom || guessFrom < ci.guessFrom)) ci.guessFrom = guessFrom;
+      countryInfo.set(code, ci);
+    }
+  }
+  if (cal.includes('S')) suspendedOut.push({ trip: trip.trip_id, train: trip.trip_short_name, note: trip.irregularities || '' });
 
   tripsOut[trip.trip_id] = {
     id: trip.trip_id,
@@ -372,6 +406,21 @@ for (const a of Object.values(agencies)) {
   };
 }
 
+// When the open data last changed (GitHub commit on data/latest); left out when offline
+async function ontdUpdated() {
+  if (args.src) return null;
+  try {
+    const res = await fetch('https://api.github.com/repos/Back-on-Track-eu/night-train-data/commits?path=data/latest&per_page=1', {
+      headers: { accept: 'application/vnd.github+json', 'user-agent': 'sleeper-atlas-build' },
+    });
+    if (!res.ok) return null;
+    const [c] = await res.json();
+    return c?.commit?.committer?.date ?? null;
+  } catch {
+    return null;
+  }
+}
+
 await writeFile(path.join(OUT, 'cities.json'), JSON.stringify(cityIndex));
 await writeFile(path.join(OUT, 'trips.json'), JSON.stringify(tripsOut));
 await writeFile(path.join(OUT, 'agencies.json'), JSON.stringify(agOut));
@@ -382,6 +431,23 @@ await writeFile(
     start: START,
     days: DAYS,
     timetableYears: TIMETABLE_YEARS,
+    // service status: timetable change and how much of the window repeats an old timetable (status E)
+    timetable: {
+      current: CURRENT_YEAR,
+      next: NEXT_YEAR,
+      currentTo: TIMETABLE_YEARS[CURRENT_YEAR]?.[1] ?? null,
+      nextFrom: TIMETABLE_YEARS[NEXT_YEAR]?.[0] ?? null,
+      nextTo: TIMETABLE_YEARS[NEXT_YEAR]?.[1] ?? null,
+      active: guessInfo.active,
+      publishedNext: guessInfo.publishedNext,
+      guessing: guessInfo.trips, // trips whose old timetable (or last season) is repeated somewhere in the window
+      undated: guessInfo.undated, // trips with no validity period in the data at all
+      firstGuess: guessInfo.firstGuess,
+    },
+    suspended: suspendedOut,
+    // per country: night trains through it, last day with a published timetable, first day the site guesses
+    countries: Object.fromEntries([...countryInfo].sort(([a], [b]) => a.localeCompare(b))),
+    sourceUpdated: await ontdUpdated(),
     source: 'Open Night Train Database (Back-on-Track)',
     sourceUrl: 'https://github.com/Back-on-Track-eu/night-train-data',
     licence: 'ODbL 1.0',

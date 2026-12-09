@@ -1,6 +1,26 @@
 # Forsinkelser, sporarbejde og aflysninger
 
-Status 8. december 2026. Plan, ikke bygget endnu.
+Status 9. december 2026. Driftsinfo-siden (`?view=status`) er bygget for køreplansskift, gæt og kendte afbrydelser. Overvågning af sporarbejde (lag 1) og realtid (lag 3) er stadig plan.
+
+## Driftsinfo-siden (bygget 9/12-2026)
+
+Link i bunden af panelet ("Driftsinfo"/"Service status") og fra alle gæt-advarsler. Tre afsnit:
+
+1. **Køreplaner.** Hvilken køreplan gælder, hvornår den næste starter (og om hvor mange dage), hvor mange nattog der har den nye køreplan i Open Night Train Database, fra hvilken dato siden gætter, og næste køreplansskift derefter. Tallene beregnes af `scripts/build-data.mjs` og ligger i `meta.json` under `timetable` (+ `sourceUpdated` = sidste commit i ONTD's `data/latest`, hentet via GitHub API i CI).
+2. **Dagtog (tjekket i hånden).** Hver strækning i `src/data/daylegs.json` med tjekdato, kilde og den køreplansperiode tiderne er tjekket for (`validFrom`/`validTo`). Udløbet eller ikke-gyldig periode = "Gæt".
+2b. **Pr. land.** For hvert land med nattog: sidste dag med offentliggjort nattogskøreplan i ONTD og første dag siden gætter (`meta.json.countries`, beregnet i `build-data.mjs` ud fra togenes stop), plus hvor dagtogstiderne kommer fra (`src/data/countries.json`: håndtjekket / åben officiel kilde klar / fællesskabsfeed / kræver registrering / uklar licens / ingen kilde, med horisont som kilden selv oplyser).
+3. **Kendte afbrydelser.** Håndtjekkede noter (`src/data/status.json`), sporarbejde på dagtogsstrækninger (`works`) og tog, som ONTD-noten siger er indstillet.
+
+### Hvornår siden gætter
+
+- **Nattog:** dagstatus `E` = køreplanen for det nuværende år (eller sidste års sæson) gentaget på samme ugedage, fordi det næste år ikke er i ONTD. Vises som "Gæt" i lister, på togkort og i rejseplanen, stiplet i kalenderne, og med en advarsel med link til driftsinfo. Når ONTD får den nye køreplan, skifter dagene selv til `R` ved næste byg.
+- **Dagtog:** når rejsedagen ligger uden for `validFrom`–`validTo`. Badge "Gæt" + forklaring + punkt under "Før du booker". Gæt rangeres efter bekræftede forbindelser.
+- **Forsiden** viser en kort besked, så længe den næste køreplan mangler i data.
+
+### Vedligehold
+
+- Ved hvert køreplansskift (anden weekend i december): tilføj næste år i `TIMETABLE_YEARS` i `build-data.mjs`, og gentjek dagtogene i `daylegs.json` (opdatér `validFrom`/`validTo`, `checked`, `source`).
+- Enkelt-tog med begrænsede dage: fjerde felt i `times`, fx `{"from":"2027-07-02"}` eller `{"exceptDays":[1],"exceptUntil":"2027-10-16"}` (0 = søndag).
 
 ## Hvad Open Night Train Database har
 
