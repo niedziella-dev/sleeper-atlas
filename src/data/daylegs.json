@@ -1,0 +1,384 @@
+{
+  "_comment": "Hand-checked day trains between night-train hubs, used for connections with one change (night + day, day + night). times = [departure, arrival, train]. Legs with 'every' are frequent services: departures are estimated (approx) from first/last/every, or 06:00-20:00 hourly when first/last are unknown. ajc = covered by the Agreement on Journey Continuation (true/false), left out when not checked. Re-check each leg after timetable changes. fromStation/toStation = the stations used in the source.",
+  "legs": [
+    {
+      "from": "innsbruck-at",
+      "to": "venezia-it",
+      "operator": "ÖBB railjet",
+      "times": [
+        [
+          "09:28",
+          "14:25",
+          "RJ 81"
+        ],
+        [
+          "13:28",
+          "18:25",
+          "RJ 85"
+        ]
+      ],
+      "ajc": true,
+      "url": "https://www.oebb.at/",
+      "source": "https://www.seat61.com/trains-and-routes/munich-to-venice-by-railjet-train.htm",
+      "checked": "2026-12-09",
+      "valid": "from 2026-12-13",
+      "fromStation": "Innsbruck Hbf",
+      "toStation": "Venezia Santa Lucia"
+    },
+    {
+      "from": "munchen-de",
+      "to": "venezia-it",
+      "operator": "ÖBB railjet",
+      "times": [
+        [
+          "07:32",
+          "14:25",
+          "RJ 81"
+        ],
+        [
+          "11:32",
+          "18:25",
+          "RJ 85"
+        ]
+      ],
+      "ajc": true,
+      "url": "https://www.oebb.at/",
+      "source": "https://www.seat61.com/trains-and-routes/munich-to-venice-by-railjet-train.htm",
+      "checked": "2026-12-09",
+      "valid": "from 2026-12-13",
+      "fromStation": "München Hbf",
+      "toStation": "Venezia Santa Lucia"
+    },
+    {
+      "from": "venezia-it",
+      "to": "innsbruck-at",
+      "operator": "ÖBB railjet",
+      "times": [
+        [
+          "11:35",
+          "16:32",
+          "RJ 84"
+        ],
+        [
+          "15:35",
+          "20:32",
+          "RJ 80"
+        ]
+      ],
+      "ajc": true,
+      "url": "https://www.oebb.at/",
+      "source": "https://www.seat61.com/trains-and-routes/munich-to-venice-by-eurocity-train.htm",
+      "checked": "2026-12-09",
+      "valid": "from 2026-12-13",
+      "fromStation": "Venezia Santa Lucia",
+      "toStation": "Innsbruck Hbf"
+    },
+    {
+      "from": "venezia-it",
+      "to": "munchen-de",
+      "operator": "ÖBB railjet",
+      "times": [
+        [
+          "11:35",
+          "18:27",
+          "RJ 84"
+        ],
+        [
+          "15:35",
+          "22:27",
+          "RJ 80"
+        ]
+      ],
+      "ajc": true,
+      "url": "https://www.oebb.at/",
+      "source": "https://www.seat61.com/trains-and-routes/munich-to-venice-by-eurocity-train.htm",
+      "checked": "2026-12-09",
+      "valid": "from 2026-12-13",
+      "fromStation": "Venezia Santa Lucia",
+      "toStation": "München Hbf"
+    },
+    {
+      "from": "munchen-de",
+      "to": "zurich-ch",
+      "operator": "EuroCity (DB/SBB)",
+      "times": [
+        [
+          "06:52",
+          "10:28",
+          "EC"
+        ],
+        [
+          "08:52",
+          "12:28",
+          "EC"
+        ],
+        [
+          "10:52",
+          "14:28",
+          "EC"
+        ],
+        [
+          "12:52",
+          "16:28",
+          "EC"
+        ],
+        [
+          "14:52",
+          "18:28",
+          "EC"
+        ],
+        [
+          "16:52",
+          "20:28",
+          "EC"
+        ],
+        [
+          "18:52",
+          "22:28",
+          "EC"
+        ]
+      ],
+      "url": "https://int.bahn.de/",
+      "source": "https://www.seat61.com/trains-and-routes/zurich-to-munich-by-train.htm",
+      "checked": "2026-12-09",
+      "valid": "2026-2027 timetable",
+      "fromStation": "München Hbf",
+      "toStation": "Zürich HB"
+    },
+    {
+      "from": "zurich-ch",
+      "to": "munchen-de",
+      "operator": "EuroCity (DB/SBB)",
+      "times": [
+        [
+          "07:32",
+          "11:05",
+          "EC"
+        ],
+        [
+          "09:32",
+          "13:05",
+          "EC"
+        ],
+        [
+          "11:32",
+          "15:05",
+          "EC"
+        ],
+        [
+          "13:32",
+          "17:05",
+          "EC"
+        ],
+        [
+          "15:32",
+          "19:05",
+          "EC"
+        ],
+        [
+          "17:32",
+          "21:05",
+          "EC"
+        ],
+        [
+          "19:32",
+          "23:05",
+          "EC"
+        ]
+      ],
+      "url": "https://int.bahn.de/",
+      "source": "https://www.seat61.com/trains-and-routes/zurich-to-munich-by-train.htm",
+      "checked": "2026-12-09",
+      "valid": "2026-2027 timetable",
+      "fromStation": "Zürich HB",
+      "toStation": "München Hbf"
+    },
+    {
+      "from": "berlin-de",
+      "to": "praha-cz",
+      "operator": "ČD EuroCity",
+      "times": [
+        [
+          "07:28",
+          "11:25",
+          "EC"
+        ],
+        [
+          "09:28",
+          "13:25",
+          "EC"
+        ],
+        [
+          "13:28",
+          "17:25",
+          "EC"
+        ],
+        [
+          "17:28",
+          "21:25",
+          "EC"
+        ],
+        [
+          "19:28",
+          "23:37",
+          "EC"
+        ]
+      ],
+      "ajc": true,
+      "url": "https://www.cd.cz/en/",
+      "source": "https://seat61.com/trains-and-routes/berlin-to-prague-by-train.htm",
+      "checked": "2026-12-09",
+      "valid": "from 2026-12-13",
+      "note": "Most trains do not run on Mondays until 16 October 2027 (trackwork).",
+      "fromStation": "Berlin Hbf",
+      "toStation": "Praha hl.n."
+    },
+    {
+      "from": "praha-cz",
+      "to": "berlin-de",
+      "operator": "ČD EuroCity",
+      "times": [
+        [
+          "06:31",
+          "10:28",
+          "EC"
+        ],
+        [
+          "08:31",
+          "12:28",
+          "EC"
+        ],
+        [
+          "10:31",
+          "14:28",
+          "EC"
+        ],
+        [
+          "12:31",
+          "16:31",
+          "EC"
+        ],
+        [
+          "16:31",
+          "20:31",
+          "EC"
+        ]
+      ],
+      "ajc": true,
+      "url": "https://www.cd.cz/en/",
+      "source": "https://seat61.com/trains-and-routes/berlin-to-prague-by-train.htm",
+      "checked": "2026-12-09",
+      "valid": "from 2026-12-13",
+      "note": "Most trains do not run on Mondays until 16 October 2027 (trackwork).",
+      "fromStation": "Praha hl.n.",
+      "toStation": "Berlin Hbf"
+    },
+    {
+      "from": "wien-at",
+      "to": "budapest-hu",
+      "operator": "railjet / EuroCity / RegioJet",
+      "every": 60,
+      "first": "06:40",
+      "last": "21:40",
+      "min": 160,
+      "url": "https://www.oebb.at/",
+      "source": "https://seat61.com/trains-and-routes/vienna-to-budapest-by-train.htm",
+      "checked": "2026-12-09",
+      "valid": "times shift slightly from 2026-12-13",
+      "fromStation": "Wien Hbf",
+      "toStation": "Budapest-Keleti"
+    },
+    {
+      "from": "budapest-hu",
+      "to": "wien-at",
+      "operator": "railjet / EuroCity / RegioJet",
+      "every": 60,
+      "first": "05:40",
+      "last": "20:40",
+      "min": 160,
+      "url": "https://www.oebb.at/",
+      "source": "https://seat61.com/trains-and-routes/vienna-to-budapest-by-train.htm",
+      "checked": "2026-12-09",
+      "valid": "times shift slightly from 2026-12-13",
+      "fromStation": "Budapest-Keleti",
+      "toStation": "Wien Hbf"
+    },
+    {
+      "from": "zurich-ch",
+      "to": "milano-it",
+      "operator": "SBB / Trenitalia EuroCity",
+      "every": 60,
+      "first": "06:33",
+      "last": "19:33",
+      "min": 200,
+      "url": "https://www.sbb.ch/en",
+      "source": "https://www.sbb.ch/en/leisure-holidays/europe/countries-cities/italy/zurich-milan.html",
+      "checked": "2026-12-09",
+      "fromStation": "Zürich HB",
+      "toStation": "Milano Centrale"
+    },
+    {
+      "from": "hamburg-de",
+      "to": "munchen-de",
+      "operator": "DB ICE",
+      "every": 60,
+      "min": 380,
+      "url": "https://int.bahn.de/",
+      "source": "https://www.thetrainline.com/train-times/hamburg-to-munich",
+      "checked": "2026-12-09",
+      "note": "About one train an hour, 5 h 22 min at the fastest, 6 h 19 min on average. Departure times are estimated.",
+      "fromStation": "Hamburg Hbf",
+      "toStation": "München Hbf"
+    },
+    {
+      "from": "kobenhavn-dk",
+      "to": "hamburg-de",
+      "operator": "DSB / DB",
+      "times": [
+        [
+          "06:13",
+          "11:28",
+          "EC"
+        ],
+        [
+          "08:13",
+          "13:08",
+          "EC"
+        ],
+        [
+          "10:13",
+          "15:28",
+          "RJ"
+        ],
+        [
+          "12:13",
+          "17:06",
+          "EC"
+        ],
+        [
+          "14:13",
+          "19:03",
+          "EC"
+        ],
+        [
+          "16:13",
+          "21:01",
+          "EC"
+        ],
+        [
+          "18:13",
+          "22:56",
+          "EC"
+        ]
+      ],
+      "ajc": true,
+      "url": "https://www.dsb.dk/",
+      "source": "https://udlandstog.dk/",
+      "checked": "2026-12-09",
+      "valid": "from 2026-12-13",
+      "note": "Replacement buses on parts of the line from about mid-March to mid-August 2027.",
+      "fromStation": "København H",
+      "toStation": "Hamburg Hbf"
+    }
+  ]
+}

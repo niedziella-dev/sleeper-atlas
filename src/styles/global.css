@@ -233,3 +233,5 @@ button.btn.secondary { border: 1px solid var(--line); }
 .conn-leg .train { font-weight: 700; }
 .conn-gap { margin: 8px 0 0 1px; padding: 6px 10px; border-left: 3px dashed var(--line); font-size: 13px; color: var(--muted); }
 .badge { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 10px; background: #EAF3EE; color: #2E7D4F; }
+.conn-leg.day { border-left-style: dashed; }
+.badge.warnb { background: #FBF1DC; color: #7A4E00; }

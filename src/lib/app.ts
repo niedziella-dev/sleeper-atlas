@@ -19,6 +19,11 @@ type Config = {
   operators: Record<string, { bookingUrl?: string; trafficUrl?: string }>;
   hubs: string[];
   stations: Record<string, Record<string, string>>;
+  daylegs: DayLeg[];
+};
+type DayLeg = {
+  from: string; to: string; operator: string; url: string; source: string; checked: string;
+  fromStation?: string; toStation?: string; times?: string[][]; every?: number; first?: string; last?: string; min?: number; ajc?: boolean; valid?: string; note?: string;
 };
 type Category = 'before' | 'on' | 'after';
 type Mode = 'arr' | 'dep';
@@ -740,9 +745,35 @@ function hoverRoute(city: string | null) {
 
 
 // ---------- connections with one change (two night trains, a day or a night in between) ----------
-type Conn = { via: string; a: Option; b: Option; stay: number; arrDay: number; delta: number };
+type DayTrip = { leg: DayLeg; dep: number; arr: number; train: string; approx: boolean };
+type Conn = {
+  kind: 'nn' | 'nd' | 'dn';
+  via: string;
+  a?: Option; // first night train (nn, nd)
+  b?: Option; // second night train (nn, dn)
+  day?: DayTrip; // day train (nd: after a, dn: before b)
+  dayDay?: number; // date index of the day train
+  stay: number;
+  arrDay: number;
+  delta: number;
+};
 const minutesOf = (hhmm: string) => +hhmm.slice(0, 2) * 60 + +hhmm.slice(3, 5);
-const CHANGE_MIN = 120; // default change time before a night train (approved standard: 2 h)
+const hhmm = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+const CHANGE_MIN = 120; // change time before a night train (approved standard: 2 h)
+const AFTER_NIGHT_MIN = 60; // change time after a night train in the morning (seat61: night trains run late)
+const AJC_AGENCIES = new Set(['ÖBB', 'SJ', 'ST', 'ČD']);
+
+// Day trains on a hand-checked leg, as minutes after midnight
+function dayTrains(leg: DayLeg): DayTrip[] {
+  if (leg.times) return leg.times.map(([d, a, train]) => ({ leg, dep: minutesOf(d), arr: minutesOf(a), train, approx: false }));
+  const first = minutesOf(leg.first ?? '06:00'), last = minutesOf(leg.last ?? '20:00'), every = leg.every ?? 60, min = leg.min ?? 0;
+  const out: DayTrip[] = [];
+  for (let m = first; m <= last; m += every) out.push({ leg, dep: m, arr: m + min, train: '', approx: true });
+  return out;
+}
+const dayLegsFrom = (city: string) => cfg.daylegs.filter((l) => l.from === city);
+const dayLegsTo = (city: string) => cfg.daylegs.filter((l) => l.to === city);
+
 async function viaConnections(from: string, to: string, target: number, mode: Mode = state.mode): Promise<Conn[]> {
   const deps = await departuresFrom(from);
   const arr = await arrivalsTo(to);
@@ -753,11 +784,19 @@ async function viaConnections(from: string, to: string, target: number, mode: Mo
     if (!inn.has(a.from)) inn.set(a.from, []);
     inn.get(a.from)!.push(a);
   }
-  const firstNights = mode === 'dep' ? [target, target - 1, target + 1] : Array.from({ length: 6 }, (_, n) => target - 5 + n);
+  const days = mode === 'dep' ? [target, target - 1, target + 1] : Array.from({ length: 6 }, (_, n) => target - 5 + n);
   const best = new Map<string, Conn>();
+  const keep = (c: Conn) => {
+    if (Math.abs(c.delta) > 1) return;
+    const key = `${c.kind}:${c.via}`;
+    const prev = best.get(key);
+    if (!prev || connRank(c) < connRank(prev)) best.set(key, c);
+  };
+
+  // night + night
   for (const via of out) {
     if (via === from || via === to || !inn.has(via)) continue;
-    for (const d1 of firstNights) {
+    for (const d1 of days) {
       if (d1 < 0) continue;
       const a = firstStation(legOptions(deps, via, d1).filter((o) => o.dest.sleep));
       if (!a) continue;
@@ -782,26 +821,66 @@ async function viaConnections(from: string, to: string, target: number, mode: Mo
           }
         }
         const arrDay = arrVia + stay + b.dest.plus;
-        const delta = mode === 'dep' ? d1 - target : arrDay - target;
-        if (Math.abs(delta) > 1) continue;
-        const c: Conn = { via, a: aa, b, stay, arrDay, delta };
-        const prev = best.get(via);
-        if (!prev || connRank(c) < connRank(prev)) best.set(via, c);
+        keep({ kind: 'nn', via, a: aa, b, stay, arrDay, delta: mode === 'dep' ? d1 - target : arrDay - target });
       }
+    }
+  }
+
+  // night + day: a night train to a hub, then a hand-checked day train the same day
+  for (const leg of dayLegsTo(to)) {
+    const via = leg.from;
+    if (via === from || !out.has(via)) continue;
+    for (const d1 of days) {
+      if (d1 < 0) continue;
+      const a = firstStation(legOptions(deps, via, d1).filter((o) => o.dest.sleep));
+      if (!a) continue;
+      const t = dayTrains(leg).find((x) => x.dep >= minutesOf(a.dest.time) + AFTER_NIGHT_MIN && x.arr < 24 * 60);
+      if (!t) continue;
+      const arrDay = d1 + a.dest.plus;
+      keep({ kind: 'nd', via, a, day: t, dayDay: arrDay, stay: 0, arrDay, delta: mode === 'dep' ? d1 - target : arrDay - target });
+    }
+  }
+
+  // day + night: a hand-checked day train to a hub, then a night train the same evening
+  for (const leg of dayLegsFrom(from)) {
+    const via = leg.to;
+    if (via === to || !inn.has(via)) continue;
+    for (const d of days) {
+      if (d < 0) continue;
+      const b = firstStation(legOptions(inn.get(via)!, to, d).filter((o) => o.dest.sleep));
+      if (!b) continue;
+      const ok = dayTrains(leg).filter((x) => x.arr < 24 * 60 && x.arr + CHANGE_MIN <= minutesOf(b.dep.time));
+      const t = ok[ok.length - 1]; // the latest day train that still leaves the change time
+      if (!t) continue;
+      const arrDay = d + b.dest.plus;
+      keep({ kind: 'dn', via, b, day: t, dayDay: d, stay: 0, arrDay, delta: mode === 'dep' ? d - target : arrDay - target });
     }
   }
   return [...best.values()].sort((x, y) => connRank(x) - connRank(y) || importance(y.via) - importance(x.via));
 }
+
 // best train first; if it calls at several stations in the city (Hamburg Hbf, Hamburg Harburg), board at the first one
 const firstStation = (opts: Option[]) => {
   const top = opts[0];
   if (!top) return undefined;
   return opts.filter((o) => o.dep.trip === top.dep.trip).sort((x, y) => x.dep.idx - y.dep.idx)[0];
 };
-const legPenalty = (o: Option) => (o.status === 'U' ? 3 : o.status === 'E' ? 1 : 0);
+const legPenalty = (o?: Option) => !o ? 0 : (o.status === 'U' ? 3 : o.status === 'E' ? 1 : 0);
 // lower is better: on the chosen day, fewest nights, confirmed timetable, earliest arrival
 const connRank = (c: Conn) =>
-  Math.abs(c.delta) * 1e6 + c.stay * 1e5 + (legPenalty(c.a) + legPenalty(c.b)) * 1e4 + c.arrDay * 1440 + minutesOf(c.b.dest.time);
+  Math.abs(c.delta) * 1e6 +
+  ((c.kind === 'nn' ? 2 : 1) + c.stay) * 1e5 +
+  (legPenalty(c.a) + legPenalty(c.b) + (c.day?.approx ? 1 : 0)) * 1e4 +
+  c.arrDay * 1440 +
+  (c.kind === 'nd' ? c.day!.arr : minutesOf(c.b!.dest.time));
+// connection is covered by the Agreement on Journey Continuation if every train is
+const NOT_AJC_AGENCIES = new Set(['ES']); // European Sleeper is not in the AJC
+const ajcOf = (c: Conn): boolean | null => {
+  const ids = [c.a, c.b].filter(Boolean).flatMap((o) => agenciesOf(trips[o!.dep.trip]).map((x) => x.id));
+  if (ids.some((id) => NOT_AJC_AGENCIES.has(id)) || c.day?.leg.ajc === false) return false;
+  if (ids.every((id) => AJC_AGENCIES.has(id)) && (!c.day || c.day.leg.ajc === true)) return true;
+  return null;
+};
 
 function connCard(c: Conn, n: number) {
   const leg = (o: Option) => {
@@ -816,17 +895,40 @@ function connCard(c: Conn, n: number) {
       ${stationFlags(o)}
     </div>`;
   };
-  const gap = c.stay
-    ? t('conn.night', { city: cityName(c.via) })
-    : t('conn.day', { city: cityName(c.via), h: Math.round((minutesOf(c.b.dep.time) - minutesOf(c.a.dest.time)) / 60) });
+  const dayLeg = (d: DayTrip, day: number) => {
+    const ca = d.approx ? `${t('conn.approx')} ` : '';
+    return `<div class="conn-leg day">
+      <div><span class="train">${esc(t('conn.dayTrain'))}${d.train ? ` ${esc(d.train)}` : ''}</span> <span class="muted small">${esc(d.leg.operator)}</span></div>
+      <div class="small">${esc(fmtDate(dateAt(day), { weekday: 'short', day: 'numeric', month: 'short' }))} <b>${esc(ca + hhmm(d.dep))}</b> ${esc(d.leg.fromStation ?? cityName(d.leg.from))} → <b>${esc(ca + hhmm(d.arr))}</b> ${esc(d.leg.toStation ?? cityName(d.leg.to))}</div>
+      <div class="small muted">${esc(fmtDuration(d.arr - d.dep))} · ${esc(t('conn.checked', { date: d.leg.checked }))} · <a href="${esc(d.leg.source)}" target="_blank" rel="noopener">${esc(t('conn.source'))} ↗</a> · <a href="${esc(d.leg.url)}" target="_blank" rel="noopener">${esc(t('conn.planner', { operator: d.leg.operator }))} ↗</a></div>
+      ${d.approx ? `<div class="small muted">${esc(t('conn.approxNote'))}</div>` : ''}
+      ${d.leg.note ? `<div class="small muted">${esc(d.leg.note)}</div>` : ''}
+    </div>`;
+  };
+  const gapText = (waitMin: number) =>
+    c.stay ? t('conn.night', { city: cityName(c.via) }) : waitMin >= 240 ? t('conn.day', { city: cityName(c.via), h: Math.round(waitMin / 60) }) : t('conn.change', { city: cityName(c.via), m: fmtDuration(waitMin) });
+  let body = '';
+  let arrTime = '';
+  if (c.kind === 'nn') {
+    const wait = c.stay ? 0 : minutesOf(c.b!.dep.time) - minutesOf(c.a!.dest.time);
+    body = `${leg(c.a!)}<div class="conn-gap">${esc(gapText(wait))}${c.a!.dest.station !== c.b!.dep.station ? `<br><strong>${esc(t('conn.station', { a: c.a!.dest.station, b: c.b!.dep.station }))}</strong>` : ''}</div>${leg(c.b!)}`;
+    arrTime = c.b!.dest.time;
+  } else if (c.kind === 'nd') {
+    const st = c.day!.leg.fromStation;
+    body = `${leg(c.a!)}<div class="conn-gap">${esc(gapText(c.day!.dep - minutesOf(c.a!.dest.time)))}${st && st !== c.a!.dest.station ? `<br><strong>${esc(t('conn.station', { a: c.a!.dest.station, b: st }))}</strong>` : ''}</div>${dayLeg(c.day!, c.dayDay!)}`;
+    arrTime = (c.day!.approx ? `${t('conn.approx')} ` : '') + hhmm(c.day!.arr);
+  } else {
+    const st = c.day!.leg.toStation;
+    body = `${dayLeg(c.day!, c.dayDay!)}<div class="conn-gap">${esc(gapText(minutesOf(c.b!.dep.time) - c.day!.arr))}${st && st !== c.b!.dep.station ? `<br><strong>${esc(t('conn.station', { a: st, b: c.b!.dep.station }))}</strong>` : ''}</div>${leg(c.b!)}`;
+    arrTime = c.b!.dest.time;
+  }
   const cat: Category = c.delta < 0 ? 'before' : c.delta > 0 ? 'after' : 'on';
+  const ajc = ajcOf(c);
   return `<article class="option conn" data-n="${n}">
-    <div class="option-head"><span class="train">${esc(t('conn.via', { city: cityName(c.via) }))}</span><span class="op">${esc(t('conn.sub', { date: fmtDate(dateAt(c.arrDay), { weekday: 'short', day: 'numeric', month: 'short' }), arr: c.b.dest.time }))}</span></div>
-    <div class="small"><span class="dot ${cat}"></span> ${esc(catText(cat))}</div>
-    ${leg(c.a)}
-    <div class="conn-gap">${esc(gap)}${c.a.dest.station !== c.b.dep.station ? `<br><strong>${esc(t('conn.station', { a: c.a.dest.station, b: c.b.dep.station }))}</strong>` : ''}</div>
-    ${leg(c.b)}
-    <div class="actions"><button class="btn secondary build-trip" type="button" data-n="${n}">＋ ${esc(t('conn.build'))}</button></div>
+    <div class="option-head"><span class="train">${esc(t('conn.kind.' + c.kind))} · ${esc(cityName(c.via))}</span><span class="op">${esc(t('conn.sub', { date: fmtDate(dateAt(c.arrDay), { weekday: 'short', day: 'numeric', month: 'short' }), arr: arrTime }))}</span></div>
+    <div class="small"><span class="dot ${cat}"></span> ${esc(catText(cat))}${ajc === true ? ` · <span class="badge">${esc(t('conn.ajc'))}</span>` : ajc === false ? ` · <span class="badge warnb">${esc(t('conn.noajc'))}</span>` : ''}</div>
+    ${body}
+    ${c.kind === 'nn' ? `<div class="actions"><button class="btn secondary build-trip" type="button" data-n="${n}">＋ ${esc(t('conn.build'))}</button></div>` : ''}
   </article>`;
 }
 
@@ -961,11 +1063,11 @@ async function renderRoute(from: string, to: string) {
 async function renderConnections(from: string, to: string, target: number) {
   const conns = await viaConnections(from, to, target);
   const shown = conns.slice(0, 5), more = conns.slice(5);
-  const anyExpected = conns.some((c) => c.a.status === 'E' || c.b.status === 'E');
+  const anyExpected = conns.some((c) => c.a?.status === 'E' || c.b?.status === 'E');
   view().innerHTML = `
     <button class="back" type="button">← ${esc(cityName(from))}</button>
     <h2>${esc(cityName(from))} → ${esc(cityName(to))}</h2>
-    <p class="muted small">${esc(conns.length ? t('conn.title', { n: conns.length }) : t('conn.none'))}</p>
+    <p class="muted small">${esc(conns.length === 1 ? t('conn.title1') : conns.length ? t('conn.title', { n: conns.length }) : t('conn.none'))}</p>
     ${conns.length ? `<p class="small">${esc(t('conn.hint'))}</p>` : `<button class="btn secondary build-empty" type="button">＋ ${esc(t('conn.buildEmpty', { from: cityName(from) }))}</button>`}
     ${anyExpected ? `<div class="warn">${esc(t('route.dataWarn'))}</div>` : ''}
     ${shown.map(connCard).join('')}
@@ -975,7 +1077,7 @@ async function renderConnections(from: string, to: string, target: number) {
   view().querySelectorAll<HTMLButtonElement>('.build-trip').forEach((btn) =>
     btn.addEventListener('click', () => {
       const c = conns[+btn.dataset.n!];
-      state.date = isoOf(dateAt(c.a.depDay));
+      state.date = isoOf(dateAt(c.a!.depDay));
       startTrip([{ city: from, lo: 0, hi: 0 }, { city: c.via, lo: c.stay, hi: c.stay }, { city: to, lo: DEFAULT_NIGHTS, hi: DEFAULT_NIGHTS }]);
     })
   );
@@ -990,8 +1092,13 @@ async function renderConnections(from: string, to: string, target: number) {
     const cat: Category = c.delta < 0 ? 'before' : c.delta > 0 ? 'after' : 'on';
     legend.add(cat);
     for (const o of [c.a, c.b]) {
+      if (!o) continue;
       routes.push({ type: 'Feature', id: routes.length, geometry: { type: 'LineString', coordinates: pathOf(o) }, properties: { color: top ? COLORS[cat] : COLORS.none, width: top ? 3 : 1.5, opacity: top ? 0.9 : 0.5, conn: n } });
       if (top) coords.push(...pathOf(o));
+    }
+    if (c.day) {
+      const p = [cityById.get(c.day.leg.from)!, cityById.get(c.day.leg.to)!].map((x) => [x.lon, x.lat] as [number, number]);
+      routes.push({ type: 'Feature', id: routes.length, geometry: { type: 'LineString', coordinates: p }, properties: { color: top ? COLORS[cat] : COLORS.none, width: top ? 2 : 1.2, opacity: top ? 0.8 : 0.4, dashed: true, conn: n } });
     }
   });
   let i = 0;
