@@ -3,7 +3,7 @@
 // (Back-on-Track, ODbL 1.0). Usage:
 //   node scripts/build-data.mjs                 # download latest ONTD JSON
 //   node scripts/build-data.mjs --src ./raw     # use local copies of the JSON files
-//   node scripts/build-data.mjs --start 2026-12-08 --days 180
+//   node scripts/build-data.mjs --start 2026-12-08 --days 365
 //
 // Output (public/data/):
 //   meta.json          build date, date window, source + licence
@@ -12,11 +12,12 @@
 //   trips.json         per trip: train number, operator, classes, stops [cityId, station, lon, lat]
 //   city/<id>.json     departures from that city, with every reachable destination and
 //                      a day-by-day status string aligned to the departure date from this city
+//   to/<id>.json       the same legs seen from the arrival city: every night train that reaches it
 //
 // Day status characters (one per day from meta.start):
 //   R  runs according to the published timetable
-//   E  expected: pattern copied from the current timetable year into the next one,
-//      which is NOT yet published in ONTD (unverified)
+//   E  expected: pattern copied from the current timetable year into the next one (or a dated
+//      season repeated a year later), which is NOT yet published in ONTD (unverified)
 //   U  runs on some days only, pattern unknown in the data ("every 2nd day", "2-3 times per week")
 //   S  suspended / postponed according to the ONTD irregularities note
 //   -  does not run
@@ -34,7 +35,7 @@ const args = Object.fromEntries(
   }, [])
 );
 const OUT = path.resolve(args.out ?? 'public/data');
-const DAYS = Number(args.days ?? 180);
+const DAYS = Number(args.days ?? 365); // Nightjet sells up to 360 days ahead
 const START = args.start ?? new Date().toISOString().slice(0, 10);
 
 // Timetable years in Europe change on the 2nd Saturday/Sunday of December.
@@ -126,8 +127,11 @@ function calendar(trip, startDate, n) {
     const dayOk = svc.pattern === 'all' || (svc.pattern === 'days' && svc.weekdays.has(wd)) || svc.pattern === 'unknown';
     let c = '-';
     if (svc.from && svc.to) {
+      // a dated season ("2026/05/29-09/25") is expected to come back a year later, same weekdays (364 days)
+      const lastYear = iso(addDays(d, -364));
       if (ds >= svc.from && ds <= svc.to) c = dayOk ? (svc.pattern === 'unknown' ? 'U' : 'R') : '-';
       else if (svc.yearBound && ds > svc.to) c = dayOk ? (svc.pattern === 'unknown' ? 'U' : 'E') : '-';
+      else if (!svc.yearBound && ds > svc.to && lastYear >= svc.from && lastYear <= svc.to) c = dayOk ? (svc.pattern === 'unknown' ? 'U' : 'E') : '-';
     } else {
       // no period given at all ("Daily"): pattern known but validity not dated
       c = dayOk ? (svc.pattern === 'unknown' ? 'U' : 'E') : '-';
@@ -169,6 +173,7 @@ for (const [k, v] of KNOWN_CITIES) KNOWN_CITIES.set(k, [...v].sort((a, b) => b.l
 
 const cities = new Map(); // id -> {...}
 const cityFiles = new Map(); // id -> departures[]
+const arriveFiles = new Map(); // id -> arrivals[] (same shape as departures, one dest each)
 const tripsOut = {};
 const skipped = [];
 
@@ -305,12 +310,19 @@ for (const trip of Object.values(trips)) {
       days,
       dest: dests,
     });
+    // the same legs seen from the arrival city ("which night trains reach X?")
+    for (const d of dests) {
+      if (!arriveFiles.has(d.city)) arriveFiles.set(d.city, []);
+      arriveFiles.get(d.city).push({ trip: trip.trip_id, from: a.city.id, station: a.st.stop_name, time: fmt(a.dep), idx: i, days, dest: [d] });
+    }
   }
 }
 
 // ---------- write ----------
-await rm(path.join(OUT, 'city'), { recursive: true, force: true });
-await mkdir(path.join(OUT, 'city'), { recursive: true });
+for (const dir of ['city', 'to']) {
+  await rm(path.join(OUT, dir), { recursive: true, force: true });
+  await mkdir(path.join(OUT, dir), { recursive: true });
+}
 
 const cityIndex = [];
 for (const c of cities.values()) {
@@ -331,6 +343,10 @@ cityIndex.sort((a, b) => b.dest - a.dest || a.name.localeCompare(b.name));
 for (const [id, deps] of cityFiles) {
   deps.sort((a, b) => a.time.localeCompare(b.time));
   await writeFile(path.join(OUT, 'city', `${id}.json`), JSON.stringify({ id, departures: deps }));
+}
+for (const [id, arr] of arriveFiles) {
+  arr.sort((a, b) => a.dest[0].time.localeCompare(b.dest[0].time));
+  await writeFile(path.join(OUT, 'to', `${id}.json`), JSON.stringify({ id, arrivals: arr }));
 }
 
 const agOut = {};
