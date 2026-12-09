@@ -84,6 +84,9 @@ button { font: inherit; }
   background: rgb(255 255 255 / 0.92); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px;
 }
 .legend span { display: flex; align-items: center; gap: 6px; }
+.legend .legend-toggle { display: flex; align-items: center; gap: 6px; font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+.legend .legend-toggle[aria-pressed="false"] { color: var(--muted, #667); }
+.legend .dot.off { box-shadow: inset 0 0 0 1.5px var(--c); }
 
 .option { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; margin-top: 12px; }
 .option.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
@@ -344,3 +347,8 @@ button.btn.secondary { border: 1px solid var(--line); }
 .dchip.mini { display: inline-block; width: 10px; height: 10px; padding: 0; vertical-align: -1px; margin: 0 4px 0 0; cursor: default; }
 .dlegend { margin-top: 4px; }
 .dlegend .dchip.tight { margin-left: 8px; }
+
+/* trip builder: next-stop groups and the day-journey switch */
+.next-box h4.grp { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 16px 0 2px; font-weight: 600; }
+.next-box .daytog { margin-top: 14px; width: 100%; padding: 10px 12px; border: 1px dashed var(--line); border-radius: var(--radius); background: #fff; color: var(--accent); font: inherit; font-size: 14px; cursor: pointer; text-align: left; }
+.next-box .daytog[aria-pressed="true"] { border-style: solid; background: #F3F5F7; }
