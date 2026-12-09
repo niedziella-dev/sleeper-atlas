@@ -105,5 +105,17 @@
   "caveat.broken": "{from} → {to} still needs a night train.",
   "date.field": "Date",
   "station.from": "From {station}, not the central station",
-  "station.to": "To {station}, not the central station"
+  "station.to": "To {station}, not the central station",
+  "conn.title": "No direct night train. {n} connections with one change:",
+  "conn.none": "No direct night train, and no connection with two night trains near your date.",
+  "conn.hint": "Two night trains with a day or a night in a city in between. Connections with day trains are coming later.",
+  "conn.via": "Via {city}",
+  "conn.sub": "Arrive {date} at {arr}",
+  "conn.day": "A day in {city} (about {h} h)",
+  "conn.night": "1 night in {city}",
+  "conn.build": "Build as a trip",
+  "conn.buildEmpty": "Build a trip from {from} stop by stop",
+  "conn.more": "More connections ({n})",
+  "trip.nights0": "Just a day",
+  "conn.station": "Change stations: {a} → {b}"
 }
