@@ -242,13 +242,16 @@ button.btn.secondary { border: 1px solid var(--line); }
 .badge.warnb { background: #FBF1DC; color: #7A4E00; }
 
 /* day strip under the date field */
-.daystrip { display: flex; gap: 2px; margin-top: 8px; }
+.daystrip { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 8px; }
 .daystrip .day { flex: 1 1 0; min-width: 0; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 3px 0 4px; display: flex; flex-direction: column; align-items: center; gap: 1px; cursor: pointer; font: inherit; color: var(--muted); }
 .daystrip .day span { font-size: 10px; line-height: 12px; }
 .daystrip .day b { font-size: 12px; line-height: 14px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
 .daystrip .day i { width: 6px; height: 6px; border-radius: 50%; background: transparent; }
 .daystrip .day.has i { background: #2E7D4F; }
 .daystrip .day.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: #EAF0F7; }
+.daystrip .day.works { background-image: repeating-linear-gradient(135deg, rgba(179, 38, 30, 0.16) 0 3px, transparent 3px 6px); }
+.daystrip .day.works.sel { background-color: #EAF0F7; }
+.daystrip .strip-note { flex: 1 0 100%; margin: 4px 0 0; font-size: 11px; color: var(--muted); }
 .daystrip .day:disabled { opacity: 0.35; cursor: default; }
 @media (max-width: 360px) { .daystrip .day:nth-child(-n+2), .daystrip .day:nth-last-child(-n+2) { display: none; } }
 .nearest { background: #F3F4F2; border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; margin: 12px 0; }
@@ -320,3 +323,24 @@ button.btn.secondary { border: 1px solid var(--line); }
   .ps-foot { margin-top: 14px; font-size: 8.5pt; border-top: 0.5pt solid #999; padding-top: 6px; }
   .print-sheet a { color: #000; }
 }
+
+/* day trains to the night-train hubs (From view of Danish start cities) */
+.port { border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; margin-top: 10px; }
+.port-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+.port-head .name { font-weight: 600; }
+.tnum { font-variant-numeric: tabular-nums; font-weight: 600; }
+.pchips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.pchip { font: inherit; font-size: 12px; border: 1px solid #CFE3D6; background: #F1F7F3; color: var(--text); border-radius: 99px; padding: 3px 10px; cursor: pointer; }
+.pchip span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.pchip:hover, .pchip:focus-visible { border-color: #5E9C76; background: #E4F0E8; }
+/* every day train of a day + night connection */
+.dstrip { margin: 8px 0 4px; }
+.dchips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.dchip { font: inherit; font-size: 12px; font-variant-numeric: tabular-nums; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 3px 7px; cursor: pointer; }
+.dchip.ok { border-color: #9CC7AC; background: #F1F7F3; }
+.dchip.tight { border-color: #E2C27A; background: #FBF1DC; }
+.dchip.late { color: #9AA0A6; background: #F4F4F2; text-decoration: line-through; cursor: default; }
+.dchip.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); font-weight: 600; }
+.dchip.mini { display: inline-block; width: 10px; height: 10px; padding: 0; vertical-align: -1px; margin: 0 4px 0 0; cursor: default; }
+.dlegend { margin-top: 4px; }
+.dlegend .dchip.tight { margin-left: 8px; }
