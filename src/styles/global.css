@@ -121,6 +121,8 @@ button { font: inherit; }
   background: var(--accent); color: #fff; text-decoration: none; font-weight: 600; font-size: 14px;
 }
 .btn.secondary { background: none; color: var(--accent); border: 1px solid var(--line); font-weight: 500; }
+.btn.add-trip { background: var(--on); }
+.add-trip-hint { margin: 0 0 6px; }
 details.stops summary { cursor: pointer; font-size: 13px; color: var(--accent); margin-top: 10px; }
 details.stops ol { list-style: none; padding: 0; margin: 6px 0 0; font-size: 13px; }
 details.stops li { display: grid; grid-template-columns: 52px 1fr; padding: 2px 0; }
