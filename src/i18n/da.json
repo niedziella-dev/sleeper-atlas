@@ -195,7 +195,7 @@
   "status.built": "Data opdateret {date}.",
   "status.sourceUpdated": "De åbne data senest ændret {date}.",
   "status.day.head": "Dagtog (tjekket i hånden)",
-  "status.day.body": "Dagtog til og fra nattogsbyerne er tjekket i hånden mod kilderne nedenfor. Uden for den periode, de er tjekket for, viser siden tiderne som et gæt.",
+  "status.day.body": "Dagtog til og fra nattogsbyerne er tjekket i hånden mod kilderne nedenfor. Uden for den periode, de er tjekket for, viser siden tiderne som et gæt. Dagtog fra de officielle køreplaner står under hvert land ovenfor.",
   "status.leg.ok": "Tjekket til {date}",
   "status.leg.until": "Gæt efter {date}",
   "status.leg.old": "Gæt: udløbet {date}",
@@ -232,5 +232,12 @@
   "status.c.pill.community": "Fællesskabsfeed",
   "status.c.pill.registration": "Kræver registrering",
   "status.c.pill.unclear": "Uklar licens",
-  "status.c.pill.none": "Ingen kilde"
+  "status.c.pill.none": "Ingen kilde",
+  "status.c.feed": "{n} strækninger hentet fra den officielle køreplan",
+  "status.c.feedTo": "fuld køreplan til {date}, derefter gæt",
+  "status.c.feedOld": "gæt siden {date}",
+  "status.c.feedStale": "kunne ikke opdateres, data fra {date}",
+  "status.c.feedOps": "operatører: {ops}",
+  "status.c.feedFail": "hentning fejlede: {names}",
+  "status.c.pill.feed": "Officiel køreplan"
 }

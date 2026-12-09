@@ -195,7 +195,7 @@
   "status.built": "Data updated {date}.",
   "status.sourceUpdated": "Open data last changed {date}.",
   "status.day.head": "Day trains (checked by hand)",
-  "status.day.body": "Day trains to and from the night-train cities are checked by hand against the sources below. Outside the period they were checked for, the site shows their times as a guess.",
+  "status.day.body": "Day trains to and from the night-train cities are checked by hand against the sources below. Outside the period they were checked for, the site shows their times as a guess. Day trains from the official timetables are listed per country above.",
   "status.leg.ok": "Checked to {date}",
   "status.leg.until": "Guess after {date}",
   "status.leg.old": "Guess: expired {date}",
@@ -232,5 +232,12 @@
   "status.c.pill.community": "Community feed",
   "status.c.pill.registration": "Needs registration",
   "status.c.pill.unclear": "Licence unclear",
-  "status.c.pill.none": "No source"
+  "status.c.pill.none": "No source",
+  "status.c.feed": "{n} legs imported from the official timetable",
+  "status.c.feedTo": "full timetable to {date}, then a guess",
+  "status.c.feedOld": "guess since {date}",
+  "status.c.feedStale": "could not be updated, data from {date}",
+  "status.c.feedOps": "operators: {ops}",
+  "status.c.feedFail": "import failed: {names}",
+  "status.c.pill.feed": "Official timetable"
 }

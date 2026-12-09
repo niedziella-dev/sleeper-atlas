@@ -13,7 +13,11 @@
       "page": "https://transport.data.gouv.fr/datasets/horaires-sncf",
       "licence": "ODbL 1.0",
       "attribution": "SNCF Voyageurs",
-      "transitous": "fr / horaires-sncf (Transitous uses a NeTEx copy; GTFS skipped there as 'netex is better')"
+      "transitous": "fr / horaires-sncf (Transitous uses a NeTEx copy; GTFS skipped there as 'netex is better')",
+      "train": {
+        "number": "headsign",
+        "productFromStopId": "OCE(.+?)-\\d+$"
+      }
     },
     {
       "id": "fi-digitraffic",
@@ -98,9 +102,10 @@
       "name": "HŽ Putnički prijevoz (GTFS)",
       "kind": "official",
       "urls": [
+        "https://www.hzpp.hr/GTFS_files.zip",
         "https://www.hzpp.hr/api/v1/repository/download/852f76d2-8df3-4957-b30b-dc4b88b1caca"
       ],
-      "page": "https://www.hzpp.hr/",
+      "page": "https://mobilitydatabase.org/feeds/gtfs/mdb-3043",
       "licence": "CC0 1.0",
       "attribution": "HŽ Putnički prijevoz"
     },
@@ -122,24 +127,25 @@
       "name": "ŽSR / ZSSK timetable (GTFS)",
       "kind": "official",
       "urls": [
-        "https://www.zsr.sk/files/pre-cestujucich/cestovny-poriadok/gtfs/gtfs.zip",
-        "https://data.slovensko.sk/datasety/ebeeedf1-aca2-451a-bdc0-35d536714888"
+        "https://data.slovensko.sk/datasets/search#ebeeedf1-aca2-451a-bdc0-35d536714888"
       ],
-      "page": "https://mobilitydatabase.org/feeds/gtfs/mdb-1832",
+      "page": "https://data.slovensko.sk/datasety/ebeeedf1-aca2-451a-bdc0-35d536714888",
       "licence": "CC0 1.0 / CC BY (sources disagree)",
-      "attribution": "Železnice Slovenskej republiky"
+      "attribution": "Železnice Slovenskej republiky",
+      "resolve": "data-slovensko"
     },
     {
       "id": "si-nap",
       "country": "SI",
-      "name": "NAP Slovenia, national public transport (GTFS)",
-      "kind": "official",
+      "name": "NAP Slovenia national timetable (GTFS copy by derp.si)",
+      "kind": "converted",
       "urls": [
-        "https://b2b.nap.si/data/b2b.gtfs"
+        "https://gitlab.com/api/v4/projects/derp-si%2Fgtfs-generators/packages/generic/IJPP/latest/ijpp_intl_gtfs.zip"
       ],
       "page": "https://nap.si/en/datasets_details?id=6fc3966a-5e3f-cf10-1df3-70d3af14d03d",
       "licence": "CC BY-SA 4.0",
-      "attribution": "NAP / DRSI"
+      "attribution": "NAP / DRSI, GTFS copy by derp.si",
+      "note": "The NAP file itself (b2b.nap.si/data/b2b.gtfs) answers 401 without an account; Transitous uses this copy (url-override in feeds/si.json)."
     },
     {
       "id": "pl-trains",

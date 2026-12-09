@@ -46,6 +46,8 @@ const EARLIEST_DEP_MIN = 4 * 60 + 30;
 const FULL_SHARE = 0.5; // a day has a full timetable when it has at least half the normal number of trains
 // Bus terminals near a station (rail replacement buses are sometimes coded as rail routes)
 const BUS_STOP = /skysstasjon|busstasjon|bussterminal|busstation|bus station|bus stop|autobusov|autobusni|gare routi|\bZOB\b|\bbus\b/i;
+// Night trains are in the Open Night Train Database already; leave them out of the day trains
+const NIGHT = /nightjet|night|nacht|nuit|notte|noční|nocny|sleeper|euronight|\bEN\s?\d|\bNJ\s?\d|intercités de nuit/i;
 const RAIL_TYPES = new Set([2, 100, 101, 102, 103, 104, 105, 106, 107, 108, 110, 111, 112, 113, 114, 115, 116, 117]);
 const NEEDED = ['agency.txt', 'routes.txt', 'trips.txt', 'stops.txt', 'stop_times.txt', 'calendar.txt', 'calendar_dates.txt', 'feed_info.txt'];
 
@@ -136,6 +138,24 @@ function cityAt(lat, lon) {
 }
 
 // ---------- download ----------
+// Some portals publish a new file URL with every update; these look the current one up.
+const RESOLVERS = {
+  // data.slovensko.sk: same lookup as Transitous (src/region_helpers.py, zsk_latest_resource)
+  async 'data-slovensko'(url) {
+    const id = url.split('#')[1];
+    const res = await fetch('https://data.slovensko.sk/datasets/search', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ language: 'sk', page: 1, pageSize: 1, filters: { id: [id] }, requiredFacets: [] }),
+    });
+    if (!res.ok) throw new Error(`data.slovensko.sk search: HTTP ${res.status}`);
+    const j = await res.json();
+    const u = j.items?.[0]?.distributions?.[0]?.downloadUrl;
+    if (!u) throw new Error('data.slovensko.sk: no download URL');
+    return u;
+  },
+};
+
 async function download(feed) {
   await mkdir(FEED_DIR, { recursive: true });
   const zip = path.join(FEED_DIR, `${feed.id}.zip`);
@@ -145,8 +165,10 @@ async function download(feed) {
   let haveZip = false;
   try { haveZip = (await stat(zip)).size > 0; } catch {}
   const errors = [];
-  for (const url of feed.urls) {
+  for (const url0 of feed.urls) {
+    let url = url0;
     try {
+      if (feed.resolve) url = await RESOLVERS[feed.resolve](url0);
       const headers = { 'user-agent': 'sleeper-atlas-build (+https://github.com/niedziella-dev/sleeper-atlas)', ...(feed.headers ?? {}) };
       if (haveZip && prev.url === url) {
         if (prev.etag) headers['if-none-match'] = prev.etag;
@@ -204,14 +226,16 @@ async function readFeed(feed, dir) {
     const agency = r.agency_id || firstAgency;
     const name = agencies.get(agency)?.name ?? '';
     if ((inc && !inc.test(name)) || (exc && exc.test(name))) return;
+    if (NIGHT.test(r.route_short_name) || NIGHT.test(r.route_long_name)) return;
     routes.set(r.route_id, { agency, short: r.route_short_name, long: r.route_long_name });
   });
 
   const trips = new Map(); // id -> { route, service, name }
   await eachRow(path.join(dir, 'trips.txt'), ['trip_id', 'route_id', 'service_id', 'trip_short_name', 'trip_headsign'], (r) => {
     const route = routes.get(r.route_id);
-    if (!route) return;
-    trips.set(r.trip_id, { route, service: r.service_id, num: r.trip_short_name });
+    if (!route || NIGHT.test(r.trip_short_name)) return;
+    const num = feed.train?.number === 'headsign' ? r.trip_headsign : r.trip_short_name;
+    trips.set(r.trip_id, { route, service: r.service_id, num });
   });
 
   // services -> day indices (inside the window) + the last date at all
@@ -275,17 +299,23 @@ async function readFeed(feed, dir) {
   // stop_times: keep only rail trips, only stops in night-train cities
   const tripStops = new Map(); // trip -> [[seq, city, station, arr, dep]]
   const late = new Set(); // trips with a time after midnight (night trains, late trains): left out
+  const productRe = feed.train?.productFromStopId ? new RegExp(feed.train.productFromStopId) : null;
+  const product = new Map(); // trip -> product name taken from the stop id (SNCF: "StopPoint:OCETGV INOUI-87686006")
   await eachRow(path.join(dir, 'stop_times.txt'), ['trip_id', 'arrival_time', 'departure_time', 'stop_id', 'stop_sequence'], (r) => {
     if (!trips.has(r.trip_id)) return;
     const arr = toMin(r.arrival_time || r.departure_time), dep = toMin(r.departure_time || r.arrival_time);
     if (Math.max(arr ?? 0, dep ?? 0) >= 24 * 60) late.add(r.trip_id);
+    if (productRe && !product.has(r.trip_id)) {
+      const m = productRe.exec(r.stop_id);
+      if (m) product.set(r.trip_id, m[1].trim());
+    }
     const sc = stopCity.get(r.stop_id);
     if (!sc || arr === null || dep === null) return;
     if (!tripStops.has(r.trip_id)) tripStops.set(r.trip_id, []);
     tripStops.get(r.trip_id).push([+r.stop_sequence, sc.city, sc.name, arr, dep]);
   });
 
-  return { agencies, feedInfo, routeTypes, trips, services, perDay, lastYmd, firstYmd: firstYmd === '99999999' ? '' : firstYmd, stopCity, tripStops, late };
+  return { agencies, feedInfo, routeTypes, trips, services, perDay, lastYmd, firstYmd: firstYmd === '99999999' ? '' : firstYmd, stopCity, tripStops, late, product };
 }
 
 // The normal number of trains per day: the median over the first five weeks of the window with trains.
@@ -330,6 +360,9 @@ const patternId = (s) => {
   return patternIdx.get(s);
 };
 const legs = new Map(); // key from|to|fromStation|toStation -> leg
+// dep|arr already taken per city pair by an earlier feed: the same cross-border train is often in two or
+// three national feeds (Paris–Brussels in SNCF, NS and SNCB); the first feed in scripts/feeds.json wins
+const pairTimes = new Map(); // from|to -> Map(dep|arr -> feed id)
 const feedsOut = [];
 const built = new Date().toISOString();
 
@@ -383,7 +416,11 @@ for (const feed of config.feeds) {
       }
       if (seq.length < 2) continue;
       const ag = f.agencies.get(t.route.agency);
-      const train = [t.route.short && !t.num?.startsWith(t.route.short) ? t.route.short : '', t.num].filter(Boolean).join(' ') || t.route.long || '';
+      const prod = f.product.get(tripId);
+      if (prod && NIGHT.test(prod)) continue;
+      const train = prod
+        ? [prod.replace(/^Train /, ''), t.num].filter(Boolean).join(' ')
+        : [t.route.short && !t.num?.startsWith(t.route.short) ? t.route.short : '', t.num].filter(Boolean).join(' ') || t.route.long || '';
       const p = pattern(days, m.fullUntil);
       for (let i = 0; i < seq.length - 1; i++) {
         const a = seq[i];
@@ -391,6 +428,11 @@ for (const feed of config.feeds) {
         for (let j = i + 1; j < seq.length; j++) {
           const b = seq[j];
           if (b.arr - a.dep > MAX_LEG_MIN || b.arr <= a.dep) break;
+          const pk = `${a.city}|${b.city}`, tk = `${a.dep}|${b.arr}`;
+          if (!pairTimes.has(pk)) pairTimes.set(pk, new Map());
+          const owner = pairTimes.get(pk).get(tk);
+          if (owner && owner !== feed.id) continue;
+          pairTimes.get(pk).set(tk, feed.id);
           const key = `${a.city}|${b.city}|${a.station}|${b.station}`;
           let leg = legs.get(key);
           if (!leg) {
@@ -402,9 +444,9 @@ for (const feed of config.feeds) {
             legs.set(key, leg);
             nLegs++;
           }
-          const tk = `${a.dep}|${b.arr}|${train}`;
+          // one entry per departure and arrival time: duplicate trips (other periods, other names) are merged
           const prev = leg._times.get(tk);
-          leg._times.set(tk, prev ? mergePattern(prev, p) : p);
+          leg._times.set(tk, prev ? { train: prev.train, p: mergePattern(prev.p, p) } : { train, p });
           cities.add(a.city).add(b.city);
         }
       }
@@ -424,8 +466,8 @@ for (const feed of config.feeds) {
 const legsOut = [];
 for (const leg of legs.values()) {
   const times = [...leg._times]
-    .map(([k, p]) => {
-      const [dep, arr, train] = k.split('|');
+    .map(([k, { train, p }]) => {
+      const [dep, arr] = k.split('|');
       return [hhmm(+dep), hhmm(+arr), train, { p: patternId(p) }];
     })
     .filter((x) => patterns[x[3].p].includes('1') || patterns[x[3].p].includes('E'))
@@ -435,6 +477,9 @@ for (const leg of legs.values()) {
 }
 legsOut.sort((a, b) => a.from.localeCompare(b.from) || a.to.localeCompare(b.to));
 
-await writeFile(path.join(OUT, 'daytrains.json'), JSON.stringify({ built, start: START, days: DAYS, patterns, legs: legsOut }));
+const dayJson = JSON.stringify({ built, start: START, days: DAYS, patterns, legs: legsOut });
+await writeFile(path.join(OUT, 'daytrains.json'), dayJson);
+const { gzipSync } = await import('node:zlib');
+console.log(`daytrains.json: ${(dayJson.length / 1e6).toFixed(1)} MB, gzip ${(gzipSync(dayJson).length / 1e6).toFixed(2)} MB`);
 await writeFile(path.join(OUT, 'feeds.json'), JSON.stringify({ built, start: START, feeds: feedsOut }, null, 1));
 console.log(`daytrains: ${legsOut.length} legs, ${legsOut.reduce((n, l) => n + l.times.length, 0)} times, ${patterns.length} day patterns`);
