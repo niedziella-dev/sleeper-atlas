@@ -183,6 +183,8 @@ const skipped = [];
 // For the service status page: how much of the window is a guess, and which trains are suspended
 const guessInfo = { trips: 0, undated: 0, active: 0, firstGuess: null, publishedNext: 0 };
 const suspendedOut = [];
+// Per country (ONTD stop_country): how far the published night-train timetable reaches, and from when the site guesses
+const countryInfo = new Map(); // code -> { trips, officialTo, guessFrom }
 
 // When ONTD has no city name, derive one from the station name ("Koblenz Hbf" -> "Koblenz").
 const STATION_SUFFIX = /\s+(hbf|hauptbahnhof|bf|bahnhof|centraal|centrale|central|centrum|c|h|nord|sud|süd|ost|west|główny|glowny|miasto|guillemins|midi|zuid|termini|sbb|hb|gare|station|stazione|est|ouest)$/i;
@@ -282,6 +284,20 @@ for (const trip of Object.values(trips)) {
     if (!guessInfo.firstGuess || ds < guessInfo.firstGuess) guessInfo.firstGuess = ds;
   }
   if (svc.to && svc.to >= NEXT_FROM) guessInfo.publishedNext++;
+  {
+    const lastR = cal.lastIndexOf('R');
+    const officialTo = lastR >= 2 ? iso(addDays(startDate, lastR - 2)) : null;
+    const guessFrom = e >= 0 && svc.from ? iso(addDays(startDate, e - 2)) : null; // undated trips are counted apart
+    const codes = new Set(seq.map((ts) => stops[ts.stop_id]?.stop_country).filter(Boolean));
+    for (const code of codes) {
+      const ci = countryInfo.get(code) ?? { trips: 0, officialTo: null, guessFrom: null, undated: 0 };
+      ci.trips++;
+      if (e >= 0 && !svc.from) ci.undated++;
+      if (officialTo && (!ci.officialTo || officialTo > ci.officialTo)) ci.officialTo = officialTo;
+      if (guessFrom && (!ci.guessFrom || guessFrom < ci.guessFrom)) ci.guessFrom = guessFrom;
+      countryInfo.set(code, ci);
+    }
+  }
   if (cal.includes('S')) suspendedOut.push({ trip: trip.trip_id, train: trip.trip_short_name, note: trip.irregularities || '' });
 
   tripsOut[trip.trip_id] = {
@@ -429,6 +445,8 @@ await writeFile(
       firstGuess: guessInfo.firstGuess,
     },
     suspended: suspendedOut,
+    // per country: night trains through it, last day with a published timetable, first day the site guesses
+    countries: Object.fromEntries([...countryInfo].sort(([a], [b]) => a.localeCompare(b))),
     sourceUpdated: await ontdUpdated(),
     source: 'Open Night Train Database (Back-on-Track)',
     sourceUrl: 'https://github.com/Back-on-Track-eu/night-train-data',

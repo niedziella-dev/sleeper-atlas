@@ -8,6 +8,7 @@ Link i bunden af panelet ("Driftsinfo"/"Service status") og fra alle gæt-advars
 
 1. **Køreplaner.** Hvilken køreplan gælder, hvornår den næste starter (og om hvor mange dage), hvor mange nattog der har den nye køreplan i Open Night Train Database, fra hvilken dato siden gætter, og næste køreplansskift derefter. Tallene beregnes af `scripts/build-data.mjs` og ligger i `meta.json` under `timetable` (+ `sourceUpdated` = sidste commit i ONTD's `data/latest`, hentet via GitHub API i CI).
 2. **Dagtog (tjekket i hånden).** Hver strækning i `src/data/daylegs.json` med tjekdato, kilde og den køreplansperiode tiderne er tjekket for (`validFrom`/`validTo`). Udløbet eller ikke-gyldig periode = "Gæt".
+2b. **Pr. land.** For hvert land med nattog: sidste dag med offentliggjort nattogskøreplan i ONTD og første dag siden gætter (`meta.json.countries`, beregnet i `build-data.mjs` ud fra togenes stop), plus hvor dagtogstiderne kommer fra (`src/data/countries.json`: håndtjekket / åben officiel kilde klar / fællesskabsfeed / kræver registrering / uklar licens / ingen kilde, med horisont som kilden selv oplyser).
 3. **Kendte afbrydelser.** Håndtjekkede noter (`src/data/status.json`), sporarbejde på dagtogsstrækninger (`works`) og tog, som ONTD-noten siger er indstillet.
 
 ### Hvornår siden gætter

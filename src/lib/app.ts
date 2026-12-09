@@ -18,7 +18,9 @@ type Meta = {
   start: string; days: number; built?: string; sourceUpdated?: string | null;
   timetable?: Timetable; timetableYears?: Record<string, [string, string]>;
   suspended?: { trip: string; train: string; note: string }[];
+  countries?: Record<string, { trips: number; officialTo: string | null; guessFrom: string | null; undated: number }>;
 };
+type CountryDay = { day: 'hand' | 'open' | 'community' | 'registration' | 'unclear' | 'none'; source?: string; url?: string; licence?: string; horizon_en?: string; horizon_da?: string };
 type Config = {
   locale: string;
   base: string;
@@ -29,6 +31,7 @@ type Config = {
   stations: Record<string, Record<string, string>>;
   daylegs: DayLeg[];
   status: Record<string, { resumes?: string; en: string; da?: string; source: string; checked: string }>;
+  countries: Record<string, CountryDay>;
 };
 type DayLeg = {
   from: string; to: string; operator: string; url: string; source: string; checked: string;
@@ -1897,6 +1900,40 @@ function renderStatus() {
       <div class="night-legend"><span><i style="background:repeating-linear-gradient(90deg,var(--st-run) 0 3px,transparent 3px 5px)"></i>${esc(t('status.E'))}</span> <span class="badge warnb">${esc(t('guess.short'))}</span></div>
       ${upd ? `<p class="small muted">${esc(upd)} ${statusLink('https://github.com/Back-on-Track-eu/night-train-data', 'Open Night Train Database')}</p>` : ''}
     </section>`);
+  }
+
+  // 1b. per country: how far the official night-train timetable reaches, when the site guesses, and day-train data
+  if (meta.countries) {
+    let names: Intl.DisplayNames | null = null;
+    try { names = new Intl.DisplayNames([cfg.locale], { type: 'region' }); } catch {}
+    const cname = (code: string) => names?.of(code === 'UK' ? 'GB' : code) ?? code;
+    const countryOf = (id: string) => id.slice(-2).toUpperCase();
+    const rows = Object.entries(meta.countries).sort(([a], [b]) => cname(a).localeCompare(cname(b), cfg.locale));
+    const row = ([code, c]: [string, NonNullable<Meta['countries']>[string]]) => {
+      const night = [
+        c.officialTo ? t('status.c.official', { date: longDate(c.officialTo) }) : t('status.c.noOfficial'),
+        c.guessFrom ? t(c.guessFrom <= today ? 'status.c.guessNow' : 'status.c.guessFrom', { date: longDate(c.guessFrom) }) : '',
+        c.undated ? t('status.c.undated', { n: c.undated }) : '',
+      ].filter(Boolean).join(' · ');
+      const d = cfg.countries[code] ?? { day: 'none' };
+      let day: string;
+      if (d.day === 'hand') {
+        const legs = cfg.daylegs.filter((l) => countryOf(l.from) === code || countryOf(l.to) === code);
+        const tos = legs.map((l) => l.validTo).filter((x): x is string => !!x).sort();
+        day = t('status.c.hand', { n: legs.length }) + (tos.length ? ` · ${t(tos[0] < today ? 'status.c.handOld' : 'status.c.handTo', { date: longDate(tos[0]) })}` : '');
+      } else {
+        const hz = (cfg.locale === 'da' && d.horizon_da) || d.horizon_en;
+        day = t('status.c.' + d.day) + (d.source ? ` · ${d.source}` : '') + (d.licence ? `, ${d.licence}` : '') + (hz ? ` · ${t('status.c.horizon', { h: hz })}` : '');
+      }
+      const pill = d.day === 'hand' ? 'ok' : d.day === 'open' ? 'soon' : d.day === 'none' ? 'unknown' : 'guess';
+      return `<li><span><b>${esc(cname(code))}</b> <span class="muted small">${esc(t('status.c.trips', { n: c.trips }))}</span><br>
+        <span class="small">${esc(t('status.c.night'))}: ${esc(night)}</span><br>
+        <span class="small muted">${esc(t('status.c.day'))}: ${esc(day)}${d.url ? ` · ${statusLink(d.url)}` : ''}</span></span>
+        <span class="status-pill ${pill}">${esc(t('status.c.pill.' + d.day))}</span></li>`;
+    };
+    parts.push(`<section class="status-sec"><h3>${esc(t('status.c.head'))}</h3>
+      <p class="small">${esc(t('status.c.body'))}</p>
+      <ul class="status-list">${rows.map(row).join('')}</ul></section>`);
   }
 
   // 2. hand-checked day trains: which period their times were checked for
