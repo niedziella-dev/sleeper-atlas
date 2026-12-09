@@ -249,3 +249,19 @@ button.btn.secondary { border: 1px solid var(--line); }
 .nearest { background: #F3F4F2; border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; margin: 12px 0; }
 .near-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
 .near-btns p { grid-column: 1 / -1; margin: 0; }
+
+/* service status page */
+.guess { color: #7A4E00; font-weight: 600; }
+.status-sec { margin: 18px 0 6px; }
+.status-sec h3 { margin-bottom: 6px; }
+.status-sec p { margin: 4px 0; }
+.status-list { list-style: none; padding: 0; margin: 8px 0; }
+.status-list li { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.status-pill { display: inline-block; flex: none; font-size: 11px; padding: 2px 8px; border-radius: 10px; background: #EEF0F2; color: #4A5560; white-space: nowrap; }
+.status-pill.ok { background: #EAF3EE; color: #2E7D4F; }
+.status-pill.soon { background: #EEF0F2; color: #4A5560; }
+.status-pill.guess { background: #FBF1DC; color: #7A4E00; }
+.status-pill.unknown { background: #F1F1EE; color: #6B6F73; }
+.status-sec > .status-pill { margin-bottom: 4px; }
+.panel-foot a { color: inherit; font-weight: 600; }
+.field[hidden] { display: none; }

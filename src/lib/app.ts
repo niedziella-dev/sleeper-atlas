@@ -10,7 +10,15 @@ type Dest = { city: string; station: string; time: string; plus: number; idx: nu
 // A departure from a city. Arrival files (to/<id>.json) use the same shape with one dest and `from`.
 type Departure = { trip: string; station: string; time: string; idx: number; days: string; dest: Dest[]; from?: string };
 type Agency = { name: string; brand: string; url: string; logo: string };
-type Meta = { start: string; days: number };
+type Timetable = {
+  current: number; next: number; currentTo: string | null; nextFrom: string | null; nextTo: string | null;
+  active: number; publishedNext: number; guessing: number; undated: number; firstGuess: string | null;
+};
+type Meta = {
+  start: string; days: number; built?: string; sourceUpdated?: string | null;
+  timetable?: Timetable; timetableYears?: Record<string, [string, string]>;
+  suspended?: { trip: string; train: string; note: string }[];
+};
 type Config = {
   locale: string;
   base: string;
@@ -24,10 +32,14 @@ type Config = {
 };
 type DayLeg = {
   from: string; to: string; operator: string; url: string; source: string; checked: string;
-  fromStation?: string; toStation?: string; times?: string[][]; every?: number; first?: string; last?: string; min?: number; ajc?: boolean; valid?: string; note?: string;
+  fromStation?: string; toStation?: string; times?: DayTime[]; every?: number; first?: string; last?: string; min?: number; ajc?: boolean; note?: string;
+  validFrom?: string; validTo?: string; // the timetable period the times were checked for
   note_da?: string;
   works?: { from: string; to: string; en: string; da?: string; source: string };
 };
+// [departure, arrival, train, runs?]: runs limits the days a train runs (exceptDays: 0 = Sunday)
+type Runs = { from?: string; to?: string; exceptDays?: number[]; exceptUntil?: string };
+type DayTime = [string, string, string, Runs?];
 type Category = 'before' | 'on' | 'after';
 type Mode = 'arr' | 'dep';
 type Option = { dep: Departure; dest: Dest; depDay: number; status: string; cat: Category };
@@ -73,6 +85,7 @@ const state = {
   swap: null as number | null, // index of the trip stop being swapped
   end: null as string | null, // holiday plan: last day of the period (back home by)
   dt: {} as Record<number, number>, // holiday plan: per leg, how many day trains earlier than the latest one
+  info: false, // service status page (view=status)
 };
 let map: maplibregl.Map;
 const COLORS = { before: '#C08214', on: '#2E7D4F', after: '#6A4C93', none: '#9AA0A6', accent: '#1E3A5F', bad: '#B3261E', via: '#5E9C76', day: '#7A8794' };
@@ -264,6 +277,7 @@ function readURL() {
   state.date = d && /^\d{4}-\d\d-\d\d$/.test(d) && dayIndex(d) >= 1 && dayIndex(d) < meta.days ? d : defaultDate();
   const e = p.get('end');
   state.end = state.trip && e && /^\d{4}-\d\d-\d\d$/.test(e) && e > state.date ? e : null;
+  state.info = p.get('view') === 'status';
   state.dt = {};
   for (const part of (p.get('dt') ?? '').split(',')) {
     const m = /^(\d+):(\d+)$/.exec(part);
@@ -281,6 +295,7 @@ function writeURL(push = true) {
   const dt = Object.entries(state.dt).filter(([, v]) => v > 0);
   if (state.trip && dt.length) p.set('dt', dt.map(([k, v]) => `${k}:${v}`).join(','));
   if (state.mode === 'arr' && !state.trip) p.set('mode', 'arr');
+  if (state.info) p.set('view', 'status');
   const url = `${location.pathname}?${p.toString().replace(/%2C/g, ',').replace(/%3A/g, ':')}`;
   if (push) history.pushState(null, '', url);
   else history.replaceState(null, '', url);
@@ -580,6 +595,14 @@ function toast(text: string, undo?: () => void) {
 // ---------- views ----------
 const view = () => $('#view');
 
+// Short notice on the front page while part of the next timetable year is a guess
+function introNotice() {
+  const tt = meta.timetable;
+  if (!tt || !tt.nextFrom || tt.publishedNext >= tt.active) return '';
+  const today = isoOf(new Date());
+  const key = today < tt.nextFrom ? 'status.notice.before' : 'status.notice.after';
+  return `<div class="warn">${esc(t(key, { next: tt.next, from: longDate(tt.nextFrom), cur: tt.current }))} <a href="?view=status" class="to-status">${esc(t('status.link'))}</a></div>`;
+}
 function renderIntro() {
   currentDestinations = new Set();
   const ops = new Set(Object.values(trips).flatMap((x) => x.agency.split('/')));
@@ -587,6 +610,7 @@ function renderIntro() {
     <h2>${esc(t('intro.title'))}</h2>
     <p class="muted">${esc(t('intro.body'))}</p>
     <p class="small muted">${esc(t('intro.stats', { cities: cities.filter((c) => c.dest).length, trains: Object.keys(trips).length, operators: ops.size }))}</p>
+    ${introNotice()}
     <div class="plan-box">
       <h3>${esc(t('plan.title'))}</h3>
       <p class="small muted">${esc(t('plan.body'))}</p>
@@ -614,7 +638,10 @@ function renderIntro() {
     toast(t('plan.askHome'));
   });
 
-  const maxDest = Math.max(...cities.map((c) => c.dest));
+  introMap();
+}
+// all cities with night trains, main hubs larger (front page and status page)
+function introMap() {
   setMapData(
     cities
       .filter((c) => c.dest)
@@ -750,7 +777,7 @@ async function renderFrom(from: string, refit = true) {
   const row = (r: (typeof rows)[number]) => {
     const o = r.best;
     const right = o
-      ? `${esc(o.dep.time)} → ${esc(o.dest.time)}${o.dest.plus ? `<span class="plus">+${o.dest.plus}</span>` : ''}<small>${esc(t('dest.departs', { date: shortDate(o.depDay) }))} · ${esc(trips[o.dep.trip]?.train ?? '')}</small>`
+      ? `${esc(o.dep.time)} → ${esc(o.dest.time)}${o.dest.plus ? `<span class="plus">+${o.dest.plus}</span>` : ''}<small>${esc(t('dest.departs', { date: shortDate(o.depDay) }))} · ${esc(trips[o.dep.trip]?.train ?? '')}${o.status === 'E' ? ` · <span class="guess">${esc(t('guess.short'))}</span>` : ''}</small>`
       : '';
     return `<li><button class="dest" data-id="${r.city}">
       <span class="dot ${o ? o.cat : ''}" aria-label="${o ? esc(catText(o.cat)) : esc(t('legend.none'))}"></span>
@@ -763,6 +790,7 @@ async function renderFrom(from: string, refit = true) {
     <h2>${esc(cityName(from))}</h2>
     <p class="muted small">${esc(t('dest.count', { n: rows.filter((r) => r.sleep).length }))} · ${esc(t(state.mode === 'arr' ? 'date.hint' : 'date.hintDep'))}</p>
     <button class="btn secondary wide" type="button" id="build-trip">＋ ${esc(t('from.buildTrip'))}</button>
+    ${withTrain.some((r) => r.best?.status === 'E') ? guessWarn() : ''}
     ${withTrain.length ? `<ul class="dest-list">${withTrain.map(row).join('')}</ul>` : nearestBox(near!, 'near.unit.from', longGapReason(deps, (d) => d.dest.some((x) => x.sleep)))}
     ${notNear.length ? `<h3>${esc(t('next.head'))}</h3><ul class="dest-list">${notNear.map(row).join('')}</ul>` : ''}
     ${without.length ? `<details><summary class="small muted" style="margin-top:14px;cursor:pointer">${esc(t('dest.showAllNight'))} (${without.length})</summary><ul class="dest-list">${without.map(row).join('')}</ul></details>` : ''}`;
@@ -850,7 +878,7 @@ async function renderTo(to: string, refit = true) {
   const row = (r: (typeof rows)[number]) => {
     const o = r.best;
     const right = o
-      ? `${esc(o.dep.time)} → ${esc(o.dest.time)}${o.dest.plus ? `<span class="plus">+${o.dest.plus}</span>` : ''}<small>${esc(t('dest.departs', { date: shortDate(o.depDay) }))} · ${esc(trips[o.dep.trip]?.train ?? '')}</small>`
+      ? `${esc(o.dep.time)} → ${esc(o.dest.time)}${o.dest.plus ? `<span class="plus">+${o.dest.plus}</span>` : ''}<small>${esc(t('dest.departs', { date: shortDate(o.depDay) }))} · ${esc(trips[o.dep.trip]?.train ?? '')}${o.status === 'E' ? ` · <span class="guess">${esc(t('guess.short'))}</span>` : ''}</small>`
       : '';
     return `<li><button class="dest" data-id="${r.city}">
       <span class="dot ${o ? o.cat : ''}" aria-label="${o ? esc(catText(o.cat)) : esc(t('legend.none'))}"></span>
@@ -861,6 +889,7 @@ async function renderTo(to: string, refit = true) {
     <button class="back" type="button">← ${esc(t('back'))}</button>
     <h2>${esc(t('to.title', { city: cityName(to) }))}</h2>
     <p class="muted small">${esc(t('to.count', { n: rows.filter((r) => r.sleep).length }))} · ${esc(t('to.hint'))}</p>
+    ${main.some((r) => r.best?.status === 'E') ? guessWarn() : ''}
     ${main.length ? `<ul class="dest-list">${main.map(row).join('')}</ul>` : nearestBox(near!, 'near.unit.to', longGapReason(arrivals, (d) => d.dest.some((x) => x.city === to && x.sleep)))}
     ${notNear.length ? `<h3>${esc(t('next.headTo'))}</h3><ul class="dest-list">${notNear.map(row).join('')}</ul>` : ''}
     ${other.length ? `<details><summary class="small muted" style="margin-top:14px;cursor:pointer">${esc(t('to.otherNight'))} (${other.length})</summary><ul class="dest-list">${other.map(row).join('')}</ul></details>` : ''}`;
@@ -949,9 +978,26 @@ const SHORT_DAY_MIN = 450; // a hand-checked day train up to about 7 h (Copenhag
 // e.g. Øresundståg to Malmö) get half the change time, but at least 45 min.
 const changeFor = (leg?: DayLeg) => (leg?.every && leg.every <= 30 ? Math.max(45, CHANGE_MIN / 2) : CHANGE_MIN);
 
-// Day trains on a hand-checked leg, as minutes after midnight
-function dayTrains(leg: DayLeg): DayTrip[] {
-  if (leg.times) return leg.times.map(([d, a, train]) => ({ leg, dep: minutesOf(d), arr: minutesOf(a), train, approx: false }));
+// Does a train with these limits run on `iso`?
+function runsOn(r: Runs | undefined, iso: string) {
+  if (!r) return true;
+  if ((r.from && iso < r.from) || (r.to && iso > r.to)) return false;
+  if (r.exceptDays?.includes(toDate(iso).getUTCDay()) && (!r.exceptUntil || iso <= r.exceptUntil)) return false;
+  return true;
+}
+// Is the travel day outside the timetable period the leg's times were checked for? Then the times
+// are a guess from an old (or not yet valid) timetable.
+const dayLegGuess = (leg: DayLeg, day: number) => {
+  const iso = isoOf(dateAt(day));
+  return !!((leg.validTo && iso > leg.validTo) || (leg.validFrom && iso < leg.validFrom));
+};
+// Day trains on a hand-checked leg, as minutes after midnight; with `day`, only the trains that run that day
+function dayTrains(leg: DayLeg, day?: number): DayTrip[] {
+  const iso = day === undefined ? null : isoOf(dateAt(day));
+  if (leg.times)
+    return leg.times
+      .filter((x) => !iso || runsOn(x[3], iso))
+      .map(([d, a, train]) => ({ leg, dep: minutesOf(d), arr: minutesOf(a), train, approx: false }));
   const first = minutesOf(leg.first ?? '06:00'), last = minutesOf(leg.last ?? '20:00'), every = leg.every ?? 60, min = leg.min ?? 0;
   const out: DayTrip[] = [];
   for (let m = first; m <= last; m += every) out.push({ leg, dep: m, arr: m + min, train: '', approx: true });
@@ -1020,9 +1066,9 @@ async function viaConnections(from: string, to: string, target: number, mode: Mo
       if (d1 < 0) continue;
       const a = firstStation(legOptions(deps, via, d1).filter((o) => o.dest.sleep));
       if (!a) continue;
-      const t = dayTrains(leg).find((x) => x.dep >= minutesOf(a.dest.time) + AFTER_NIGHT_MIN && x.arr < 24 * 60);
-      if (!t) continue;
       const arrDay = d1 + a.dest.plus;
+      const t = dayTrains(leg, arrDay).find((x) => x.dep >= minutesOf(a.dest.time) + AFTER_NIGHT_MIN && x.arr < 24 * 60);
+      if (!t) continue;
       keep({ kind: 'nd', via, a, day: t, dayDay: arrDay, stay: 0, arrDay, delta: mode === 'dep' ? d1 - target : arrDay - target });
     }
   }
@@ -1039,7 +1085,7 @@ async function viaConnections(from: string, to: string, target: number, mode: Mo
       // board where the day train arrives (Hamburg Hbf), if the night train calls there too
       const same = leg.toStation ? opts.find((o) => o.dep.trip === b!.dep.trip && o.dep.station === leg.toStation) : undefined;
       if (same) b = same;
-      const ok = dayTrains(leg).filter((x) => x.arr < 24 * 60 && x.arr + changeFor(leg) <= minutesOf(b.dep.time));
+      const ok = dayTrains(leg, d).filter((x) => x.arr < 24 * 60 && x.arr + changeFor(leg) <= minutesOf(b.dep.time));
       const t = ok[ok.length - 1]; // the latest day train that still leaves the change time
       if (!t) continue;
       const arrDay = d + b.dest.plus;
@@ -1060,7 +1106,7 @@ const legPenalty = (o?: Option) => !o ? 0 : (o.status === 'U' ? 3 : o.status ===
 const connRank = (c: Conn) =>
   Math.abs(c.delta) * 1e6 +
   ((c.kind === 'nn' ? 2 : 1) + c.stay) * 1e5 +
-  (legPenalty(c.a) + legPenalty(c.b) + (c.day?.approx ? 1 : 0)) * 1e4 +
+  (legPenalty(c.a) + legPenalty(c.b) + (c.day?.approx ? 1 : 0) + (c.day && dayLegGuess(c.day.leg, c.dayDay!) ? 1 : 0)) * 1e4 +
   c.arrDay * 1440 +
   (c.kind === 'nd' ? c.day!.arr : minutesOf(c.b!.dest.time));
 // connection is covered by the Agreement on Journey Continuation if every train is
@@ -1078,7 +1124,7 @@ function nightLegHtml(o: Option) {
   const p = pattern(o.dep, o.depDay);
   const days = p.unknown ? '' : !p.daily ? ` · ${t('caveat.days', { train: '', days: daysList(p.runs) }).trim()}` : '';
   return `<div class="conn-leg">
-      <div><span class="train">${esc(trip.train)}</span> <span class="muted small">${esc(agenciesOf(trip).map((x) => x.a.brand).join(' · '))}</span>${o.status === 'E' ? ` <span class="badge">${esc(t('status.E'))}</span>` : ''}</div>
+      <div><span class="train">${esc(trip.train)}</span> <span class="muted small">${esc(agenciesOf(trip).map((x) => x.a.brand).join(' · '))}</span>${o.status === 'E' ? ` <span class="badge warnb">${esc(t('guess.short'))}</span>` : ''}</div>
       <div class="small">${esc(fmtDate(d0, { weekday: 'short', day: 'numeric', month: 'short' }))} <b>${esc(o.dep.time)}</b> ${esc(o.dep.station)} → <b>${esc(o.dest.time)}</b>${o.dest.plus ? `<span class="plus">${esc(t('plusDay', { n: o.dest.plus }))}</span>` : ''} ${esc(o.dest.station)}</div>
       <div class="small muted">${esc(fmtDuration(o.dest.min))}${esc(days)} · ${esc(fmtDate(d1, { weekday: 'short', day: 'numeric', month: 'short' }))}</div>
       ${stationFlags(o)}
@@ -1094,10 +1140,12 @@ function worksOn(leg: DayLeg, day: number) {
 function dayLegHtml(d: DayTrip, day: number) {
   const ca = d.approx ? `${t('conn.approx')} ` : '';
   const w = worksOn(d.leg, day);
+  const guess = dayLegGuess(d.leg, day);
   return `<div class="conn-leg day">
-      <div><span class="train">${esc(t('conn.dayTrain'))}${d.train ? ` ${esc(d.train)}` : ''}</span> <span class="muted small">${esc(d.leg.operator)}</span></div>
+      <div><span class="train">${esc(t('conn.dayTrain'))}${d.train ? ` ${esc(d.train)}` : ''}</span> <span class="muted small">${esc(d.leg.operator)}</span>${guess ? ` <span class="badge warnb">${esc(t('guess.short'))}</span>` : ''}</div>
       <div class="small">${esc(fmtDate(dateAt(day), { weekday: 'short', day: 'numeric', month: 'short' }))} <b>${esc(ca + hhmm(d.dep))}</b> ${esc(d.leg.fromStation ?? cityName(d.leg.from))} → <b>${esc(ca + hhmm(d.arr))}</b> ${esc(d.leg.toStation ?? cityName(d.leg.to))}</div>
       <div class="small muted">${esc(fmtDuration(d.arr - d.dep))} · ${esc(t('conn.checked', { date: d.leg.checked }))} · <a href="${esc(d.leg.source)}" target="_blank" rel="noopener">${esc(t('conn.source'))} ↗</a> · <a href="${esc(d.leg.url)}" target="_blank" rel="noopener">${esc(t('conn.planner', { operator: d.leg.operator }))} ↗</a></div>
+      ${guess ? `<div class="small warn">${esc(t('guess.dayLeg', { period: periodText(d.leg) }))} <a href="?view=status" class="to-status">${esc(t('status.link'))}</a></div>` : ''}
       ${w ? `<div class="small warn">${esc((cfg.locale === 'da' && w.da) || w.en)} <a href="${esc(w.source)}" target="_blank" rel="noopener">${esc(t('conn.source'))} ↗</a></div>` : ''}
       ${d.approx ? `<div class="small muted">${esc(t('conn.approxNote'))}</div>` : ''}
       ${d.leg.note ? `<div class="small muted">${esc((cfg.locale === 'da' && d.leg.note_da) || d.leg.note)}</div>` : ''}
@@ -1231,7 +1279,7 @@ async function renderRoute(from: string, to: string) {
     <h2>${esc(cityName(from))} → ${esc(cityName(to))}</h2>
     <p class="muted small">${esc(t('route.options', { n: list.length }))} · ${esc(t('route.bookHint'))}</p>
     ${near ? nearestBox(near, 'near.unit.route', longGapReason(deps, (d) => d.dest.some((x) => x.city === to))) : ''}
-    ${anyExpected ? `<div class="warn">${esc(t('route.dataWarn'))}</div>` : ''}
+    ${anyExpected ? guessWarn() : ''}
     <div class="night-legend">
       <span><i style="background:var(--st-run)"></i>${esc(t('status.R'))}</span>
       <span><i style="background:repeating-linear-gradient(90deg,var(--st-run) 0 3px,transparent 3px 5px)"></i>${esc(t('status.E'))}</span>
@@ -1292,13 +1340,13 @@ async function renderConnections(from: string, to: string, target: number) {
     if (near.before || near.after) nearConn = nearestBox(near, 'near.unit.conn', '');
   }
   const shown = conns.slice(0, 5), more = conns.slice(5);
-  const anyExpected = conns.some((c) => c.a?.status === 'E' || c.b?.status === 'E');
+  const anyExpected = conns.some((c) => c.a?.status === 'E' || c.b?.status === 'E' || (c.day && dayLegGuess(c.day.leg, c.dayDay!)));
   view().innerHTML = `
     <button class="back" type="button">← ${esc(cityName(from))}</button>
     <h2>${esc(cityName(from))} → ${esc(cityName(to))}</h2>
     <p class="muted small">${esc(conns.length === 1 ? t('conn.title1') : conns.length ? t('conn.title', { n: conns.length }) : t('conn.none'))}</p>
     ${conns.length ? `<p class="small">${esc(t('conn.hint'))}</p>` : `${nearConn}<button class="btn secondary build-empty" type="button">＋ ${esc(t('conn.buildEmpty', { from: cityName(from) }))}</button>`}
-    ${anyExpected ? `<div class="warn">${esc(t('route.dataWarn'))}</div>` : ''}
+    ${anyExpected ? guessWarn() : ''}
     ${shown.map(connCard).join('')}
     ${more.length ? `<details><summary class="small muted" style="margin-top:14px;cursor:pointer">${esc(t('conn.more', { n: more.length }))}</summary>${more.map((c, i) => connCard(c, i + 5)).join('')}</details>` : ''}`;
   view().querySelector('.back')!.addEventListener('click', () => go({ to: null }));
@@ -1355,20 +1403,20 @@ async function renderConnections(from: string, to: string, target: number) {
 // Work out which train each leg takes. A stop's nights are a range: the first night in the range
 // on which the next train runs is used, so trains that only run on some days still fit.
 // A short hand-checked day train between two cities (up to 7 h), if there is one
-const shortDayLeg = (a: string, b: string) =>
-  cfg.daylegs.find((l) => l.from === a && l.to === b && dayTrains(l).some((x) => x.arr < 24 * 60 && x.arr - x.dep <= SHORT_DAY_MIN));
+const shortDayLeg = (a: string, b: string, day?: number) =>
+  cfg.daylegs.find((l) => l.from === a && l.to === b && dayTrains(l, day).some((x) => x.arr < 24 * 60 && x.arr - x.dep <= SHORT_DAY_MIN));
 // The day train to use for a day journey: the first one leaving from 08:00, else the first one
-function pickDayTrain(leg: DayLeg) {
-  const all = dayTrains(leg).filter((x) => x.arr < 24 * 60);
+function pickDayTrain(leg: DayLeg, day?: number) {
+  const all = dayTrains(leg, day).filter((x) => x.arr < 24 * 60);
   return all.find((x) => x.dep >= 8 * 60) ?? all[0];
 }
 
 // One leg of a trip on day `d`. Order (approved 9/12): a short day train; a direct night train;
 // a connection with one change on the same night.
 async function planLeg(a: string, b: string, d: number, k: number): Promise<Omit<Leg, 'nights' | 'extra'> | null> {
-  const dl = shortDayLeg(a, b);
+  const dl = shortDayLeg(a, b, d);
   if (dl) {
-    const day = pickDayTrain(dl);
+    const day = pickDayTrain(dl, d);
     if (day) return { k, depDay: d, opt: null, noRoute: false, day };
   }
   const deps = await departuresFrom(a);
@@ -1384,7 +1432,7 @@ async function planLeg(a: string, b: string, d: number, k: number): Promise<Omit
   const leg: Omit<Leg, 'nights' | 'extra'> = { k, depDay: d, opt: null, noRoute: false, conn: c };
   if (c.kind === 'dn') {
     // latest day train that keeps the change time, or an earlier one if the traveller asked for it
-    const all = dayTrains(c.day!.leg).filter((x) => x.arr < 24 * 60);
+    const all = dayTrains(c.day!.leg, d).filter((x) => x.arr < 24 * 60);
     const limit = minutesOf(c.b!.dep.time) - changeFor(c.day!.leg);
     const ok = all.filter((x) => x.arr <= limit);
     const want = Math.min(state.dt[k] ?? 0, ok.length - 1);
@@ -1397,7 +1445,7 @@ async function planLeg(a: string, b: string, d: number, k: number): Promise<Omit
 }
 function tripConnRank(c: Conn) {
   const start = c.kind === 'dn' ? c.day!.dep : minutesOf(c.a!.dep.time);
-  return (c.kind === 'nn' ? 1e6 : 0) + (legPenalty(c.a) + legPenalty(c.b) + (c.day?.approx ? 1 : 0)) * 1e4 + connWait(c) * 2 - start / 10;
+  return (c.kind === 'nn' ? 1e6 : 0) + (legPenalty(c.a) + legPenalty(c.b) + (c.day?.approx ? 1 : 0) + (c.day && dayLegGuess(c.day.leg, c.dayDay!) ? 1 : 0)) * 1e4 + connWait(c) * 2 - start / 10;
 }
 // day the traveller is in the next city, and nights spent on trains, for a planned leg
 const legArrDay = (l: Leg) => (l.day ? l.depDay : l.conn ? l.conn.arrDay : l.opt ? l.depDay + l.opt.dest.plus : l.depDay + 1);
@@ -1488,11 +1536,11 @@ async function renderTrip(stops: Stop[], refit = true) {
   // hubs reached by a hand-checked day train: the hub itself (a day journey, if short), and the night
   // trains leaving it the same evening with the change time kept (the hubs come from the data, not a fixed list)
   for (const leg of dayLegsFrom(pivot.city)) {
-    const trains = dayTrains(leg).filter((x) => x.arr < 24 * 60);
+    const trains = dayTrains(leg, pivotDay).filter((x) => x.arr < 24 * 60);
     if (!trains.length) continue;
     const short = trains.some((x) => x.arr - x.dep <= SHORT_DAY_MIN);
     if (short && leg.to !== pivot.city) {
-      const day = pickDayTrain(leg);
+      const day = pickDayTrain(leg, pivotDay);
       if (day) cands.set(leg.to, { city: leg.to, fits: false, kind: 'day', day }); // short day train wins over a night train
     }
     for (const dep of await departuresFrom(leg.to)) {
@@ -1530,7 +1578,7 @@ async function renderTrip(stops: Stop[], refit = true) {
   const nightOpts = (l: Leg) => [l.opt, l.conn?.a, l.conn?.b].filter((o): o is Option => !!o);
   const used = plan.legs.flatMap(nightOpts);
   const expected = used.filter((o) => o.status === 'E').length;
-  if (expected) caveats.push(t('caveat.expected', { n: expected, m: used.length }));
+  if (expected) caveats.push(t('caveat.expected', { n: expected, m: used.length, ...ttVars() }));
   for (const l of plan.legs) {
     const from = cityName(stops[l.k].city), to = cityName(stops[l.k + 1].city);
     if (!l.opt && !l.day && !l.conn) {
@@ -1547,6 +1595,7 @@ async function renderTrip(stops: Stop[], refit = true) {
     const dt = l.day ?? l.conn?.day;
     const dtDay = l.day ? l.depDay : l.conn?.dayDay;
     if (dt && dtDay !== undefined && worksOn(dt.leg, dtDay)) caveats.push(t('caveat.works', { from: cityName(dt.leg.from), to: cityName(dt.leg.to) }));
+    if (dt && dtDay !== undefined && dayLegGuess(dt.leg, dtDay)) caveats.push(t('caveat.dayGuess', { from: cityName(dt.leg.from), to: cityName(dt.leg.to), period: periodText(dt.leg) }));
   }
 
   // holiday period: nights in cities, nights on trains, day journeys, and what is left
@@ -1662,7 +1711,7 @@ async function renderTrip(stops: Stop[], refit = true) {
       <div>${esc(t('trip.sum', { used: usedNights, cities: usedNights - trainNights, train: trainNights, days: dayJourneys }))}</div>
       ${spare === null ? `<div class="small muted">${esc(t('trip.noPeriod'))}</div>` : spare > 0 ? `<div class="small">${esc(t(spare === 1 ? 'trip.spare1' : 'trip.spareN', { n: spare, end: shortDate(dayIndex(state.end!)) }))}</div>` : spare < 0 ? `<div class="small warn bad">${esc(t(spare === -1 ? 'trip.over1' : 'trip.overN', { n: -spare, end: shortDate(dayIndex(state.end!)) }))}</div>` : `<div class="small">${esc(t('trip.exact', { end: shortDate(dayIndex(state.end!)) }))}</div>`}
     </div>` : state.end ? `<p class="small muted">${esc(t('trip.planHint', { n: periodNights! }))}</p>` : ''}
-    ${caveats.length ? `<div class="caveats"><strong>${esc(t('trip.caveats'))}</strong><ul>${caveats.map((c) => `<li>${esc(c)}</li>`).join('')}</ul></div>` : ''}
+    ${caveats.length ? `<div class="caveats"><strong>${esc(t('trip.caveats'))}</strong><ul>${caveats.map((c) => `<li>${esc(c)}</li>`).join('')}</ul><a href="?view=status" class="to-status small">${esc(t('status.link'))}</a></div>` : ''}
     <ol class="trip">${stops.map(stopHtml).join('')}</ol>
     ${nextBlock}`;
 
@@ -1797,6 +1846,112 @@ async function renderTrip(stops: Stop[], refit = true) {
   if (refit) fit(coords);
 }
 
+// ---------- service status: timetable changes, guesses, known disruptions ----------
+const longDate = (iso: string) => fmtDate(toDate(iso.slice(0, 10)), { day: 'numeric', month: 'long', year: 'numeric' });
+const ttVars = () => {
+  const tt = meta.timetable;
+  return { cur: tt?.current ?? '', next: tt?.next ?? '', from: tt?.nextFrom ? longDate(tt.nextFrom) : '' };
+};
+const periodText = (leg: DayLeg) =>
+  leg.validFrom && leg.validTo ? `${longDate(leg.validFrom)}–${longDate(leg.validTo)}` : leg.validTo ? longDate(leg.validTo) : '';
+// Warning shown wherever the site shows a guess: the old timetable repeated into a year the data does not have yet
+function guessWarn() {
+  const tt = meta.timetable;
+  const text = tt && tt.nextFrom ? t('guess.warn', { ...ttVars(), n: tt.active - tt.publishedNext, m: tt.active }) : t('route.dataWarn');
+  return `<div class="warn">${esc(text)} <a href="?view=status" class="to-status">${esc(t('status.link'))}</a></div>`;
+}
+function wireStatusLinks() {
+  view().querySelectorAll<HTMLAnchorElement>('a.to-status').forEach((a) =>
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      go({ info: true });
+    })
+  );
+}
+const statusLink = (url: string, label = t('conn.source')) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)} ↗</a>`;
+
+function renderStatus() {
+  currentDestinations = new Set();
+  const tt = meta.timetable;
+  const today = isoOf(new Date());
+  const daysTo = (iso: string) => Math.round((toDate(iso).getTime() - toDate(today).getTime()) / dayMs);
+  const parts: string[] = [];
+
+  // 1. timetables: which one is valid, when the next starts, how much of the data is a guess
+  if (tt && tt.nextFrom) {
+    const nextNext = meta.timetableYears?.[String(tt.next + 1)]?.[0];
+    const changeIn = daysTo(tt.nextFrom);
+    const lines: string[] = [];
+    if (changeIn > 0) lines.push(t('status.tt.current', { cur: tt.current, to: longDate(tt.currentTo!), next: tt.next, from: longDate(tt.nextFrom), n: changeIn }));
+    else lines.push(t('status.tt.now', { next: tt.next, from: longDate(tt.nextFrom), to: longDate(tt.nextTo!) }));
+    const k = tt.publishedNext;
+    lines.push(k === 0 ? t('status.tt.none', { next: tt.next, m: tt.active }) : k >= tt.active ? t('status.tt.all', { next: tt.next }) : t('status.tt.some', { next: tt.next, k, m: tt.active }));
+    if (tt.guessing && tt.firstGuess) lines.push(t('status.tt.guess', { n: tt.guessing, date: longDate(tt.firstGuess), cur: tt.current }));
+    if (tt.undated) lines.push(t('status.tt.undated', { n: tt.undated }));
+    lines.push(t('status.tt.switch', { next: tt.next }));
+    if (nextNext) lines.push(t('status.tt.nextNext', { date: longDate(nextNext), year: tt.next + 1 }));
+    const upd = [meta.built ? t('status.built', { date: longDate(meta.built) }) : '', meta.sourceUpdated ? t('status.sourceUpdated', { date: longDate(meta.sourceUpdated) }) : ''].filter(Boolean).join(' ');
+    parts.push(`<section class="status-sec"><h3>${esc(t('status.tt.head'))}</h3>
+      <div class="status-pill ${k >= tt.active ? 'ok' : 'guess'}">${esc(k >= tt.active ? t('status.pill.ok', { next: tt.next }) : t('status.pill.guess', { next: tt.next }))}</div>
+      ${lines.map((l) => `<p class="small">${esc(l)}</p>`).join('')}
+      <div class="night-legend"><span><i style="background:repeating-linear-gradient(90deg,var(--st-run) 0 3px,transparent 3px 5px)"></i>${esc(t('status.E'))}</span> <span class="badge warnb">${esc(t('guess.short'))}</span></div>
+      ${upd ? `<p class="small muted">${esc(upd)} ${statusLink('https://github.com/Back-on-Track-eu/night-train-data', 'Open Night Train Database')}</p>` : ''}
+    </section>`);
+  }
+
+  // 2. hand-checked day trains: which period their times were checked for
+  const legs = [...cfg.daylegs].sort((a, b) => (a.validTo ?? '9999').localeCompare(b.validTo ?? '9999') || cityName(a.from).localeCompare(cityName(b.from)));
+  const lastDay = isoOf(dateAt(meta.days - 1));
+  const legRow = (l: DayLeg) => {
+    let pill: string, cls: string;
+    if (!l.validTo) { pill = t('status.leg.unknown'); cls = 'unknown'; }
+    else if (l.validTo < today) { pill = t('status.leg.old', { date: longDate(l.validTo) }); cls = 'guess'; }
+    else if (l.validTo < lastDay) { pill = t('status.leg.until', { date: longDate(l.validTo) }); cls = 'soon'; }
+    else { pill = t('status.leg.ok', { date: longDate(l.validTo) }); cls = 'ok'; }
+    return `<li><span><b>${esc(cityName(l.from))} → ${esc(cityName(l.to))}</b> <span class="muted">${esc(l.operator)}</span><br>
+      <span class="small muted">${esc(t('conn.checked', { date: l.checked }))}${l.validFrom ? ` · ${esc(t('status.leg.period', { period: periodText(l) }))}` : ''} · ${statusLink(l.source)}</span></span>
+      <span class="status-pill ${cls}">${esc(pill)}</span></li>`;
+  };
+  parts.push(`<section class="status-sec"><h3>${esc(t('status.day.head'))}</h3>
+    <p class="small">${esc(t('status.day.body'))}</p>
+    <ul class="status-list">${legs.map(legRow).join('')}</ul></section>`);
+
+  // 3. known disruptions: hand-checked notes, track works on day legs, suspensions in the open data
+  const items: string[] = [];
+  for (const [id, st] of Object.entries(cfg.status)) {
+    const train = trips[id]?.train ?? id;
+    const brand = trips[id] ? agenciesOf(trips[id]).map((x) => x.a.brand).join(' · ') : '';
+    items.push(`<li><span><b>${esc(train)}</b>${brand ? ` <span class="muted">${esc(brand)}</span>` : ''}${st.resumes ? ` · ${esc(t('next.resumes', { date: longDate(st.resumes) }))}` : ''}<br><span class="small">${esc((cfg.locale === 'da' && st.da) || st.en)}</span><br><span class="small muted">${esc(t('conn.checked', { date: st.checked }))} · ${statusLink(st.source)}</span></span></li>`);
+  }
+  const seenWorks = new Set<string>();
+  for (const l of cfg.daylegs) {
+    const w = l.works;
+    if (!w || w.to < today) continue;
+    const key = w.from + w.to + w.en;
+    if (seenWorks.has(key)) continue;
+    seenWorks.add(key);
+    const pair = cfg.daylegs.filter((x) => x.works && x.works.from + x.works.to + x.works.en === key).map((x) => `${cityName(x.from)} → ${cityName(x.to)}`);
+    items.push(`<li><span><b>${esc(t('status.works', { from: longDate(w.from), to: longDate(w.to) }))}</b><br><span class="small">${esc((cfg.locale === 'da' && w.da) || w.en)}</span><br><span class="small muted">${esc(pair.join(' · '))} · ${statusLink(w.source)}</span></span></li>`);
+  }
+  for (const s of meta.suspended ?? []) {
+    if (cfg.status[s.trip]) continue;
+    items.push(`<li><span><b>${esc(trips[s.trip]?.train ?? s.train)}</b> <span class="muted">${esc(agenciesOf(trips[s.trip] ?? ({ agency: '' } as Trip)).map((x) => x.a.brand).join(' · '))}</span><br><span class="small">${esc(t('status.susp.note', { note: s.note }))}</span></span></li>`);
+  }
+  parts.push(`<section class="status-sec"><h3>${esc(t('status.dis.head'))}</h3>
+    ${items.length ? `<ul class="status-list">${items.join('')}</ul>` : `<p class="small muted">${esc(t('status.dis.none'))}</p>`}
+    <p class="small muted">${esc(t('status.realtime'))}</p>
+    <div class="actions">${Object.entries(cfg.operators).filter(([, o]) => o.trafficUrl).map(([id, o]) => `<a class="btn secondary" href="${esc(o.trafficUrl!)}" target="_blank" rel="noopener">${esc(t('route.traffic', { operator: agencies[id]?.brand ?? id }))} ↗</a>`).join('')}</div>
+  </section>`);
+
+  view().innerHTML = `
+    <button class="back" type="button">← ${esc(t('back'))}</button>
+    <h2>${esc(t('status.title'))}</h2>
+    <p class="muted small">${esc(t('status.intro'))}</p>
+    ${parts.join('')}`;
+  view().querySelector('.back')!.addEventListener('click', () => go({ info: false }));
+  introMap();
+}
+
 // ---------- navigation ----------
 let renderSeq = 0;
 async function render(refit = true) {
@@ -1818,19 +1973,22 @@ async function render(refit = true) {
   end.value = state.end ?? '';
   end.min = isoOf(dateAt(dayIndex(state.date) + 1));
   document.body.classList.toggle('trip-mode', !!trip);
-  if (trip || (!state.from && !state.to)) renderStrip(null);
-  if (trip) await renderTrip(trip, refit);
+  if (state.info || trip || (!state.from && !state.to)) renderStrip(null);
+  if (state.info) renderStatus();
+  else if (trip) await renderTrip(trip, refit);
   else if (state.from && state.to) await renderRoute(state.from, state.to);
   else if (state.from) await renderFrom(state.from, refit);
   else if (state.to) await renderTo(state.to, refit);
   else renderIntro();
   if (seq !== renderSeq) return;
+  wireStatusLinks();
   const swapBox = view().querySelector('.next-box.swap');
   if (swapBox) swapBox.scrollIntoView({ block: 'start' });
   else view().scrollTop = 0;
 }
 
 function go(change: Partial<typeof state>, push = true) {
+  if (!('info' in change)) state.info = false; // any other navigation leaves the status page
   Object.assign(state, change);
   if (state.from && state.from === state.to) state.to = null;
   writeURL(push);
@@ -1947,6 +2105,10 @@ export async function start() {
   initMap();
   readURL();
   initControls();
+  document.querySelector<HTMLAnchorElement>('#status-link')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    go({ info: true });
+  });
   writeURL(false);
   render();
 }

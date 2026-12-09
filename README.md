@@ -32,7 +32,7 @@ npm run dev       # http://localhost:4321/sleeper-atlas/en/
 - `trips.json`: each train with its stops `[cityId, station, lon, lat, arr, dep, dayOffset]`.
 - `city/<id>.json`: every departure from that city, the destinations reachable overnight, and a status string with one character per day from `meta.start`:
   - `R` runs per the published timetable
-  - `E` expected: the 2026 pattern repeated into the 2027 timetable year, which ONTD has not published yet. Not confirmed.
+  - `E` guess: the 2026 pattern repeated into the 2027 timetable year, which ONTD has not published yet. Not confirmed.
   - `U` runs on some days, pattern not in the data ("every 2nd day")
   - `S` suspended according to the ONTD note
   - `-` does not run
@@ -48,8 +48,7 @@ A destination counts as a night you sleep through when the train arrives 05:00â€
 ## Known limits
 
 - ONTD has no real-time data. Delays, construction work and cancellations need other sources, see `docs/driftsinfo.md`.
-- The 2027 timetable (from 13 Dec 2026) is not in ONTD yet. Dates after 12 Dec 2026 are marked "expected".
-- Only direct night trains. Day-train connections come later.
+- The 2027 timetable (from 13 Dec 2026) is not in ONTD yet. Dates after 12 Dec 2026 are marked "Guess" (the 2026 pattern repeated). The service status page (`?view=status`) shows how much of the data is a guess, when the next timetable starts, which hand-checked day trains are outside their checked period, and known disruptions. See `docs/driftsinfo.md`.
 - Route lines are straight between stops, not the real track.
 - GitHub Pages on a **private** repository needs a paid GitHub plan (Pro/Team). On GitHub Free, make the repository public or host `dist/` elsewhere.
 
