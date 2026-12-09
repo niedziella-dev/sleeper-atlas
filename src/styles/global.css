@@ -128,6 +128,9 @@ details.stops ol { list-style: none; padding: 0; margin: 6px 0 0; font-size: 13p
 details.stops li { display: grid; grid-template-columns: 52px 1fr; padding: 2px 0; }
 details.stops li.leg { font-weight: 600; }
 details.stops li.off { color: var(--muted); }
+details.idle { margin-top: 14px; }
+details.idle summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--muted); }
+details.idle .dest:disabled { cursor: default; opacity: .7; }
 
 .maplibregl-popup-content { font: 13px/1.35 'Inter Variable', system-ui, sans-serif; padding: 6px 10px; border-radius: 6px; }
 
