@@ -48,7 +48,7 @@
   "error.data": "Køreplansdata kunne ikke hentes.",
   "dest.departs": "Afgang {date}",
   "to.label": "Til",
-  "to.placeholder": "Hvor som helst",
+  "to.placeholder": "Alle steder",
   "to.labelTrip": "Næste stop",
   "date.mode": "Datoen er",
   "date.mode.arr": "Fremme",
