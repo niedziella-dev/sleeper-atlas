@@ -103,5 +103,7 @@
   "caveat.unknown": "{train} runs on some days only, and the pattern is not in the data.",
   "caveat.susp": "{train} is suspended.",
   "caveat.broken": "{from} → {to} still needs a night train.",
-  "date.field": "Date"
+  "date.field": "Date",
+  "station.from": "From {station}, not the central station",
+  "station.to": "To {station}, not the central station"
 }

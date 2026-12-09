@@ -103,5 +103,7 @@
   "caveat.unknown": "{train} kører kun nogle dage, og mønsteret står ikke i data.",
   "caveat.susp": "{train} er indstillet.",
   "caveat.broken": "{from} → {to} mangler stadig et nattog.",
-  "date.field": "Dato"
+  "date.field": "Dato",
+  "station.from": "Fra {station}, ikke hovedbanegården",
+  "station.to": "Til {station}, ikke hovedbanegården"
 }

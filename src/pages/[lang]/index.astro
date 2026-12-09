@@ -4,6 +4,7 @@ import { locales, messages, t, type Locale } from '../../i18n';
 import cityNames from '../../i18n/cities.json';
 import operators from '../../data/operators.json';
 import hubs from '../../data/hubs.json';
+import stations from '../../data/stations.json';
 
 export function getStaticPaths() {
   return locales.map((lang) => ({ params: { lang } }));
@@ -17,6 +18,7 @@ const clientConfig = {
   cityNames,
   operators,
   hubs: hubs.hubs,
+  stations,
 };
 ---
 <Base locale={locale} title={`Sleeper Atlas · ${t(locale, 'site.tagline')}`}>

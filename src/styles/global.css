@@ -224,3 +224,6 @@ button.btn.secondary { border: 1px solid var(--line); }
   .toast { left: 12px; right: 12px; bottom: 12px; }
 }
 .maplibregl-popup { z-index: 3; }
+
+.station-flag { font-size: 12.5px; font-weight: 600; color: var(--accent); }
+.station-note { font-size: 13px; background: #EAF0F7; border-left: 3px solid var(--accent); padding: 8px 10px; border-radius: 4px; margin: 8px 0; }

@@ -18,6 +18,7 @@ type Config = {
   cityNames: Record<string, { en?: string; da?: string }>;
   operators: Record<string, { bookingUrl?: string; trafficUrl?: string }>;
   hubs: string[];
+  stations: Record<string, Record<string, string>>;
 };
 type Category = 'before' | 'on' | 'after';
 type Mode = 'arr' | 'dep';
@@ -89,6 +90,22 @@ const fmtDate = (d: Date, opts: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat(cfg.locale, { timeZone: 'UTC', ...opts }).format(d);
 const shortDate = (day: number) => fmtDate(dateAt(day), { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\.$/, '');
 const fmtDuration = (min: number) => t('duration', { h: Math.floor(min / 60), m: String(min % 60).padStart(2, '0') });
+// Hand-checked note for a station that is not the city's central station
+const stationNote = (station: string) => {
+  const n = cfg.stations[station];
+  return n ? n[cfg.locale] ?? n.en : null;
+};
+// Small flags for a list row when a train leaves from / arrives at such a station
+const stationFlags = (o: Option | null) =>
+  o
+    ? `${stationNote(o.dep.station) ? `<br><span class="station-flag">ⓘ ${esc(t('station.from', { station: o.dep.station }))}</span>` : ''}${stationNote(o.dest.station) ? `<br><span class="station-flag">ⓘ ${esc(t('station.to', { station: o.dest.station }))}</span>` : ''}`
+    : '';
+// Full notes for a train card
+const stationNotes = (o: Option) =>
+  [o.dep.station, o.dest.station]
+    .filter((st) => stationNote(st))
+    .map((st) => `<div class="station-note"><strong>ⓘ ${esc(st)}:</strong> ${esc(stationNote(st)!)}</div>`)
+    .join('');
 const nightsText = (n: number) => (n === 1 ? t('trip.nights1') : t('trip.nightsN', { n }));
 
 function agenciesOf(trip: Trip) {
@@ -572,7 +589,7 @@ async function renderFrom(from: string, refit = true) {
       : '';
     return `<li><button class="dest" data-id="${r.city}">
       <span class="dot ${o ? o.cat : ''}" aria-label="${o ? esc(catText(o.cat)) : esc(t('legend.none'))}"></span>
-      <span><span class="name">${esc(cityName(r.city))}</span><br><span class="sub">${o ? esc(fmtDuration(o.dest.min)) : esc(t('legend.none'))}</span></span>
+      <span><span class="name">${esc(cityName(r.city))}</span><br><span class="sub">${o ? esc(fmtDuration(o.dest.min)) : esc(t('legend.none'))}</span>${stationFlags(o)}</span>
       <span class="time">${right}</span></button></li>`;
   };
 
@@ -659,7 +676,7 @@ async function renderTo(to: string, refit = true) {
       : '';
     return `<li><button class="dest" data-id="${r.city}">
       <span class="dot ${o ? o.cat : ''}" aria-label="${o ? esc(catText(o.cat)) : esc(t('legend.none'))}"></span>
-      <span><span class="name">${esc(cityName(r.city))}</span><br><span class="sub">${o ? esc(fmtDuration(o.dest.min)) : esc(t('legend.none'))}</span></span>
+      <span><span class="name">${esc(cityName(r.city))}</span><br><span class="sub">${o ? esc(fmtDuration(o.dest.min)) : esc(t('legend.none'))}</span>${stationFlags(o)}</span>
       <span class="time">${right}</span></button></li>`;
   };
   view().innerHTML = `
@@ -785,6 +802,7 @@ async function renderRoute(from: string, to: string) {
       <div class="small muted">${esc(t('route.duration'))}: ${esc(fmtDuration(o.dest.min))}${runs ? ` · <span class="dot ${o.cat}"></span> ${esc(catText(o.cat))}` : ''}</div>
       <div class="small runs">${stripe(pat.runs)}${pat.seasonal && pat.first >= 0 ? ` <span class="muted">${esc(t('caveat.season', { train: '', from: shortDate(pat.first), to: shortDate(pat.last) }).trim())}</span>` : ''}</div>
       ${statusWarn}
+      ${stationNotes(o)}
       ${classes ? `<div class="chips">${classes}</div>` : ''}
       ${trip.note ? `<div class="warn"><strong>${esc(t('route.note'))}:</strong> ${esc(trip.note)}</div>` : ''}
       <h3>${esc(t('route.nights'))}</h3>
@@ -969,8 +987,8 @@ async function renderTrip(stops: Stop[], refit = true) {
       <div class="leg-line"><span class="train">${esc(trip.train)}</span> <span class="status st-${o.status}">${esc(t('status.' + o.status))}</span></div>
       <div class="small">${esc(shortDate(l.depDay))} ${esc(o.dep.time)} ${esc(o.dep.station)} → ${esc(o.dest.time)}${o.dest.plus ? `<span class="plus">+${o.dest.plus}</span>` : ''} ${esc(o.dest.station)}</div>
       <div class="small runs">${stripe(p.runs)} <span class="muted">${esc(fmtDuration(o.dest.min))}</span></div>
+      ${stationNotes(o)}
       <div class="small">${book}</div>
-      ${to ? '' : ''}
     </div>`;
   };
   const stopHtml = (s: Stop, k: number) => {
@@ -992,7 +1010,7 @@ async function renderTrip(stops: Stop[], refit = true) {
   };
   const candRow = (c: Cand) => `<li><button class="dest" data-id="${c.city}" data-act="${swapping !== null ? 'replace' : 'add'}">
       <span class="dot" style="background:${c.fits || swapping === null ? COLORS.on : COLORS.none}"></span>
-      <span><span class="name">${esc(cityName(c.city))}</span><br><span class="sub">${esc(trips[c.opt.dep.trip]?.train ?? '')} · ${esc(fmtDuration(c.opt.dest.min))}${c.fits ? ` · ${esc(t('trip.legend.fits'))}` : ''}</span></span>
+      <span><span class="name">${esc(cityName(c.city))}</span><br><span class="sub">${esc(trips[c.opt.dep.trip]?.train ?? '')} · ${esc(fmtDuration(c.opt.dest.min))}${c.fits ? ` · ${esc(t('trip.legend.fits'))}` : ''}</span>${stationFlags(c.opt)}</span>
       <span class="time">${esc(c.opt.dep.time)} → ${esc(c.opt.dest.time)}${c.opt.dest.plus ? `<span class="plus">+${c.opt.dest.plus}</span>` : ''}</span></button></li>`;
 
   const nextBlock =
