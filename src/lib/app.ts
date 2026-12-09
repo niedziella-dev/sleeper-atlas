@@ -33,6 +33,8 @@ type Config = {
   daylegs: DayLeg[];
   status: Record<string, { resumes?: string; en: string; da?: string; source: string; checked: string }>;
   countries: Record<string, CountryDay>;
+  daycities: { id: string; name: string; name_en: string; country: string; lon: number; lat: number }[];
+  portStarts: string[];
 };
 type DayLeg = {
   from: string; to: string; operator: string; url: string; source: string; checked: string;
@@ -715,7 +717,7 @@ function nearestDays(count: (d: number) => number, target: number, limit = meta.
   return { before, after };
 }
 const STRIP_HALF = 7;
-async function renderStrip(count: ((d: number) => number | Promise<number>) | null) {
+async function renderStrip(count: ((d: number) => number | Promise<number>) | null, works?: (d: number) => boolean) {
   const box = $<HTMLDivElement>('#daystrip');
   if (!count) { box.hidden = true; box.innerHTML = ''; return; }
   const target = dayIndex(state.date);
@@ -725,10 +727,11 @@ async function renderStrip(count: ((d: number) => number | Promise<number>) | nu
   box.innerHTML = days
     .map((d, k) => {
       const date = dateAt(d), n = counts[k];
-      const label = `${fmtDate(date, { weekday: 'long', day: 'numeric', month: 'long' })}: ${n ? t('strip.n', { n }) : t('strip.none')}`;
-      return `<button type="button" class="day${d === target ? ' sel' : ''}${n ? ' has' : ''}" data-day="${d}" ${d < 0 || d >= meta.days ? 'disabled' : ''} aria-label="${esc(label)}" title="${esc(label)}" aria-pressed="${d === target}"><span>${esc(wds[(date.getUTCDay() + 6) % 7].slice(0, 1).toUpperCase())}</span><b>${date.getUTCDate()}</b><i></i></button>`;
+      const w = !!works && d >= 0 && d < meta.days && works(d);
+      const label = `${fmtDate(date, { weekday: 'long', day: 'numeric', month: 'long' })}: ${n ? t('strip.n', { n }) : t('strip.none')}${w ? ` · ${t('strip.works')}` : ''}`;
+      return `<button type="button" class="day${d === target ? ' sel' : ''}${n ? ' has' : ''}${w ? ' works' : ''}" data-day="${d}" ${d < 0 || d >= meta.days ? 'disabled' : ''} aria-label="${esc(label)}" title="${esc(label)}" aria-pressed="${d === target}"><span>${esc(wds[(date.getUTCDay() + 6) % 7].slice(0, 1).toUpperCase())}</span><b>${date.getUTCDate()}</b><i></i></button>`;
     })
-    .join('');
+    .join('') + (works && days.some((d) => d >= 0 && d < meta.days && works(d)) ? `<p class="strip-note">${esc(t('strip.worksNote'))}</p>` : '');
   box.hidden = false;
   box.querySelectorAll<HTMLButtonElement>('button.day').forEach((b) =>
     b.addEventListener('click', () => {
@@ -790,6 +793,62 @@ function nextText(deps: Departure[], city: string, target: number) {
   return t('next.date', { date: shortDate(next) });
 }
 
+// Day trains from a start city to the night-train hubs (Hamburg, Berlin, Malmö), and the night trains
+// that leave each hub that evening after a day train arrives. Only for the cities in portStarts.
+type Onward = { o: Option; via: number }; // the night train and the latest day train (departure minute) that leaves the change time
+type Port = { leg: DayLeg; trains: DayTrip[]; onward: Onward[] };
+async function portsFrom(from: string, day: number): Promise<Port[]> {
+  if (!cfg.portStarts.includes(from) || day < 0 || day >= meta.days) return [];
+  const out: Port[] = [];
+  for (const leg of dayLegsFrom(from)) {
+    const deps = await departuresFrom(leg.to);
+    if (!deps.length) continue;
+    const trains = dayTrains(leg, day).filter((x) => x.arr < 24 * 60);
+    if (!trains.length) continue;
+    const change = changeFor(leg);
+    const best = new Map<string, Onward>();
+    for (const dep of deps)
+      for (const dest of dep.dest) {
+        if (!dest.sleep || dest.city === from || !runsFor(dep, dest, day, 'dep')) continue;
+        const ok = trains.filter((x) => x.arr + change <= minutesOf(dep.time));
+        if (!ok.length) continue;
+        const o: Option = { dep, dest, depDay: day, status: dep.days[day], cat: 'on' };
+        const prev = best.get(dest.city);
+        // same train: board where the day train arrives (Hamburg Hbf), else where it first calls; else the quickest train
+        const better = !prev || (prev.o.dep.trip === dep.trip
+          ? (dep.station === leg.toStation) !== (prev.o.dep.station === leg.toStation) ? dep.station === leg.toStation : dep.idx < prev.o.dep.idx
+          : dest.min < prev.o.dest.min);
+        if (better) best.set(dest.city, { o, via: ok[ok.length - 1].dep });
+      }
+    const onward = [...best.values()].sort((a, b) => importance(b.o.dest.city) - importance(a.o.dest.city));
+    out.push({ leg, trains, onward });
+  }
+  return out.sort((a, b) => b.onward.length - a.onward.length);
+}
+function portsHtml(from: string, ports: Port[], day: number) {
+  if (!ports.length) return '';
+  const card = (p: Port) => {
+    const durs = p.trains.map((x) => x.arr - x.dep);
+    const lo = Math.min(...durs), hi = Math.max(...durs);
+    const dur = lo === hi ? fmtDuration(lo) : `${fmtDuration(lo)}–${fmtDuration(hi)}`;
+    const times = p.trains.length <= 8 && !p.trains[0].approx
+      ? p.trains.map((x) => hhmm(x.dep)).join(' · ')
+      : t('ports.every', { first: hhmm(p.trains[0].dep), last: hhmm(p.trains[p.trains.length - 1].dep), n: p.leg.every ?? 60 });
+    const w = worksOn(p.leg, day);
+    const guess = dayLegGuess(p.leg, day);
+    const chips = p.onward.slice(0, 12).map(({ o, via }) =>
+      `<button type="button" class="pchip" data-id="${esc(o.dest.city)}" title="${esc(t('ports.chipTitle', { train: trips[o.dep.trip]?.train ?? '', dep: o.dep.time, day: hhmm(via) }))}"><b>${esc(cityName(o.dest.city))}</b> <span>${esc(o.dep.time)}</span></button>`).join('');
+    return `<article class="port" data-port="${esc(p.leg.to)}">
+      <div class="port-head"><span class="name">${esc(cityName(p.leg.to))}</span><span class="small muted">${esc(t(p.trains.length === 1 ? 'ports.trains1' : 'ports.trains', { n: p.trains.length }))} · ${esc(dur)}</span></div>
+      <div class="small">${esc(t('ports.dep', { city: cityName(from) }))} <b class="tnum">${esc(times)}</b>${guess ? ` <span class="badge warnb">${esc(t('guess.short'))}</span>` : ''}</div>
+      ${p.trains.some((x) => x.train.includes(' + ')) ? `<div class="small muted">${esc(t('ports.change'))}</div>` : ''}
+      ${w ? `<div class="small warn">${esc((cfg.locale === 'da' && w.da) || w.en)} <a href="${esc(w.source)}" target="_blank" rel="noopener">${esc(t('conn.source'))} ↗</a></div>` : ''}
+      ${p.onward.length ? `<div class="small" style="margin-top:6px">${esc(t('ports.onward', { n: p.onward.length }))}</div><div class="pchips">${chips}</div>${p.onward.length > 12 ? `<div class="small muted">${esc(t('ports.more', { n: p.onward.length - 12 }))}</div>` : ''}` : `<div class="small muted">${esc(t('ports.none'))}</div>`}
+    </article>`;
+  };
+  return `<h3>${esc(t('ports.head'))}</h3><p class="small muted">${esc(t('ports.hint'))}</p>${ports.map(card).join('')}`;
+}
+
 async function renderFrom(from: string, refit = true) {
   const deps = await departuresFrom(from);
   const target = dayIndex(state.date);
@@ -800,7 +859,8 @@ async function renderFrom(from: string, refit = true) {
   const notNear = rows.filter((r) => !r.best && r.sleep);
   const without = rows.filter((r) => !r.sleep);
   const fromCity = cityById.get(from)!;
-  const near = withTrain.length ? null : nearestDays((d) => countFrom(deps, d), target);
+  const ports = await portsFrom(from, target);
+  const near = withTrain.length || ports.length ? null : nearestDays((d) => countFrom(deps, d), target);
 
   const row = (r: (typeof rows)[number]) => {
     const o = r.best;
@@ -816,15 +876,17 @@ async function renderFrom(from: string, refit = true) {
   view().innerHTML = `
     <button class="back" type="button">← ${esc(t('back'))}</button>
     <h2>${esc(cityName(from))}</h2>
-    <p class="muted small">${esc(t('dest.count', { n: rows.filter((r) => r.sleep).length }))} · ${esc(t(state.mode === 'arr' ? 'date.hint' : 'date.hintDep'))}</p>
+    <p class="muted small">${esc(rows.length || !ports.length ? t('dest.count', { n: rows.filter((r) => r.sleep).length }) : t('ports.noNight', { city: cityName(from) }))} · ${esc(t(state.mode === 'arr' ? 'date.hint' : 'date.hintDep'))}</p>
     <button class="btn secondary wide" type="button" id="build-trip">＋ ${esc(t('from.buildTrip'))}</button>
-    ${withTrain.some((r) => r.best?.status === 'E') ? guessWarn() : ''}
-    ${withTrain.length ? `<ul class="dest-list">${withTrain.map(row).join('')}</ul>` : nearestBox(near!, 'near.unit.from', longGapReason(deps, (d) => d.dest.some((x) => x.sleep)))}
+    ${withTrain.some((r) => r.best?.status === 'E') || ports.some((p) => p.onward.some((x) => x.o.status === 'E')) ? guessWarn() : ''}
+    ${portsHtml(from, ports, target)}
+    ${withTrain.length ? `${ports.length ? `<h3>${esc(t('ports.directHead'))}</h3>` : ''}<ul class="dest-list">${withTrain.map(row).join('')}</ul>` : near ? nearestBox(near, 'near.unit.from', longGapReason(deps, (d) => d.dest.some((x) => x.sleep))) : ''}
     ${notNear.length ? `<h3>${esc(t('next.head'))}</h3><ul class="dest-list">${notNear.map(row).join('')}</ul>` : ''}
     ${without.length ? `<details><summary class="small muted" style="margin-top:14px;cursor:pointer">${esc(t('dest.showAllNight'))} (${without.length})</summary><ul class="dest-list">${without.map(row).join('')}</ul></details>` : ''}`;
   wireNearest();
   view().querySelector('.back')!.addEventListener('click', () => go({ from: null, to: null }));
   view().querySelector('#build-trip')!.addEventListener('click', () => startTrip([{ city: from, lo: 0, hi: 0 }]));
+  view().querySelectorAll<HTMLButtonElement>('.pchip').forEach((b) => b.addEventListener('click', () => go({ to: b.dataset.id! })));
   view().querySelectorAll<HTMLButtonElement>('.dest').forEach((b) => {
     b.addEventListener('click', () => go({ to: b.dataset.id! }));
     b.addEventListener('mouseenter', () => hoverRoute(b.dataset.id!));
@@ -863,12 +925,51 @@ async function renderFrom(from: string, refit = true) {
         properties: { color, width: 2.2, opacity: 0.75, city: r.city },
       });
   }
+  // second layer: dashed grey day trains to the hubs, night trains onwards from them in green
+  const portIds = new Set(ports.map((p) => p.leg.to));
+  for (const p of ports) {
+    const hub = cityById.get(p.leg.to);
+    if (!hub) continue;
+    routes.push({ type: 'Feature', id: routes.length, geometry: { type: 'LineString', coordinates: [[fromCity.lon, fromCity.lat], [hub.lon, hub.lat]] }, properties: { color: COLORS.day, width: 2.4, opacity: 0.9, dashed: true, city: hub.id } });
+    coords.push([hub.lon, hub.lat]);
+    for (const { o } of p.onward) {
+      const c = cityById.get(o.dest.city);
+      if (!c || currentDestinations.has(c.id) && withTrain.some((r) => r.city === c.id)) continue;
+      routes.push({ type: 'Feature', id: routes.length, geometry: { type: 'LineString', coordinates: pathOf(o) }, properties: { color: COLORS.via, width: 1.6, opacity: 0.55, city: c.id } });
+      if (!portIds.has(c.id)) feats.push(cityFeature(c, { color: COLORS.via, r: 4, opacity: 0.9 }, i++));
+      coords.push([c.lon, c.lat]);
+      if (!lbl.some((l) => l.id === c.id)) lbl.push({ id: c.id, prio: 1500 - importance(c.id) / 2, kind: 'main' });
+      currentDestinations.add(c.id);
+    }
+  }
+  for (const p of ports) {
+    const hub = cityById.get(p.leg.to);
+    if (!hub) continue;
+    feats.push(cityFeature(hub, { color: '#FFFFFF', r: 6, opacity: 1, stroke: COLORS.accent, sw: 2 }, i++));
+    lbl.push({ id: hub.id, prio: 1, kind: 'stop' });
+  }
   feats.push(cityFeature(fromCity, { color: COLORS.accent, r: 8, opacity: 1 }, i++));
   routeIndex = new Map(routes.filter((f) => !f.properties!.dashed).map((f) => [f.properties!.city as string, f.id as number]));
   setMapData(feats, routes);
   setLabels([...lbl, ...hubLabels(new Set(lbl.map((l) => l.id)))]);
-  catLegend();
-  await renderStrip((d) => countFrom(deps, d));
+  if (ports.length)
+    setLegend([
+      ...(withTrain.length ? (['before', 'on', 'after'] as Category[]).map((c) => [COLORS[c], catText(c)] as [string, string]) : []),
+      [COLORS.day, t('ports.legendDay')],
+      [COLORS.via, t('ports.legendVia')],
+    ]);
+  else catLegend();
+  const portLegs = ports.map((p) => p.leg);
+  await renderStrip(
+    async (d) => {
+      const n = countFrom(deps, d);
+      if (!ports.length) return n;
+      const set = new Set<string>();
+      for (const p of await portsFrom(from, d)) for (const x of p.onward) set.add(x.o.dest.city);
+      return Math.max(n, set.size);
+    },
+    portLegs.length ? (d) => portLegs.some((l) => worksOn(l, d)) : undefined
+  );
   onCityClick = (id, ll) => {
     if (id !== from && currentDestinations.has(id)) go({ to: id });
     else defaultCard(id, ll);
@@ -1035,6 +1136,10 @@ function dayTrains(leg: DayLeg, day?: number): DayTrip[] {
   for (let m = first; m <= last; m += every) out.push({ leg, dep: m, arr: m + min, train: '', approx: true });
   return out;
 }
+// day + night: the day train the traveller picked in the departure strip, key `via|day|from` → departure minute
+const dayPick = new Map<string, number>();
+const pickKey = (leg: DayLeg, day: number) => `${leg.to}|${day}|${leg.from}`;
+const TIGHT_MIN = 45; // shortest change before a night train we still offer (with a warning)
 const dayLegsFrom = (city: string) => cfg.daylegs.filter((l) => l.from === city);
 const dayLegsTo = (city: string) => cfg.daylegs.filter((l) => l.to === city);
 
@@ -1118,7 +1223,12 @@ async function viaConnections(from: string, to: string, target: number, mode: Mo
       const same = leg.toStation ? opts.find((o) => o.dep.trip === b!.dep.trip && o.dep.station === leg.toStation) : undefined;
       if (same) b = same;
       const ok = dayTrains(leg, d).filter((x) => x.arr < 24 * 60 && x.arr + changeFor(leg) <= minutesOf(b.dep.time));
-      const t = ok[ok.length - 1]; // the latest day train that still leaves the change time
+      let t = ok[ok.length - 1]; // the latest day train that still leaves the change time
+      const pick = dayPick.get(pickKey(leg, d));
+      if (pick !== undefined) {
+        const p = dayTrains(leg, d).find((x) => x.dep === pick && x.arr < 24 * 60 && x.arr + TIGHT_MIN <= minutesOf(b!.dep.time));
+        if (p) t = p;
+      }
       if (!t) continue;
       const arrDay = d + b.dest.plus;
       keep({ kind: 'dn', via, b, day: t, dayDay: d, stay: 0, arrDay, delta: mode === 'dep' ? d - target : arrDay - target });
@@ -1192,7 +1302,32 @@ function connWait(c: Conn) {
   return minutesOf(c.b!.dep.time) - c.day!.arr;
 }
 const connGapText = (c: Conn, waitMin = connWait(c)) =>
-  c.stay ? t('conn.night', { city: cityName(c.via) }) : waitMin >= 240 ? t('conn.day', { city: cityName(c.via), h: Math.round(waitMin / 60) }) : t('conn.change', { city: cityName(c.via), m: fmtDuration(waitMin) });
+  (c.kind === 'dn' && !c.stay && waitMin < changeFor(c.day!.leg) ? `${t('strip.tightGap')} · ` : '') +
+  (c.stay ? t('conn.night', { city: cityName(c.via) }) : waitMin >= 240 ? t('conn.day', { city: cityName(c.via), h: Math.round(waitMin / 60) }) : t('conn.change', { city: cityName(c.via), m: fmtDuration(waitMin) }));
+// day + night: every day train of the leg that day as a chip; the colour says how long the change to the night train is
+function depStrip(c: Conn) {
+  // the trip builder has its own 'earlier train' control
+  if (state.trip || c.kind !== 'dn' || !c.day || c.day.approx) return '';
+  const nightDep = minutesOf(c.b!.dep.time), need = changeFor(c.day.leg);
+  const all = dayTrains(c.day.leg, c.dayDay!).filter((x) => x.arr < 24 * 60);
+  if (all.length < 2) return '';
+  const chips = all.map((x) => {
+    const gap = nightDep - x.arr;
+    const cls = gap >= need ? 'ok' : gap >= TIGHT_MIN ? 'tight' : 'late';
+    const sel = x.dep === c.day!.dep;
+    const label = `${hhmm(x.dep)} → ${hhmm(x.arr)}${x.train ? ` ${x.train}` : ''}: ${cls === 'late' ? t('strip.late') : t('strip.gap', { m: fmtDuration(gap) })}`;
+    return `<button type="button" class="dchip ${cls}${sel ? ' sel' : ''}" data-key="${esc(pickKey(c.day!.leg, c.dayDay!))}" data-dep="${x.dep}" ${cls === 'late' ? 'disabled' : ''} aria-pressed="${sel}" title="${esc(label)}" aria-label="${esc(label)}">${hhmm(x.dep)}</button>`;
+  });
+  return `<div class="dstrip"><div class="small muted">${esc(t('strip.all', { n: all.length }))}</div><div class="dchips">${chips.join('')}</div><div class="small muted dlegend"><span class="dchip ok mini"></span>${esc(t('strip.legendOk', { m: fmtDuration(need) }))} <span class="dchip tight mini"></span>${esc(t('strip.legendTight'))}</div></div>`;
+}
+function wireDepStrips() {
+  view().querySelectorAll<HTMLButtonElement>('.dchip[data-key]').forEach((b) =>
+    b.addEventListener('click', () => {
+      dayPick.set(b.dataset.key!, +b.dataset.dep!);
+      render(false);
+    })
+  );
+}
 // the two stations of a change, when they differ
 function connStations(c: Conn): [string, string] | null {
   const a = c.kind === 'dn' ? c.day!.leg.toStation : c.a!.dest.station;
@@ -1216,7 +1351,7 @@ function connBody(c: Conn): { body: string; arrTime: string } {
   }
   const st = c.day!.leg.toStation;
   return {
-    body: `${dayLegHtml(c.day!, c.dayDay!)}<div class="conn-gap">${esc(gapText(wait))}${st && st !== c.b!.dep.station ? `<br><strong>${esc(t('conn.station', { a: st, b: c.b!.dep.station }))}</strong>` : ''}</div>${nightLegHtml(c.b!)}`,
+    body: `${dayLegHtml(c.day!, c.dayDay!)}${depStrip(c)}<div class="conn-gap">${esc(gapText(wait))}${st && st !== c.b!.dep.station ? `<br><strong>${esc(t('conn.station', { a: st, b: c.b!.dep.station }))}</strong>` : ''}</div>${nightLegHtml(c.b!)}`,
     arrTime: c.b!.dest.time,
   };
 }
@@ -1373,7 +1508,8 @@ async function renderRoute(from: string, to: string) {
 async function renderConnections(from: string, to: string, target: number) {
   const conns = await viaConnections(from, to, target);
   const connCount = async (d: number) => (await viaConnections(from, to, d)).filter((c) => c.delta === 0).length;
-  await renderStrip(connCount);
+  const legs = [...dayLegsFrom(from), ...dayLegsTo(to)];
+  await renderStrip(connCount, (d) => legs.some((l) => worksOn(l, d)));
   let nearConn = '';
   if (!conns.length) {
     const counts = new Map<number, number>();
@@ -1394,6 +1530,7 @@ async function renderConnections(from: string, to: string, target: number) {
   view().querySelector('.back')!.addEventListener('click', () => go({ to: null }));
   wireNearest();
   view().querySelector('.build-empty')?.addEventListener('click', () => startTrip([{ city: from, lo: 0, hi: 0 }]));
+  wireDepStrips();
   view().querySelectorAll<HTMLButtonElement>('.build-trip').forEach((btn) =>
     btn.addEventListener('click', () => {
       const c = conns[+btn.dataset.n!];
@@ -2252,6 +2389,7 @@ async function render(refit = true) {
 }
 
 function go(change: Partial<typeof state>, push = true) {
+  if ('from' in change || 'to' in change) dayPick.clear();
   if (!('info' in change)) state.info = false; // any other navigation leaves the status page
   Object.assign(state, change);
   if (state.from && state.from === state.to) state.to = null;
@@ -2377,6 +2515,8 @@ export async function start() {
     trips = tr;
     agencies = ag;
     for (const x of cities) cityById.set(x.id, x);
+    // start cities without a night train of their own (Aarhus, Aalborg), reached by day trains to a hub
+    for (const x of cfg.daycities) if (!cityById.has(x.id)) { const c = { ...x, trips: 0, dest: 0 }; cities.push(c); cityById.set(c.id, c); }
   } catch (e) {
     view().innerHTML = `<p class="warn bad">${esc(t('error.data'))}</p>`;
     console.error(e);

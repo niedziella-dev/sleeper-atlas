@@ -1,0 +1,10 @@
+{
+  "_comment": "Start cities with no night train of their own, reached by hand-checked day trains (daylegs.json) to a night-train hub. Added to the city list when the night-train data does not already have them. Coordinates = the main station (Rejseplanen). portStarts = start cities whose From view shows the day trains to the hubs (Hamburg, Berlin, Malmö) and the night trains onwards from there.",
+  "portStarts": ["kobenhavn-dk", "odense-dk", "kolding-dk", "aarhus-dk", "aalborg-dk"],
+  "cities": [
+    { "id": "aarhus-dk", "name": "Aarhus", "name_en": "Aarhus", "country": "DK", "lon": 10.2048, "lat": 56.1504 },
+    { "id": "aalborg-dk", "name": "Aalborg", "name_en": "Aalborg", "country": "DK", "lon": 9.917, "lat": 57.043 },
+    { "id": "odense-dk", "name": "Odense", "name_en": "Odense", "country": "DK", "lon": 10.3862, "lat": 55.4018 },
+    { "id": "kolding-dk", "name": "Kolding", "name_en": "Kolding", "country": "DK", "lon": 9.4818, "lat": 55.4909 }
+  ]
+}
