@@ -6,6 +6,7 @@ import operators from '../../data/operators.json';
 import hubs from '../../data/hubs.json';
 import stations from '../../data/stations.json';
 import daylegs from '../../data/daylegs.json';
+import status from '../../data/status.json';
 
 export function getStaticPaths() {
   return locales.map((lang) => ({ params: { lang } }));
@@ -21,6 +22,7 @@ const clientConfig = {
   hubs: hubs.hubs,
   stations,
   daylegs: daylegs.legs,
+  status: status.trips,
 };
 ---
 <Base locale={locale} title={`Sleeper Atlas · ${t(locale, 'site.tagline')}`}>
@@ -61,6 +63,7 @@ const clientConfig = {
             </select>
             <input id="date-input" type="date" aria-labelledby="date-label" />
           </div>
+          <div id="daystrip" class="daystrip" hidden></div>
         </div>
       </div>
 

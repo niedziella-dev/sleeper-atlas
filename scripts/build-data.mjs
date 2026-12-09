@@ -186,6 +186,17 @@ const CITY_ALIASES = {
   'DK:Valby': 'København', // København Syd (Snälltåget, European Sleeper)
   'CZ:Ústí n.L': 'Ústí nad Labem',
 };
+// Stations with no city name in ONTD that lie inside a bigger city (key: "<country>:<stop_name_romanized>").
+// Poduyane is a district station in Sofia (en.wikipedia.org/wiki/Poduyane_railway_station, checked 9/12-2026).
+const STATION_CITY = {
+  'BG:Sofia Sever': { stop_cityname: 'София', stop_cityname_romanized: 'Sofia' },
+  'BG:Poduiane': { stop_cityname: 'София', stop_cityname_romanized: 'Sofia' },
+  'BG:Poduiane Patnicheska': { stop_cityname: 'София', stop_cityname_romanized: 'Sofia' },
+};
+// stop_cityname_alt is sometimes the English name (Roma → Rome), but often a minority-language
+// name (Helsinki → Helsingfors, Inverness → Inbhir Nis, Kiruna → Giron), so it is not used.
+// English names taken from the ONTD alt values that are English:
+const NAME_EN = { 'København': 'Copenhagen', 'København Airport': 'Copenhagen Airport', Athina: 'Athens', Roma: 'Rome', Lisboa: 'Lisbon' };
 function cityName(stop) {
   const alias = CITY_ALIASES[`${stop.stop_country}:${stop.stop_cityname}`];
   if (alias) return alias;
@@ -198,7 +209,9 @@ function cityName(stop) {
   return n || stop.stop_name;
 }
 
-function cityOf(stop) {
+function cityOf(stop0) {
+  const fix = !stop0.stop_cityname && STATION_CITY[`${stop0.stop_country}:${stop0.stop_name_romanized}`];
+  const stop = fix ? { ...stop0, ...fix } : stop0;
   const name = cityName(stop);
   const aliased = name !== stop.stop_cityname && !!stop.stop_cityname;
   const romanized = (!aliased && (stop.stop_cityname_romanized || stop.stop_name_romanized)) || name;
@@ -207,7 +220,7 @@ function cityOf(stop) {
     cities.set(id, {
       id,
       name,
-      name_en: aliased ? name : [stop.stop_cityname_alt, stop.stop_cityname_romanized, stop.stop_name_romanized, name].find((x) => x && /^[\p{Script=Latin}\s\p{P}\d]+$/u.test(x)) ?? romanized,
+      name_en: NAME_EN[name] ?? (aliased ? name : [stop.stop_cityname, stop.stop_cityname_romanized, stop.stop_name_romanized, name].find((x) => x && /^[\p{Script=Latin}\s\p{P}\d]+$/u.test(x)) ?? romanized),
       country: stop.stop_country,
       stations: new Map(),
       trips: new Set(),
