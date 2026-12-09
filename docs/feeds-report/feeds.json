@@ -1,5 +1,5 @@
 {
- "built": "2026-12-09T16:45:22.907Z",
+ "built": "2026-12-09T16:49:15.014Z",
  "start": "2026-12-09",
  "feeds": [
   {
@@ -12,7 +12,7 @@
    "attribution": "Eurostar",
    "ok": true,
    "url": "https://www.data.gouv.fr/api/1/datasets/r/bfd97acd-63f3-4ea4-bfe8-70e4c7fd8d13",
-   "fetched": "2026-12-09T16:45:24.604Z",
+   "fetched": "2026-12-09T16:49:17.107Z",
    "lastModified": "Wed, 09 Dec 2026 00:30:04 GMT",
    "stale": false,
    "feedStart": null,
@@ -95,7 +95,7 @@
    "matchedStops": 153,
    "legs": 64,
    "cities": 12,
-   "seconds": 6
+   "seconds": 7
   },
   {
    "id": "fr-sncf",
@@ -107,7 +107,7 @@
    "attribution": "SNCF Voyageurs",
    "ok": true,
    "url": "https://www.data.gouv.fr/api/1/datasets/r/9ae758ec-cd7a-40cd-a890-bb3963224942",
-   "fetched": "2026-12-09T16:45:30.318Z",
+   "fetched": "2026-12-09T16:49:24.333Z",
    "lastModified": "Tue, 08 Dec 2026 20:46:39 GMT",
    "stale": false,
    "feedStart": "2026-12-08",
@@ -216,7 +216,7 @@
    "matchedStops": 246,
    "legs": 175,
    "cities": 45,
-   "seconds": 5
+   "seconds": 6
   },
   {
    "id": "fi-digitraffic",
@@ -228,7 +228,7 @@
    "attribution": "Fintraffic / digitraffic.fi",
    "ok": true,
    "url": "https://rata.digitraffic.fi/api/v1/trains/gtfs-passenger-stops.zip",
-   "fetched": "2026-12-09T16:45:37.279Z",
+   "fetched": "2026-12-09T16:49:34.818Z",
    "lastModified": null,
    "stale": false,
    "feedStart": "2026-12-02",
@@ -236,7 +236,7 @@
    "firstDate": "2026-12-02",
    "lastDate": "2027-12-31",
    "lastDayInWindow": "2027-12-08",
-   "fullUntil": "2027-12-08",
+   "fullUntil": "2027-12-31",
    "fullDays": 365,
    "trainsPerDay": 212,
    "weekly": [
@@ -308,7 +308,7 @@
    "matchedStops": 91,
    "legs": 39,
    "cities": 12,
-   "seconds": 4
+   "seconds": 7
   },
   {
    "id": "no-vy",
@@ -320,7 +320,7 @@
    "attribution": "Entur",
    "ok": true,
    "url": "https://storage.googleapis.com/marduk-production/outbound/gtfs/rb_vyg-aggregated-gtfs.zip",
-   "fetched": "2026-12-09T16:45:41.406Z",
+   "fetched": "2026-12-09T16:49:39.329Z",
    "lastModified": "Wed, 09 Dec 2026 14:59:45 GMT",
    "stale": false,
    "feedStart": null,
@@ -423,7 +423,7 @@
    "attribution": "Entur",
    "ok": true,
    "url": "https://storage.googleapis.com/marduk-production/outbound/gtfs/rb_sjn-aggregated-gtfs.zip",
-   "fetched": "2026-12-09T16:45:44.089Z",
+   "fetched": "2026-12-09T16:49:42.572Z",
    "lastModified": "Wed, 09 Dec 2026 13:28:02 GMT",
    "stale": false,
    "feedStart": null,
@@ -514,7 +514,7 @@
    "attribution": "Entur",
    "ok": true,
    "url": "https://storage.googleapis.com/marduk-production/outbound/gtfs/rb_goa-aggregated-gtfs.zip",
-   "fetched": "2026-12-09T16:45:45.700Z",
+   "fetched": "2026-12-09T16:49:44.542Z",
    "lastModified": "Tue, 08 Dec 2026 22:50:57 GMT",
    "stale": false,
    "feedStart": null,
@@ -605,7 +605,7 @@
    "attribution": "OpenOV",
    "ok": true,
    "url": "https://gtfs.openov.nl/gtfs-rt/gtfs-openov-nl.zip",
-   "fetched": "2026-12-09T16:45:58.481Z",
+   "fetched": "2026-12-09T16:50:01.969Z",
    "lastModified": "Wed, 09 Dec 2026 05:11:23 GMT",
    "stale": false,
    "feedStart": "2026-12-09",
@@ -613,7 +613,7 @@
    "firstDate": "2026-12-08",
    "lastDate": "2027-12-11",
    "lastDayInWindow": "2027-12-08",
-   "fullUntil": "2027-12-08",
+   "fullUntil": "2027-12-11",
    "fullDays": 365,
    "trainsPerDay": 6200,
    "weekly": [
@@ -728,7 +728,7 @@
    "matchedStops": 874,
    "legs": 126,
    "cities": 24,
-   "seconds": 32
+   "seconds": 38
   },
   {
    "id": "be-sncb",
@@ -740,7 +740,7 @@
    "attribution": "Source: NMBS-SNCB – Open Data",
    "ok": true,
    "url": "https://api-management-discovery-production.azure-api.net/api/gtfs/feed/nmbssncb/static",
-   "fetched": "2026-12-09T16:46:20.711Z",
+   "fetched": "2026-12-09T16:50:25.875Z",
    "lastModified": "Wed, 09 Dec 2026 00:16:36 GMT",
    "stale": false,
    "feedStart": "2026-12-06",
@@ -820,7 +820,7 @@
    "matchedStops": 103,
    "legs": 1,
    "cities": 6,
-   "seconds": 6
+   "seconds": 7
   },
   {
    "id": "hr-hzpp",
@@ -832,7 +832,7 @@
    "attribution": "HŽ Putnički prijevoz",
    "ok": true,
    "url": "https://www.hzpp.hr/GTFS_files.zip",
-   "fetched": "2026-12-09T16:46:30.817Z",
+   "fetched": "2026-12-09T16:50:38.370Z",
    "lastModified": "Wed, 09 Dec 2026 01:01:47 GMT",
    "stale": false,
    "feedStart": null,
@@ -912,7 +912,7 @@
    "matchedStops": 11,
    "legs": 24,
    "cities": 9,
-   "seconds": 8
+   "seconds": 10
   },
   {
    "id": "ro-railway",
@@ -924,7 +924,7 @@
    "attribution": "Informatică Feroviară (data.gov.ro), GTFS conversion by jbb.ghsq.de",
    "ok": true,
    "url": "https://jbb.ghsq.de/gtfs/ro-railway.gtfs.zip",
-   "fetched": "2026-12-09T16:47:02.357Z",
+   "fetched": "2026-12-09T16:51:13.194Z",
    "lastModified": "Mon, 07 Dec 2026 23:01:53 GMT",
    "stale": false,
    "feedStart": "2025-12-14",
@@ -932,7 +932,7 @@
    "firstDate": "2025-12-14",
    "lastDate": "2027-12-11",
    "lastDayInWindow": "2027-12-08",
-   "fullUntil": "2027-12-08",
+   "fullUntil": "2027-12-11",
    "fullDays": 365,
    "trainsPerDay": 1695,
    "weekly": [
@@ -1031,7 +1031,7 @@
    "matchedStops": 68,
    "legs": 118,
    "cities": 53,
-   "seconds": 32
+   "seconds": 35
   },
   {
    "id": "sk-zssk",
@@ -1043,7 +1043,7 @@
    "attribution": "Železnice Slovenskej republiky",
    "ok": true,
    "url": "https://data.slovensko.sk/download?id=556da5af-9e8a-4674-95f8-d0005299fe90",
-   "fetched": "2026-12-09T16:47:05.069Z",
+   "fetched": "2026-12-09T16:51:16.448Z",
    "lastModified": null,
    "stale": false,
    "feedStart": "2025-12-14",
@@ -1150,7 +1150,7 @@
    "attribution": "NAP / DRSI, GTFS copy by derp.si",
    "ok": true,
    "url": "https://gitlab.com/api/v4/projects/derp-si%2Fgtfs-generators/packages/generic/IJPP/latest/ijpp_intl_gtfs.zip",
-   "fetched": "2026-12-09T16:47:09.488Z",
+   "fetched": "2026-12-09T16:51:18.975Z",
    "lastModified": "Wed, 09 Dec 2026 01:04:55 GMT",
    "stale": false,
    "feedStart": "2025-12-29",
@@ -1158,7 +1158,7 @@
    "firstDate": "2025-12-29",
    "lastDate": "2027-12-11",
    "lastDayInWindow": "2027-12-08",
-   "fullUntil": "2027-12-08",
+   "fullUntil": "2027-12-11",
    "fullDays": 365,
    "trainsPerDay": 106,
    "weekly": [
@@ -1250,7 +1250,7 @@
    "matchedStops": 64,
    "legs": 104,
    "cities": 24,
-   "seconds": 5
+   "seconds": 3
   },
   {
    "id": "pl-trains",
@@ -1262,7 +1262,7 @@
    "attribution": "gtfs.kasznia.net, from PKP Polskie Linie Kolejowe data",
    "ok": true,
    "url": "https://gtfs.kasznia.net/static/polish-trains.zip",
-   "fetched": "2026-12-09T16:47:13.141Z",
+   "fetched": "2026-12-09T16:51:22.617Z",
    "lastModified": "Wed, 09 Dec 2026 03:36:54 GMT",
    "stale": false,
    "feedStart": "2026-12-09",
@@ -1390,7 +1390,7 @@
    "matchedStops": 612,
    "legs": 445,
    "cities": 74,
-   "seconds": 7
+   "seconds": 8
   },
   {
    "id": "bg-bdz",
@@ -1402,7 +1402,7 @@
    "attribution": "livetransport.eu",
    "ok": true,
    "url": "https://gtfs.livetransport.eu/gtfs/bdz.zip",
-   "fetched": "2026-12-09T16:47:17.973Z",
+   "fetched": "2026-12-09T16:51:28.972Z",
    "lastModified": "Tue, 08 Dec 2026 23:05:45 GMT",
    "stale": false,
    "feedStart": "2026-12-08",
