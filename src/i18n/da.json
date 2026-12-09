@@ -46,5 +46,7 @@
   "footer.data": "Køreplaner: Open Night Train Database fra Back-on-Track (ODbL). Kort: Natural Earth. Prototype, tjek tiderne hos udbyderen før rejsen.",
   "loading": "Henter…",
   "error.data": "Køreplansdata kunne ikke hentes.",
-  "dest.departs": "Afgang {date}"
+  "dest.departs": "Afgang {date}",
+  "station.from": "Fra {station}, ikke hovedbanegården",
+  "station.to": "Til {station}, ikke hovedbanegården"
 }

@@ -46,5 +46,7 @@
   "footer.data": "Timetables: Open Night Train Database by Back-on-Track (ODbL). Map: Natural Earth. Prototype, check times with the operator before you travel.",
   "loading": "Loading…",
   "error.data": "Could not load the timetable data.",
-  "dest.departs": "Departs {date}"
+  "dest.departs": "Departs {date}",
+  "station.from": "From {station}, not the central station",
+  "station.to": "To {station}, not the central station"
 }

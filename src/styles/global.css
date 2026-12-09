@@ -136,3 +136,6 @@ details.stops li.off { color: var(--muted); }
   .legend { top: 10px; bottom: auto; right: 10px; left: 10px; flex-wrap: wrap; gap: 4px 12px; }
   .controls { grid-template-columns: 1fr 1fr; }
 }
+
+.station-flag { font-size: 12.5px; font-weight: 600; color: var(--accent); }
+.station-note { font-size: 13px; background: #EAF0F7; border-left: 3px solid var(--accent); padding: 8px 10px; border-radius: 4px; margin: 8px 0; }

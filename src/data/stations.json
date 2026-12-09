@@ -1,0 +1,13 @@
+{
+  "_comment": "Hand-checked notes for stations that are not the city's central station. Key: station name exactly as in ONTD. Shown wherever a train departs from or arrives at the station.",
+  "København Syd": {
+    "en": "Smaller station in Valby, south-west Copenhagen (formerly Ny Ellebjerg). Not Copenhagen Central (København H). S-trains A, E, F and Metro M4 stop here.",
+    "da": "Mindre station i Valby i det sydvestlige København (tidligere Ny Ellebjerg). Ikke Københavns Hovedbanegård. S-tog A, E, F og Metro M4 holder her.",
+    "checked": "2026-12-09"
+  },
+  "Kastrup Lufthavn": {
+    "en": "Copenhagen Airport station in Kastrup. Not Copenhagen Central (København H).",
+    "da": "Københavns Lufthavns station i Kastrup. Ikke Københavns Hovedbanegård.",
+    "checked": "2026-12-09"
+  }
+}

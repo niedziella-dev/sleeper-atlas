@@ -16,6 +16,7 @@ type Config = {
   messages: Record<string, string>;
   cityNames: Record<string, { en?: string; da?: string }>;
   operators: Record<string, { bookingUrl?: string; trafficUrl?: string }>;
+  stations: Record<string, Record<string, string>>;
 };
 type Category = 'before' | 'on' | 'after';
 type Option = { dep: Departure; dest: Dest; depDay: number; status: string; cat: Category };
@@ -62,6 +63,12 @@ function cityName(id: string): string {
 const fmtDate = (d: Date, opts: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat(cfg.locale, { timeZone: 'UTC', ...opts }).format(d);
 const fmtDuration = (min: number) => t('duration', { h: Math.floor(min / 60), m: String(min % 60).padStart(2, '0') });
+
+// Hand-checked note for a station that is not the city's central station
+const stationNote = (station: string) => {
+  const n = cfg.stations[station];
+  return n ? n[cfg.locale] ?? n.en : null;
+};
 
 function agenciesOf(trip: Trip) {
   return trip.agency.split('/').map((id) => ({ id, a: agencies[id], extra: cfg.operators[id] ?? {} })).filter((x) => x.a);
@@ -314,7 +321,7 @@ async function renderFrom(from: string, refit = true) {
       : '';
     return `<li><button class="dest" data-id="${r.city}">
       <span class="dot ${o ? o.cat : ''}" aria-label="${o ? esc(t('legend.' + o.cat)) : esc(t('legend.none'))}"></span>
-      <span><span class="name">${esc(cityName(r.city))}</span><br><span class="sub">${o ? esc(fmtDuration(o.dest.min)) : esc(t('legend.none'))}</span></span>
+      <span><span class="name">${esc(cityName(r.city))}</span><br><span class="sub">${o ? esc(fmtDuration(o.dest.min)) : esc(t('legend.none'))}</span>${o && stationNote(o.dep.station) ? `<br><span class="station-flag">ⓘ ${esc(t('station.from', { station: o.dep.station }))}</span>` : ''}${o && stationNote(o.dest.station) ? `<br><span class="station-flag">ⓘ ${esc(t('station.to', { station: o.dest.station }))}</span>` : ''}</span>
       <span class="time">${right}</span></button></li>`;
   };
 
@@ -425,6 +432,7 @@ async function renderRoute(from: string, to: string) {
       </div>
       <div class="small muted">${esc(t('route.duration'))}: ${esc(fmtDuration(o.dest.min))}${runs ? ` · <span class="dot ${o.cat}"></span> ${esc(t('legend.' + o.cat))}` : ''}</div>
       ${statusWarn}
+      ${[o.dep.station, o.dest.station].filter((st) => stationNote(st)).map((st) => `<div class="station-note"><strong>ⓘ ${esc(st)}:</strong> ${esc(stationNote(st)!)}</div>`).join('')}
       ${classes ? `<div class="chips">${classes}</div>` : ''}
       ${trip.note ? `<div class="warn"><strong>${esc(t('route.note'))}:</strong> ${esc(trip.note)}</div>` : ''}
       <h3>${esc(t('route.nights'))}</h3>
