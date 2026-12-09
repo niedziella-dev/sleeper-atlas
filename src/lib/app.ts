@@ -101,6 +101,7 @@ const state = {
   swap: null as number | null, // index of the trip stop being swapped
   end: null as string | null, // holiday plan: last day of the period (back home by)
   dt: {} as Record<number, number>, // holiday plan: per leg, how many day trains earlier than the latest one
+  pins: {} as Record<string, string>, // trip: night train the traveller chose for a leg, key `from~to` → train id
   info: false, // service status page (view=status)
 };
 let map: maplibregl.Map;
@@ -298,6 +299,11 @@ function readURL() {
   const e = p.get('end');
   state.end = state.trip && e && /^\d{4}-\d\d-\d\d$/.test(e) && e > state.date ? e : null;
   state.info = p.get('view') === 'status';
+  state.pins = {};
+  for (const part of (p.get('train') ?? '').split(',')) {
+    const [a, b, id] = part.split('~');
+    if (a && b && id && cityById.has(a) && cityById.has(b) && trips[id]) state.pins[`${a}~${b}`] = id;
+  }
   state.dt = {};
   for (const part of (p.get('dt') ?? '').split(',')) {
     const m = /^(\d+):(\d+)$/.exec(part);
@@ -314,9 +320,11 @@ function writeURL(push = true) {
   if (state.trip && state.end) p.set('end', state.end);
   const dt = Object.entries(state.dt).filter(([, v]) => v > 0);
   if (state.trip && dt.length) p.set('dt', dt.map(([k, v]) => `${k}:${v}`).join(','));
+  const pins = Object.entries(state.pins);
+  if (state.trip && pins.length) p.set('train', pins.map(([k, id]) => `${k}~${id}`).join(','));
   if (state.mode === 'arr' && !state.trip) p.set('mode', 'arr');
   if (state.info) p.set('view', 'status');
-  const url = `${location.pathname}?${p.toString().replace(/%2C/g, ',').replace(/%3A/g, ':')}`;
+  const url = `${location.pathname}?${p.toString().replace(/%2C/g, ',').replace(/%3A/g, ':').replace(/%7E/g, '~')}`;
   if (push) history.pushState(null, '', url);
   else history.replaceState(null, '', url);
   // keep language links pointing at the same view
@@ -1296,7 +1304,7 @@ async function renderRoute(from: string, to: string) {
       ${cfg.status[o.dep.trip] ? `<div class="warn">${longGapReason([o.dep], () => true)}</div>` : trip.note ? `<div class="warn"><strong>${esc(t('route.note'))}:</strong> ${esc(trip.note)}</div>` : ''}
       <h3>${esc(t('route.nights'))}</h3>
       <div class="nights">${Array.from({ length: 14 }, (_, k) => nightCell(o, k - 3)).join('')}</div>
-      <div class="actions">${book}${traffic}${runs ? `<button class="btn secondary add-trip" type="button" data-day="${o.depDay}">＋ ${esc(t('route.addTrip'))}</button>` : ''}</div>
+      <div class="actions">${runs ? `<button class="btn add-trip" type="button" data-day="${o.depDay}" data-trip="${esc(o.dep.trip)}">${esc(t('route.continue', { city: cityName(to) }))} →</button><p class="small muted add-trip-hint">${esc(t('route.continueHint', { train: trip.train }))}</p>` : ''}${book}${traffic}</div>
       <details class="stops"><summary>${esc(t('route.stops'))} (${trip.stops.length})</summary><ol>${stops}</ol></details>
     </article>`;
   };
@@ -1325,7 +1333,9 @@ async function renderRoute(from: string, to: string) {
   view().querySelectorAll<HTMLButtonElement>('.add-trip').forEach((b) =>
     b.addEventListener('click', () => {
       state.date = isoOf(dateAt(+b.dataset.day!));
-      startTrip([{ city: from, lo: 0, hi: 0 }, { city: to, lo: DEFAULT_NIGHTS, hi: DEFAULT_NIGHTS }]);
+      startTrip([{ city: from, lo: 0, hi: 0 }, { city: to, lo: DEFAULT_NIGHTS, hi: DEFAULT_NIGHTS }], { [`${from}~${to}`]: b.dataset.trip! });
+      // the next step is choosing where to go after the first city
+      requestAnimationFrame(() => setTimeout(() => document.querySelector('.next-box')?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 300));
     })
   );
 
@@ -1446,6 +1456,12 @@ function pickDayTrain(leg: DayLeg, day?: number) {
 // One leg of a trip on day `d`. Order (approved 9/12): a short day train; a direct night train;
 // a connection with one change on the same night.
 async function planLeg(a: string, b: string, d: number, k: number): Promise<Omit<Leg, 'nights' | 'extra'> | null> {
+  // the night train the traveller chose (from the route view or the next-stop list), when it runs that day
+  const pin = state.pins[`${a}~${b}`];
+  if (pin) {
+    const o = legOptions(await departuresFrom(a), b, d).find((x) => x.dep.trip === pin);
+    if (o) return { k, depDay: d, opt: o, noRoute: false };
+  }
   const dl = shortDayLeg(a, b, d);
   if (dl) {
     const day = pickDayTrain(dl, d);
@@ -1513,12 +1529,15 @@ async function planTrip(stops: Stop[]): Promise<Plan> {
 }
 
 const undoStack: string[] = [];
-function setTrip(stops: Stop[] | null, opts: { undoText?: string; date?: string } = {}) {
+function setTrip(stops: Stop[] | null, opts: { undoText?: string; date?: string; pins?: Record<string, string> } = {}) {
   if (state.trip) undoStack.push(`${state.date}|${encodeTrip(state.trip)}`);
   if (undoStack.length > 50) undoStack.shift();
   if (opts.date) state.date = opts.date;
   if (stops && stops.length) try { localStorage.setItem('sa.home', stops[0].city); } catch {}
-  go({ trip: stops && stops.length ? stops : null, from: null, to: null, swap: null, dt: {}, end: stops && stops.length ? state.end : null });
+  // a chosen train stays chosen while its two cities follow each other in the trip
+  const legs = new Set((stops ?? []).slice(1).map((s, k) => `${stops![k].city}~${s.city}`));
+  const pins = Object.fromEntries(Object.entries({ ...state.pins, ...opts.pins }).filter(([k]) => legs.has(k)));
+  go({ trip: stops && stops.length ? stops : null, from: null, to: null, swap: null, dt: {}, pins, end: stops && stops.length ? state.end : null });
   if (opts.undoText) toast(opts.undoText, undo);
 }
 function undo() {
@@ -1536,8 +1555,8 @@ function startPlan(home: string) {
   state.end = isoOf(dateAt(Math.min(meta.days - 1, dayIndex(state.date) + 14)));
   setTrip([{ city: home, lo: 0, hi: 0 }]);
 }
-function startTrip(stops: Stop[]) {
-  setTrip(stops);
+function startTrip(stops: Stop[], pins?: Record<string, string>) {
+  setTrip(stops, { pins });
 }
 
 async function renderTrip(stops: Stop[], refit = true) {
@@ -1745,8 +1764,8 @@ async function renderTrip(stops: Stop[], refit = true) {
     </div>` : state.end ? `<p class="small muted">${esc(t('trip.planHint', { n: periodNights! }))}</p>` : ''}
     ${caveats.length ? `<div class="caveats"><strong>${esc(t('trip.caveats'))}</strong><ul>${caveats.map((c) => `<li>${esc(c)}</li>`).join('')}</ul><a href="?view=status" class="to-status small">${esc(t('status.link'))}</a></div>` : ''}
     <ol class="trip">${stops.map(stopHtml).join('')}</ol>
-    ${exp ? exportBar(exp) : ''}
-    ${nextBlock}`;
+    ${nextBlock}
+    ${exp ? exportBar(exp) : ''}`;
   setPrintSheet(exp);
 
   view().querySelectorAll<HTMLElement>('[data-act]').forEach((el) =>
@@ -1809,9 +1828,11 @@ async function renderTrip(stops: Stop[], refit = true) {
           s.splice(k + 1, 0, { city: via, lo: 1, hi: 1 });
           return setTrip(s, { undoText: t('trip.overnightDone', { city: cityName(via) }) });
         }
-        case 'add':
+        case 'add': {
           s.push({ city: el.dataset.id!, lo: DEFAULT_NIGHTS, hi: DEFAULT_NIGHTS });
-          return setTrip(s);
+          const c = cands.get(el.dataset.id!);
+          return setTrip(s, { pins: c?.kind === 'night' ? { [`${last.city}~${c.city}`]: c.opt!.dep.trip } : undefined });
+        }
         case 'replace':
           s[swapping!] = { ...s[swapping!], city: el.dataset.id! };
           return setTrip(s);
@@ -1888,7 +1909,10 @@ async function renderTrip(stops: Stop[], refit = true) {
         { label: t('trip.remove'), run: () => setTrip(stops.filter((_, j) => j !== k), { undoText: t('trip.removed', { city: cityName(id) }) }) },
       ]);
     }
-    if (swapping === null && cands.has(id)) return setTrip([...stops, { city: id, lo: DEFAULT_NIGHTS, hi: DEFAULT_NIGHTS }]);
+    if (swapping === null && cands.has(id)) {
+      const c = cands.get(id)!;
+      return setTrip([...stops, { city: id, lo: DEFAULT_NIGHTS, hi: DEFAULT_NIGHTS }], { pins: c.kind === 'night' ? { [`${last.city}~${id}`]: c.opt!.dep.trip } : undefined });
+    }
     if (swapping === null && id === home && homeLeg) return setTrip([...stops, { city: id, lo: DEFAULT_NIGHTS, hi: DEFAULT_NIGHTS }]);
     defaultCard(id, ll);
   };
