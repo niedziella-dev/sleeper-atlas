@@ -444,7 +444,8 @@ for (const feed of config.feeds) {
           const owner = pairTimes.get(pk).get(tk);
           if (owner && owner !== feed.id) continue;
           pairTimes.get(pk).set(tk, feed.id);
-          const key = `${a.city}|${b.city}|${a.station}|${b.station}`;
+          // one leg per station pair and operator, so each train keeps its own operator, source and booking link
+          const key = `${a.city}|${b.city}|${a.station}|${b.station}|${feed.id}|${ag?.name ?? ''}`;
           let leg = legs.get(key);
           if (!leg) {
             leg = {
