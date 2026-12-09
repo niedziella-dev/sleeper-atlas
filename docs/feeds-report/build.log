@@ -1,0 +1,15 @@
+fr-sncf: ok, full until 2027-05-31, 8840 trains/day, 306 legs, 50 cities (8 s)
+fi-digitraffic: ok, full until 2027-12-08, 212 trains/day, 113 legs, 13 cities (4 s)
+no-vy: ok, full until 2027-04-12, 1048 trains/day, 90 legs, 16 cities (5 s)
+no-sj: ok, full until 2027-04-27, 93 trains/day, 28 legs, 9 cities (2 s)
+no-goahead: ok, full until 2027-04-05, 172 trains/day, 17 legs, 6 cities (2 s)
+nl-openov: ok, full until 2027-12-08, 6206 trains/day, 281 legs, 28 cities (43 s)
+be-sncb: ok, full until 2027-09-30, 3526 trains/day, 20 legs, 7 cities (7 s)
+hr-hzpp: FAILED no rail trains in the date window (9 s)
+ro-railway: ok, full until 2027-12-08, 1695 trains/day, 1171 legs, 64 cities (33 s)
+sk-zssk: FAILED https://www.zsr.sk/files/pre-cestujucich/cestovny-poriadok/gtfs/gtfs.zip: not a zip file (text/html;charset=utf-8) | https://data.slovensko.sk/datasety/ebeeedf1-aca2-451a-bdc0-35d536714888: not a zip file (text/html; charset=utf-8) (3 s)
+si-nap: FAILED https://b2b.nap.si/data/b2b.gtfs: HTTP 401 (1 s)
+pl-trains: ok, full until 2027-01-08, 6436 trains/day, 2268 legs, 76 cities (51 s)
+bg-bdz: ok, full until 2026-12-29, 549 trains/day, 993 legs, 53 cities (2 s)
+daytrains: 5287 legs, 80767 times, 3775 day patterns
+-rw-r--r-- 1 runner runner 6285803 Dec  9 16:30 public/data/daytrains.json
