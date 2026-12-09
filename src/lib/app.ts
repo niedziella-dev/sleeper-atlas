@@ -1,5 +1,6 @@
 import maplibregl, { type GeoJSONSource, type LngLatBoundsLike } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import { buildIcs, copyText, download, legText, mailtoHref, planText, printHtml, type ExportLeg, type ExportPlan, type ExportTrain } from './export';
 
 // ---------- types ----------
 type City = { id: string; name: string; name_en: string; country: string; lon: number; lat: number; trips: number; dest: number };
@@ -142,6 +143,10 @@ const nightsText = (n: number) => (n === 0 ? t('trip.nights0') : n === 1 ? t('tr
 function agenciesOf(trip: Trip) {
   return trip.agency.split('/').map((id) => ({ id, a: agencies[id], extra: cfg.operators[id] ?? {} })).filter((x) => x.a);
 }
+// The operator's own booking page for each operator of a train (no fees, no middleman)
+const bookingOf = (trip: Trip) => agenciesOf(trip).map(({ a, extra }) => ({ brand: a.brand, url: extra.bookingUrl ?? a.url }));
+const bookLinks = (trip: Trip) =>
+  bookingOf(trip).map((b) => `<a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(t('route.book', { operator: b.brand }))} ↗</a>`).join(' · ');
 
 async function getJSON<T>(path: string): Promise<T> {
   const r = await fetch(DATA + path);
@@ -1131,6 +1136,7 @@ function nightLegHtml(o: Option) {
       <div class="small">${esc(fmtDate(d0, { weekday: 'short', day: 'numeric', month: 'short' }))} <b>${esc(o.dep.time)}</b> ${esc(o.dep.station)} → <b>${esc(o.dest.time)}</b>${o.dest.plus ? `<span class="plus">${esc(t('plusDay', { n: o.dest.plus }))}</span>` : ''} ${esc(o.dest.station)}</div>
       <div class="small muted">${esc(fmtDuration(o.dest.min))}${esc(days)} · ${esc(fmtDate(d1, { weekday: 'short', day: 'numeric', month: 'short' }))}</div>
       ${stationFlags(o)}
+      <div class="small">${bookLinks(trip)}</div>
     </div>`;
 }
 // planned track works (rail replacement buses) on a hand-checked day leg, if the day falls inside the window
@@ -1161,9 +1167,16 @@ function connWait(c: Conn) {
   if (c.kind === 'nd') return c.day!.dep - minutesOf(c.a!.dest.time);
   return minutesOf(c.b!.dep.time) - c.day!.arr;
 }
+const connGapText = (c: Conn, waitMin = connWait(c)) =>
+  c.stay ? t('conn.night', { city: cityName(c.via) }) : waitMin >= 240 ? t('conn.day', { city: cityName(c.via), h: Math.round(waitMin / 60) }) : t('conn.change', { city: cityName(c.via), m: fmtDuration(waitMin) });
+// the two stations of a change, when they differ
+function connStations(c: Conn): [string, string] | null {
+  const a = c.kind === 'dn' ? c.day!.leg.toStation : c.a!.dest.station;
+  const b = c.kind === 'nd' ? c.day!.leg.fromStation : c.b!.dep.station;
+  return a && b && a !== b ? [a, b] : null;
+}
 function connBody(c: Conn): { body: string; arrTime: string } {
-  const gapText = (waitMin: number) =>
-    c.stay ? t('conn.night', { city: cityName(c.via) }) : waitMin >= 240 ? t('conn.day', { city: cityName(c.via), h: Math.round(waitMin / 60) }) : t('conn.change', { city: cityName(c.via), m: fmtDuration(waitMin) });
+  const gapText = (waitMin: number) => connGapText(c, waitMin);
   const wait = connWait(c);
   if (c.kind === 'nn')
     return {
@@ -1610,6 +1623,8 @@ async function renderTrip(stops: Stop[], refit = true) {
   const periodNights = state.end ? dayIndex(state.end) - startDay : null;
   const spare = periodNights === null ? null : periodNights - usedNights;
 
+  const exp = stops.length > 1 ? exportPlan(stops, plan, caveats, usedNights - trainNights, trainNights, dayJourneys) : null;
+
   // ---- panel ----
   const stepper = (k: number, s: Stop) => `
     <div class="nights-ctl" role="group" aria-label="${esc(t('trip.nights'))}">
@@ -1643,11 +1658,8 @@ async function renderTrip(stops: Stop[], refit = true) {
       return `<div class="leg broken"><div class="warn bad">${esc(l.noRoute ? t('trip.legNoRoute') : t('trip.legNone', { city: cityName(stops[l.k].city) }))}</div></div>`;
     const o = l.opt;
     const trip = trips[o.dep.trip];
-    const ags = agenciesOf(trip);
     const p = pattern(o.dep, l.depDay);
-    const book = ags
-      .map(({ a, extra }) => `<a href="${esc(extra.bookingUrl ?? a.url)}" target="_blank" rel="noopener">${esc(t('route.book', { operator: a.brand }))} ↗</a>`)
-      .join(' · ');
+    const book = bookLinks(trip);
     return `<div class="leg">
       <div class="leg-line"><span class="train">${esc(trip.train)}</span> <span class="status st-${o.status}">${esc(t('status.' + o.status))}</span></div>
       <div class="small">${esc(shortDate(l.depDay))} ${esc(o.dep.time)} ${esc(o.dep.station)} → ${esc(o.dest.time)}${o.dest.plus ? `<span class="plus">+${o.dest.plus}</span>` : ''} ${esc(o.dest.station)}</div>
@@ -1672,6 +1684,7 @@ async function renderTrip(stops: Stop[], refit = true) {
       ${k > 0 ? stepper(k, s) : `<div class="small muted">${esc(t('trip.departs', { date: shortDate(dayIndex(state.date)) }))}</div>`}
       ${info}
       ${legOut ? legHtml(legOut) : ''}
+      ${legOut && (legOut.opt || legOut.day || legOut.conn) ? `<div class="leg-copy"><button type="button" class="link" data-act="copyleg" data-k="${k}">${esc(t('export.copyLeg'))}</button></div>` : ''}
     </li>`;
   };
   const candRow = (c: Cand) => {
@@ -1716,13 +1729,30 @@ async function renderTrip(stops: Stop[], refit = true) {
     </div>` : state.end ? `<p class="small muted">${esc(t('trip.planHint', { n: periodNights! }))}</p>` : ''}
     ${caveats.length ? `<div class="caveats"><strong>${esc(t('trip.caveats'))}</strong><ul>${caveats.map((c) => `<li>${esc(c)}</li>`).join('')}</ul><a href="?view=status" class="to-status small">${esc(t('status.link'))}</a></div>` : ''}
     <ol class="trip">${stops.map(stopHtml).join('')}</ol>
+    ${exp ? exportBar(exp) : ''}
     ${nextBlock}`;
+  setPrintSheet(exp);
 
   view().querySelectorAll<HTMLElement>('[data-act]').forEach((el) =>
     el.addEventListener('click', () => {
       const k = Number(el.dataset.k);
       const s = stops.map((x) => ({ ...x }));
       switch (el.dataset.act) {
+        case 'print':
+          return window.print();
+        case 'share':
+          return void copyText(exp!.url).then((ok) => toast(t(ok ? 'export.linkCopied' : 'export.copyFailed')));
+        case 'copytext':
+          return void copyText(planText(exp!, t)).then((ok) => toast(t(ok ? 'export.textCopied' : 'export.copyFailed')));
+        case 'copyleg': {
+          const leg = exp!.legs[k];
+          return void copyText([leg.title, ...legText(leg, t)].join('\n')).then((ok) => toast(t(ok ? 'export.legCopied' : 'export.copyFailed')));
+        }
+        case 'ics':
+          return void buildIcs(exp!, t).then((ics) => {
+            download(`sleeper-atlas-${stops.map((x) => x.city.replace(/-[a-z]{2}$/, '')).join('-')}-${state.date}.ics`, ics, 'text/calendar;charset=utf-8');
+            toast(t('export.icsDone'));
+          });
         case 'less':
           s[k].lo = Math.max(1, s[k].lo - 1);
           s[k].hi = Math.max(s[k].lo, s[k].hi - 1);
@@ -1847,6 +1877,141 @@ async function renderTrip(stops: Stop[], refit = true) {
     defaultCard(id, ll);
   };
   if (refit) fit(coords);
+}
+
+// ---------- export: print/PDF, link, e-mail, calendar ----------
+// Time zone of a city, from its country (the city id ends with the country code, as in the data).
+// Each of these countries has one time zone on its mainland; ONTD gives station times in local time.
+const COUNTRY_TZ: Record<string, string> = {
+  UK: 'Europe/London', GB: 'Europe/London', IE: 'Europe/Dublin', PT: 'Europe/Lisbon',
+  ES: 'Europe/Madrid', FR: 'Europe/Paris', BE: 'Europe/Brussels', NL: 'Europe/Amsterdam', LU: 'Europe/Luxembourg',
+  DE: 'Europe/Berlin', DK: 'Europe/Copenhagen', NO: 'Europe/Oslo', SE: 'Europe/Stockholm', CH: 'Europe/Zurich',
+  AT: 'Europe/Vienna', IT: 'Europe/Rome', CZ: 'Europe/Prague', SK: 'Europe/Bratislava', PL: 'Europe/Warsaw',
+  HU: 'Europe/Budapest', SI: 'Europe/Ljubljana', HR: 'Europe/Zagreb', BA: 'Europe/Sarajevo', RS: 'Europe/Belgrade',
+  ME: 'Europe/Podgorica', MK: 'Europe/Skopje', AL: 'Europe/Tirane', XK: 'Europe/Belgrade',
+  FI: 'Europe/Helsinki', EE: 'Europe/Tallinn', LV: 'Europe/Riga', LT: 'Europe/Vilnius', RO: 'Europe/Bucharest',
+  BG: 'Europe/Sofia', GR: 'Europe/Athens', UA: 'Europe/Kyiv', MD: 'Europe/Chisinau', TR: 'Europe/Istanbul',
+  BY: 'Europe/Minsk', RU: 'Europe/Moscow',
+};
+const tzOf = (city: string) => COUNTRY_TZ[(cityById.get(city)?.country ?? city.slice(-2)).toUpperCase()] ?? 'Europe/Berlin';
+const exportDate = (day: number) => fmtDate(dateAt(day), { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\.$/, '');
+
+function exportNight(o: Option, fromCity: string): ExportTrain {
+  const trip = trips[o.dep.trip];
+  const p = pattern(o.dep, o.depDay);
+  const notes: string[] = [];
+  for (const st of [o.dep.station, o.dest.station]) if (stationNote(st)) notes.push(`${st}: ${stationNote(st)}`);
+  if (p.unknown) notes.push(t('caveat.unknown', { train: trip.train }));
+  else if (!p.daily) notes.push(t('caveat.days', { train: trip.train, days: daysList(p.runs) }));
+  if (p.seasonal && p.first >= 0) notes.push(t('caveat.season', { train: trip.train, from: shortDate(p.first), to: shortDate(p.last) }));
+  if (trip.note) notes.push(`${t('route.note')}: ${trip.note}`);
+  const arrDay = o.depDay + o.dest.plus;
+  return {
+    kind: 'night',
+    train: trip.train,
+    operators: agenciesOf(trip).map((x) => x.a.brand),
+    fromCity: cityName(fromCity), toCity: cityName(o.dest.city),
+    fromStation: o.dep.station, toStation: o.dest.station,
+    depIso: isoOf(dateAt(o.depDay)), depTime: o.dep.time, arrIso: isoOf(dateAt(arrDay)), arrTime: o.dest.time,
+    depLabel: exportDate(o.depDay), arrLabel: exportDate(arrDay),
+    fromTz: tzOf(fromCity), toTz: tzOf(o.dest.city),
+    approx: false,
+    duration: fmtDuration(o.dest.min),
+    status: t('status.' + o.status),
+    guess: o.status === 'E',
+    classes: trip.classes.map((c) => t('class.' + c)),
+    notes,
+    links: bookingOf(trip).map((b) => ({ label: t('route.book', { operator: b.brand }), url: b.url })),
+  };
+}
+function exportDay(d: DayTrip, day: number): ExportTrain {
+  const guess = dayLegGuess(d.leg, day);
+  const notes: string[] = [];
+  if (guess) notes.push(t('guess.dayLeg', { period: periodText(d.leg) }));
+  const w = worksOn(d.leg, day);
+  if (w) notes.push((cfg.locale === 'da' && w.da) || w.en);
+  if (d.approx) notes.push(t('conn.approxNote'));
+  if (d.leg.note) notes.push((cfg.locale === 'da' && d.leg.note_da) || d.leg.note);
+  return {
+    kind: 'day',
+    train: `${t('conn.dayTrain')}${d.train ? ` ${d.train}` : ''}`,
+    operators: [d.leg.operator],
+    fromCity: cityName(d.leg.from), toCity: cityName(d.leg.to),
+    fromStation: d.leg.fromStation ?? cityName(d.leg.from), toStation: d.leg.toStation ?? cityName(d.leg.to),
+    depIso: isoOf(dateAt(day)), depTime: hhmm(d.dep), arrIso: isoOf(dateAt(day)), arrTime: hhmm(d.arr),
+    depLabel: exportDate(day), arrLabel: exportDate(day),
+    fromTz: tzOf(d.leg.from), toTz: tzOf(d.leg.to),
+    approx: d.approx,
+    duration: fmtDuration(d.arr - d.dep),
+    status: guess ? t('guess.short') : t('export.checked', { date: d.leg.checked }),
+    guess,
+    classes: [],
+    notes,
+    links: [{ label: t('conn.planner', { operator: d.leg.operator }), url: d.leg.url }],
+  };
+}
+function exportLeg(l: Leg, stops: Stop[]): ExportLeg {
+  const a = stops[l.k].city, b = stops[l.k + 1].city;
+  const title = `${cityName(a)} → ${cityName(b)}`;
+  if (l.day) return { title, kind: t('trip.byDay'), trains: [exportDay(l.day, l.depDay)], gap: [] };
+  if (l.opt) return { title, kind: t('export.kind.night'), trains: [exportNight(l.opt, a)], gap: [] };
+  if (l.conn) {
+    const c = l.conn;
+    const trains =
+      c.kind === 'nn' ? [exportNight(c.a!, a), exportNight(c.b!, c.via)]
+      : c.kind === 'nd' ? [exportNight(c.a!, a), exportDay(c.day!, c.dayDay!)]
+      : [exportDay(c.day!, c.dayDay!), exportNight(c.b!, c.via)];
+    const st = connStations(c);
+    return { title, kind: `${t('conn.kind.' + c.kind)} · ${cityName(c.via)}`, trains, gap: [connGapText(c), ...(st ? [t('conn.station', { a: st[0], b: st[1] })] : [])] };
+  }
+  return { title, kind: '', trains: [], gap: [], missing: l.noRoute ? t('trip.legNoRoute') : t('trip.legNone', { city: cityName(a) }) };
+}
+function exportPlan(stops: Stop[], plan: Plan, caveats: string[], cityNights: number, trainNights: number, dayJourneys: number): ExportPlan {
+  const legs = plan.legs.map((l) => exportLeg(l, stops));
+  const startDay = dayIndex(state.date);
+  const arrTimeOf = (l: Leg) => (l.opt ? l.opt.dest.time : l.day ? hhmm(l.day.arr) : l.conn ? connBody(l.conn).arrTime : '');
+  const exportStops = stops.map((s, k) => {
+    const legIn = plan.legs[k - 1], legOut = plan.legs[k];
+    const when = k === 0 ? t('trip.departs', { date: exportDate(startDay) }) : legIn && arrTimeOf(legIn) ? `${exportDate(legArrDay(legIn))} ${arrTimeOf(legIn)}` : '';
+    const stay = k === 0 || (k === stops.length - 1 && s.city === stops[0].city) ? '' : legOut ? nightsText(legOut.nights) : s.lo === s.hi ? nightsText(s.lo) : t('trip.nightsRange', { lo: s.lo, hi: s.hi });
+    return { city: cityName(s.city), when, stay };
+  });
+  // one entry per booking page, with the trains to book there
+  const booking = new Map<string, { operator: string; url: string; trains: string[] }>();
+  for (const leg of legs)
+    for (const x of leg.trains)
+      x.links.forEach((link, i) => {
+        const b = booking.get(link.url) ?? { operator: x.kind === 'day' ? x.operators[0] : x.operators[i] ?? x.operators[0], url: link.url, trains: [] };
+        b.trains.push(`${x.train} ${x.depLabel}`);
+        booking.set(link.url, b);
+      });
+  return {
+    title: t('export.title', { route: stops.map((s) => cityName(s.city)).join(' → ') }),
+    dates: `${longDate(state.date)} – ${longDate(isoOf(dateAt(plan.arrDay)))}`,
+    summary: t('trip.sum', { used: cityNights + trainNights, cities: cityNights, train: trainNights, days: dayJourneys }),
+    url: location.href,
+    stops: exportStops,
+    legs,
+    caveats,
+    booking: [...booking.values()],
+  };
+}
+const exportBar = (exp: ExportPlan) => `<section class="export" aria-labelledby="export-h">
+    <h3 id="export-h">${esc(t('export.heading'))}</h3>
+    <div class="export-btns">
+      <button type="button" class="btn secondary" data-act="print">${esc(t('export.print'))}</button>
+      <button type="button" class="btn secondary" data-act="share">${esc(t('export.share'))}</button>
+      <a class="btn secondary" href="${esc(mailtoHref(exp, t))}">${esc(t('export.mail'))}</a>
+      <button type="button" class="btn secondary" data-act="ics">${esc(t('export.ics'))}</button>
+    </div>
+    <p class="small muted">${esc(t('export.hint'))} <button type="button" class="link" data-act="copytext">${esc(t('export.copyText'))}</button></p>
+  </section>`;
+// The print sheet is kept up to date with the trip, so the browser's own Print (Ctrl+P) prints it too
+function setPrintSheet(exp: ExportPlan | null) {
+  const el = document.getElementById('print-sheet');
+  if (!el) return;
+  el.innerHTML = exp ? printHtml(exp, t) : '';
+  document.body.classList.toggle('has-print', !!exp);
 }
 
 // ---------- service status: timetable changes, guesses, known disruptions ----------
@@ -2010,6 +2175,7 @@ async function render(refit = true) {
   end.value = state.end ?? '';
   end.min = isoOf(dateAt(dayIndex(state.date) + 1));
   document.body.classList.toggle('trip-mode', !!trip);
+  if (!trip || state.info) setPrintSheet(null);
   if (state.info || trip || (!state.from && !state.to)) renderStrip(null);
   if (state.info) renderStatus();
   else if (trip) await renderTrip(trip, refit);
