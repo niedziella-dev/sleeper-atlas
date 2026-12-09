@@ -108,6 +108,7 @@ const state = {
   dt: {} as Record<number, number>, // holiday plan: per leg, how many day trains earlier than the latest one
   pins: {} as Record<string, string>, // trip: night train the traveller chose for a leg, key `from~to` → train id
   info: false, // service status page (view=status)
+  dayTrips: false, // trip: also offer plain day journeys as next stop where night trains leave (day=1)
 };
 let map: maplibregl.Map;
 const COLORS = { before: '#C08214', on: '#2E7D4F', after: '#6A4C93', none: '#9AA0A6', accent: '#1E3A5F', bad: '#B3261E', via: '#5E9C76', day: '#7A8794' };
@@ -304,6 +305,7 @@ function readURL() {
   const e = p.get('end');
   state.end = state.trip && e && /^\d{4}-\d\d-\d\d$/.test(e) && e > state.date ? e : null;
   state.info = p.get('view') === 'status';
+  state.dayTrips = !!state.trip && p.get('day') === '1';
   state.pins = {};
   for (const part of (p.get('train') ?? '').split(',')) {
     const [a, b, id] = part.split('~');
@@ -324,6 +326,7 @@ function writeURL(push = true) {
   if (state.to) p.set('to', state.to);
   p.set('date', state.date);
   if (state.trip && state.end) p.set('end', state.end);
+  if (state.trip && state.dayTrips) p.set('day', '1');
   const dt = Object.entries(state.dt).filter(([, v]) => v > 0);
   if (state.trip && dt.length) p.set('dt', dt.map(([k, v]) => `${k}:${v}`).join(','));
   const pins = Object.entries(state.pins);
@@ -603,9 +606,23 @@ const hubLabels = (skip: Set<string>, base = 2000): Label[] =>
   cfg.hubs.filter((id) => cityById.get(id)?.dest && !skip.has(id)).map((id, i) => ({ id, prio: base + i, kind: 'hub' as const }));
 
 // ---------- legend ----------
-function setLegend(items: [string, string][]) {
+// An item with `toggle` is a button that turns that layer on or off (pressed = shown).
+type LegendItem = [string, string] | [string, string, { pressed: boolean; onToggle: () => void }];
+function setLegend(items: LegendItem[]) {
   const el = $('#legend');
-  el.innerHTML = items.map(([color, text]) => `<span><i class="dot" style="background:${color}"></i>${esc(text)}</span>`).join('');
+  el.innerHTML = items
+    .map(([color, text, tg], i) =>
+      tg
+        ? `<button type="button" class="legend-toggle" data-i="${i}" aria-pressed="${tg.pressed}"><i class="dot${tg.pressed ? '' : ' off'}" style="--c:${color};background:${tg.pressed ? color : 'transparent'}"></i>${esc(text)}</button>`
+        : `<span><i class="dot" style="background:${color}"></i>${esc(text)}</span>`
+    )
+    .join('');
+  el.querySelectorAll<HTMLButtonElement>('.legend-toggle').forEach((b) => {
+    const tg = items[+b.dataset.i!][2];
+    if (tg) b.onclick = tg.onToggle;
+  });
+  if (items.some((x) => x[2])) el.removeAttribute('aria-hidden');
+  else el.setAttribute('aria-hidden', 'true');
   el.hidden = !items.length;
 }
 const catLegend = () =>
@@ -843,7 +860,7 @@ function portsHtml(from: string, ports: Port[], day: number) {
     const chips = p.onward.slice(0, 12).map(({ o, via }) =>
       `<button type="button" class="pchip" data-id="${esc(o.dest.city)}" title="${esc(t('ports.chipTitle', { train: trips[o.dep.trip]?.train ?? '', dep: o.dep.time, day: hhmm(via) }))}"><b>${esc(cityName(o.dest.city))}</b> <span>${esc(o.dep.time)}</span></button>`).join('');
     return `<article class="port" data-port="${esc(p.leg.to)}">
-      <div class="port-head"><span class="name">${esc(cityName(p.leg.to))}</span><span class="small muted">${esc(t(p.trains.length === 1 ? 'ports.trains1' : 'ports.trains', { n: p.trains.length }))} · ${esc(dur)}</span></div>
+      <div class="port-head"><span class="name">${esc(cityName(p.leg.to))}</span><span class="small muted">${esc(p.leg.every && p.leg.every <= 30 ? t('ports.frequent', { n: p.leg.every }) : t(p.trains.length === 1 ? 'ports.trains1' : 'ports.trains', { n: p.trains.length }))} · ${esc(dur)}</span></div>
       <div class="small">${esc(t('ports.dep', { city: cityName(from) }))} <b class="tnum">${esc(times)}</b>${guess ? ` <span class="badge warnb">${esc(t('guess.short'))}</span>` : ''}</div>
       ${p.trains.some((x) => x.train.includes(' + ')) ? `<div class="small muted">${esc(t('ports.change'))}</div>` : ''}
       ${w ? `<div class="small warn">${esc((cfg.locale === 'da' && w.da) || w.en)} <a href="${esc(w.source)}" target="_blank" rel="noopener">${esc(t('conn.source'))} ↗</a></div>` : ''}
@@ -883,8 +900,8 @@ async function renderFrom(from: string, refit = true) {
     <p class="muted small">${esc(rows.length || !ports.length ? t('dest.count', { n: rows.filter((r) => r.sleep).length }) : t('ports.noNight', { city: cityName(from) }))} · ${esc(t(state.mode === 'arr' ? 'date.hint' : 'date.hintDep'))}</p>
     <button class="btn secondary wide" type="button" id="build-trip">＋ ${esc(t('from.buildTrip'))}</button>
     ${withTrain.some((r) => r.best?.status === 'E') || ports.some((p) => p.onward.some((x) => x.o.status === 'E')) ? guessWarn() : ''}
-    ${portsHtml(from, ports, target)}
     ${withTrain.length ? `${ports.length ? `<h3>${esc(t('ports.directHead'))}</h3>` : ''}<ul class="dest-list">${withTrain.map(row).join('')}</ul>` : near ? nearestBox(near, 'near.unit.from', longGapReason(deps, (d) => d.dest.some((x) => x.sleep))) : ''}
+    ${portsHtml(from, ports, target)}
     ${notNear.length ? `<h3>${esc(t('next.head'))}</h3><ul class="dest-list">${notNear.map(row).join('')}</ul>` : ''}
     ${without.length ? `<details><summary class="small muted" style="margin-top:14px;cursor:pointer">${esc(t('dest.showAllNight'))} (${without.length})</summary><ul class="dest-list">${without.map(row).join('')}</ul></details>` : ''}`;
   wireNearest();
@@ -1825,7 +1842,16 @@ async function renderTrip(stops: Stop[], refit = true) {
   // the train shown in the list is the train the trip uses: night train, or day train + night train via a hub
   const candPin = (c: Cand): Record<string, string> | undefined =>
     c.kind === 'night' ? { [`${last.city}~${c.city}`]: c.opt!.dep.trip } : c.kind === 'via' ? { [`${last.city}~${c.city}`]: `${c.opt!.dep.trip}@${c.via}` } : undefined;
-  const candList = [...cands.values()].sort((a, b) => Number(b.fits) - Number(a.fits) || importance(b.city) - importance(a.city));
+  const KIND_RANK = { night: 0, via: 1, day: 2 } as const;
+  const allCands = [...cands.values()];
+  const nNight = allCands.filter((c) => c.kind === 'night').length; // direct night trains only: from Copenhagen the hubs stay offered as day stops
+  const dayCands = allCands.filter((c) => c.kind === 'day');
+  // night trains are the point of the site: plain day journeys are offered only where no direct night train leaves the city
+  // that day, or when the traveller turns them on (kept in the link, so a shared trip looks the same)
+  const dayOn = state.dayTrips || nNight === 0;
+  const candList = allCands
+    .filter((c) => dayOn || c.kind !== 'day')
+    .sort((a, b) => KIND_RANK[a.kind] - KIND_RANK[b.kind] || Number(b.fits) - Number(a.fits) || importance(b.city) - importance(a.city));
   const homeLeg = swapping === null && stops.length > 1 && last.city !== home ? await planLeg(last.city, home, pivotDay, stops.length - 1) : null;
   const homeAsked = swapping === null && stops.length > 1 && last.city !== home;
   const homeText = (() => {
@@ -1973,7 +1999,16 @@ async function renderTrip(stops: Stop[], refit = true) {
           <h3>${esc(t('trip.next'))}</h3>
           ${candList.length ? `<p class="small muted">${esc(t('trip.nextHint', { date: shortDate(plan.nextDay) }))}</p>` : `<p class="small">${esc(t('trip.nextNone', { city: cityName(last.city), date: shortDate(plan.nextDay) }))}</p>`}
           ${homeLeg ? `<button type="button" class="btn wide" data-act="home">${esc(t('trip.home', { city: cityName(home) }))} · ${esc(homeText)}</button>` : homeAsked ? `<p class="small muted">${esc(t('trip.homeNone', { city: cityName(home) }))}</p>` : ''}
-          <ul class="dest-list">${candList.map(candRow).join('')}</ul>
+          ${(() => {
+            const g = (kind: Cand['kind']) => {
+              const xs = candList.filter((c) => c.kind === kind);
+              return xs.length ? `<h4 class="grp">${esc(t('trip.grp.' + kind, { n: xs.length }))}</h4><ul class="dest-list">${xs.map(candRow).join('')}</ul>` : '';
+            };
+            const tog = dayCands.length && nNight
+              ? `<button type="button" class="daytog" data-act="toggleday" aria-pressed="${state.dayTrips}">${esc(state.dayTrips ? t('trip.dayHide') : t('trip.dayShow', { n: dayCands.length }))}</button>`
+              : '';
+            return g('night') + g('via') + g('day') + tog;
+          })()}
         </div>`;
 
   view().innerHTML = `
@@ -2030,6 +2065,8 @@ async function renderTrip(stops: Stop[], refit = true) {
         case 'cancel':
           state.swap = null;
           return render(false);
+        case 'toggleday':
+          return go({ dayTrips: !state.dayTrips });
         case 'clear':
           return setTrip(null, { undoText: t('trip.removed', { city: t('trip.title') }) });
         case 'home':
@@ -2085,7 +2122,7 @@ async function renderTrip(stops: Stop[], refit = true) {
     const color = swapping === null || c.fits ? (c.kind === 'night' ? COLORS.on : c.kind === 'via' ? COLORS.via : COLORS.day) : COLORS.none;
     const id = routes.length;
     const line = c.kind === 'day' ? [ll(pivot.city), ll(c.city)] : c.kind === 'via' ? [ll(pivot.city), ...pathOf(c.opt!)] : pathOf(c.opt!);
-    routes.push({ type: 'Feature', id, geometry: { type: 'LineString', coordinates: line }, properties: { color, width: 1.6, opacity: 0.6 } });
+    routes.push({ type: 'Feature', id, geometry: { type: 'LineString', coordinates: line }, properties: { color, width: c.kind === 'night' ? 2.4 : 1.4, opacity: c.kind === 'night' ? 0.85 : 0.5, dashed: c.kind === 'via' } });
     routeIndex.set(c.city, id);
     feats.push(cityFeature(city, { color, r: 5, opacity: 1 }, i++));
     coords.push([city.lon, city.lat]);
@@ -2119,7 +2156,16 @@ async function renderTrip(stops: Stop[], refit = true) {
   setLegend(
     swapping !== null && nextStop
       ? [[COLORS.accent, t('trip.legend.leg')], [COLORS.on, t('trip.legend.fits')], [COLORS.none, t('trip.legend.other')]]
-      : [[COLORS.accent, t('trip.legend.leg')], [COLORS.day, t('trip.legend.day')], [COLORS.on, t('trip.legend.next')], [COLORS.via, t('trip.legend.via')]]
+      : [
+          [COLORS.accent, t('trip.legend.leg')],
+          [COLORS.on, t('trip.legend.next')],
+          [COLORS.via, t('trip.legend.via')],
+          ...(dayCands.length
+            ? [nNight
+                ? ([COLORS.day, t('trip.legend.dayN', { n: dayCands.length }), { pressed: dayOn, onToggle: () => go({ dayTrips: !state.dayTrips }) }] as LegendItem)
+                : ([COLORS.day, t('trip.legend.dayN', { n: dayCands.length })] as LegendItem)]
+            : []),
+        ]
   );
 
   onCityClick = (id, ll) => {
