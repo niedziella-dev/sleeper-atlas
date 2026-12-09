@@ -175,7 +175,15 @@ const skipped = [];
 // When ONTD has no city name, derive one from the station name ("Koblenz Hbf" -> "Koblenz").
 const STATION_SUFFIX = /\s+(hbf|hauptbahnhof|bf|bahnhof|centraal|centrale|central|centrum|c|h|nord|sud|süd|ost|west|główny|glowny|miasto|guillemins|midi|zuid|termini|sbb|hb|gare|station|stazione|est|ouest)$/i;
 
+// Districts/abbreviations in ONTD that belong to a bigger city (key: "<country>:<stop_cityname>").
+// Found by listing stations whose name starts with a different known city name.
+const CITY_ALIASES = {
+  'DK:Valby': 'København', // København Syd (Snälltåget, European Sleeper)
+  'CZ:Ústí n.L': 'Ústí nad Labem',
+};
 function cityName(stop) {
+  const alias = CITY_ALIASES[`${stop.stop_country}:${stop.stop_cityname}`];
+  if (alias) return alias;
   if (stop.stop_cityname) return stop.stop_cityname;
   for (const c of KNOWN_CITIES.get(stop.stop_country) ?? []) {
     if (stop.stop_name.startsWith(c + ' ') || stop.stop_name.startsWith(c + '-')) return c;
@@ -187,13 +195,14 @@ function cityName(stop) {
 
 function cityOf(stop) {
   const name = cityName(stop);
-  const romanized = stop.stop_cityname_romanized || stop.stop_name_romanized || name;
+  const aliased = name !== stop.stop_cityname && !!stop.stop_cityname;
+  const romanized = (!aliased && (stop.stop_cityname_romanized || stop.stop_name_romanized)) || name;
   const id = slug(`${slug(romanized) ? romanized : name}-${stop.stop_country}`);
   if (!cities.has(id)) {
     cities.set(id, {
       id,
       name,
-      name_en: [stop.stop_cityname_alt, stop.stop_cityname_romanized, stop.stop_name_romanized, name].find((x) => x && /^[\p{Script=Latin}\s\p{P}\d]+$/u.test(x)) ?? romanized,
+      name_en: aliased ? name : [stop.stop_cityname_alt, stop.stop_cityname_romanized, stop.stop_name_romanized, name].find((x) => x && /^[\p{Script=Latin}\s\p{P}\d]+$/u.test(x)) ?? romanized,
       country: stop.stop_country,
       stations: new Map(),
       trips: new Set(),
