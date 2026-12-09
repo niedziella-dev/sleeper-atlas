@@ -1,16 +1,17 @@
+eurostar: ok, full until 2027-03-08, 112 trains/day, 64 legs, 12 cities (5 s)
 fr-sncf: ok, full until 2027-05-31, 8840 trains/day, 177 legs, 45 cities (5 s)
-fi-digitraffic: ok, full until 2027-12-08, 212 trains/day, 39 legs, 12 cities (2 s)
-no-vy: ok, full until 2027-04-12, 1048 trains/day, 38 legs, 16 cities (3 s)
-no-sj: ok, full until 2027-04-27, 93 trains/day, 16 legs, 9 cities (1 s)
-no-goahead: ok, full until 2027-04-05, 172 trains/day, 4 legs, 5 cities (1 s)
-nl-openov: ok, full until 2027-12-08, 6200 trains/day, 161 legs, 24 cities (32 s)
+fi-digitraffic: ok, full until 2027-12-08, 212 trains/day, 39 legs, 12 cities (4 s)
+no-vy: ok, full until 2027-04-12, 1048 trains/day, 38 legs, 16 cities (4 s)
+no-sj: ok, full until 2027-04-27, 93 trains/day, 16 legs, 9 cities (2 s)
+no-goahead: ok, full until 2027-04-05, 172 trains/day, 4 legs, 5 cities (2 s)
+nl-openov: ok, full until 2027-12-08, 6200 trains/day, 151 legs, 24 cities (32 s)
 be-sncb: ok, full until 2027-09-30, 3526 trains/day, 16 legs, 6 cities (6 s)
 hr-hzpp: ok, full until 2026-12-12, 730 trains/day, 24 legs, 9 cities (7 s)
-ro-railway: ok, full until 2027-12-08, 1695 trains/day, 118 legs, 53 cities (30 s)
-sk-zssk: ok, full until 2026-12-12, 1999 trains/day, 403 legs, 62 cities (1 s)
+ro-railway: ok, full until 2027-12-08, 1695 trains/day, 118 legs, 53 cities (46 s)
+sk-zssk: ok, full until 2026-12-12, 1999 trains/day, 403 legs, 62 cities (2 s)
 si-nap: ok, full until 2027-12-08, 106 trains/day, 104 legs, 24 cities (1 s)
-pl-trains: ok, full until 2027-01-08, 6436 trains/day, 499 legs, 74 cities (53 s)
-bg-bdz: ok, full until 2026-12-29, 549 trains/day, 127 legs, 44 cities (2 s)
-daytrains.json: 2.3 MB, gzip 0.27 MB
-daytrains: 1726 legs, 24170 times, 2027 day patterns
--rw-r--r-- 1 runner runner 2304519 Dec  9 16:39 public/data/daytrains.json
+pl-trains: ok, full until 2027-01-08, 6436 trains/day, 499 legs, 74 cities (41 s)
+bg-bdz: ok, full until 2026-12-29, 549 trains/day, 127 legs, 44 cities (1 s)
+daytrains.json: 2.5 MB, gzip 0.29 MB
+daytrains: 1780 legs, 25609 times, 2304 day patterns
+-rw-r--r-- 1 runner runner 2504279 Dec  9 16:43 public/data/daytrains.json

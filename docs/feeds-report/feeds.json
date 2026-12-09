@@ -1,7 +1,102 @@
 {
- "built": "2026-12-09T16:37:23.876Z",
+ "built": "2026-12-09T16:41:19.957Z",
  "start": "2026-12-09",
  "feeds": [
+  {
+   "id": "eurostar",
+   "country": "UK",
+   "name": "Eurostar only: London–Paris/Brussels/Amsterdam (GTFS)",
+   "kind": "official",
+   "page": "https://transport.data.gouv.fr/datasets/eurostar-gtfs-plan-de-transport-et-temps-reel",
+   "licence": "Licence Ouverte (etalab 2.0)",
+   "attribution": "Eurostar",
+   "ok": true,
+   "url": "https://www.data.gouv.fr/api/1/datasets/r/bfd97acd-63f3-4ea4-bfe8-70e4c7fd8d13",
+   "fetched": "2026-12-09T16:41:21.543Z",
+   "lastModified": "Wed, 09 Dec 2026 00:30:04 GMT",
+   "stale": false,
+   "feedStart": null,
+   "feedEnd": null,
+   "firstDate": "2026-12-09",
+   "lastDate": "2027-03-08",
+   "lastDayInWindow": "2027-03-08",
+   "fullUntil": "2027-03-08",
+   "fullDays": 90,
+   "trainsPerDay": 112,
+   "weekly": [
+    120,
+    117,
+    102,
+    108,
+    102,
+    103,
+    103,
+    102,
+    106,
+    118,
+    118,
+    115,
+    99,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "railTrips": 9893,
+   "routeTypes": {
+    "2": 27
+   },
+   "operators": [
+    {
+     "name": "Eurostar",
+     "trips": 5789
+    },
+    {
+     "name": "Eurostar",
+     "trips": 4104
+    }
+   ],
+   "matchedStops": 153,
+   "legs": 64,
+   "cities": 12,
+   "seconds": 5
+  },
   {
    "id": "fr-sncf",
    "country": "FR",
@@ -12,7 +107,7 @@
    "attribution": "SNCF Voyageurs",
    "ok": true,
    "url": "https://www.data.gouv.fr/api/1/datasets/r/9ae758ec-cd7a-40cd-a890-bb3963224942",
-   "fetched": "2026-12-09T16:37:25.080Z",
+   "fetched": "2026-12-09T16:41:26.725Z",
    "lastModified": "Tue, 08 Dec 2026 20:46:39 GMT",
    "stale": false,
    "feedStart": "2026-12-08",
@@ -133,7 +228,7 @@
    "attribution": "Fintraffic / digitraffic.fi",
    "ok": true,
    "url": "https://rata.digitraffic.fi/api/v1/trains/gtfs-passenger-stops.zip",
-   "fetched": "2026-12-09T16:37:30.252Z",
+   "fetched": "2026-12-09T16:41:33.079Z",
    "lastModified": null,
    "stale": false,
    "feedStart": "2026-12-02",
@@ -213,7 +308,7 @@
    "matchedStops": 91,
    "legs": 39,
    "cities": 12,
-   "seconds": 2
+   "seconds": 4
   },
   {
    "id": "no-vy",
@@ -225,7 +320,7 @@
    "attribution": "Entur",
    "ok": true,
    "url": "https://storage.googleapis.com/marduk-production/outbound/gtfs/rb_vyg-aggregated-gtfs.zip",
-   "fetched": "2026-12-09T16:37:33.026Z",
+   "fetched": "2026-12-09T16:41:36.665Z",
    "lastModified": "Wed, 09 Dec 2026 14:59:45 GMT",
    "stale": false,
    "feedStart": null,
@@ -316,7 +411,7 @@
    "matchedStops": 78,
    "legs": 38,
    "cities": 16,
-   "seconds": 3
+   "seconds": 4
   },
   {
    "id": "no-sj",
@@ -328,7 +423,7 @@
    "attribution": "Entur",
    "ok": true,
    "url": "https://storage.googleapis.com/marduk-production/outbound/gtfs/rb_sjn-aggregated-gtfs.zip",
-   "fetched": "2026-12-09T16:37:35.300Z",
+   "fetched": "2026-12-09T16:41:39.290Z",
    "lastModified": "Wed, 09 Dec 2026 13:28:02 GMT",
    "stale": false,
    "feedStart": null,
@@ -407,7 +502,7 @@
    "matchedStops": 33,
    "legs": 16,
    "cities": 9,
-   "seconds": 1
+   "seconds": 2
   },
   {
    "id": "no-goahead",
@@ -419,7 +514,7 @@
    "attribution": "Entur",
    "ok": true,
    "url": "https://storage.googleapis.com/marduk-production/outbound/gtfs/rb_goa-aggregated-gtfs.zip",
-   "fetched": "2026-12-09T16:37:36.596Z",
+   "fetched": "2026-12-09T16:41:40.793Z",
    "lastModified": "Tue, 08 Dec 2026 22:50:57 GMT",
    "stale": false,
    "feedStart": null,
@@ -498,7 +593,7 @@
    "matchedStops": 27,
    "legs": 4,
    "cities": 5,
-   "seconds": 1
+   "seconds": 2
   },
   {
    "id": "nl-openov",
@@ -510,7 +605,7 @@
    "attribution": "OpenOV",
    "ok": true,
    "url": "https://gtfs.openov.nl/gtfs-rt/gtfs-openov-nl.zip",
-   "fetched": "2026-12-09T16:37:48.597Z",
+   "fetched": "2026-12-09T16:41:56.605Z",
    "lastModified": "Wed, 09 Dec 2026 05:11:23 GMT",
    "stale": false,
    "feedStart": "2026-12-09",
@@ -631,7 +726,7 @@
     }
    ],
    "matchedStops": 874,
-   "legs": 161,
+   "legs": 151,
    "cities": 24,
    "seconds": 32
   },
@@ -645,7 +740,7 @@
    "attribution": "Source: NMBS-SNCB – Open Data",
    "ok": true,
    "url": "https://api-management-discovery-production.azure-api.net/api/gtfs/feed/nmbssncb/static",
-   "fetched": "2026-12-09T16:38:10.701Z",
+   "fetched": "2026-12-09T16:42:16.028Z",
    "lastModified": "Wed, 09 Dec 2026 00:16:36 GMT",
    "stale": false,
    "feedStart": "2026-12-06",
@@ -737,7 +832,7 @@
    "attribution": "HŽ Putnički prijevoz",
    "ok": true,
    "url": "https://www.hzpp.hr/GTFS_files.zip",
-   "fetched": "2026-12-09T16:38:19.683Z",
+   "fetched": "2026-12-09T16:42:25.420Z",
    "lastModified": "Wed, 09 Dec 2026 01:01:47 GMT",
    "stale": false,
    "feedStart": null,
@@ -829,7 +924,7 @@
    "attribution": "Informatică Feroviară (data.gov.ro), GTFS conversion by jbb.ghsq.de",
    "ok": true,
    "url": "https://jbb.ghsq.de/gtfs/ro-railway.gtfs.zip",
-   "fetched": "2026-12-09T16:38:49.552Z",
+   "fetched": "2026-12-09T16:43:11.441Z",
    "lastModified": "Mon, 07 Dec 2026 23:01:53 GMT",
    "stale": false,
    "feedStart": "2025-12-14",
@@ -936,7 +1031,7 @@
    "matchedStops": 68,
    "legs": 118,
    "cities": 53,
-   "seconds": 30
+   "seconds": 46
   },
   {
    "id": "sk-zssk",
@@ -948,7 +1043,7 @@
    "attribution": "Železnice Slovenskej republiky",
    "ok": true,
    "url": "https://data.slovensko.sk/download?id=556da5af-9e8a-4674-95f8-d0005299fe90",
-   "fetched": "2026-12-09T16:38:51.888Z",
+   "fetched": "2026-12-09T16:43:14.122Z",
    "lastModified": null,
    "stale": false,
    "feedStart": "2025-12-14",
@@ -1043,7 +1138,7 @@
    "matchedStops": 74,
    "legs": 403,
    "cities": 62,
-   "seconds": 1
+   "seconds": 2
   },
   {
    "id": "si-nap",
@@ -1055,7 +1150,7 @@
    "attribution": "NAP / DRSI, GTFS copy by derp.si",
    "ok": true,
    "url": "https://gitlab.com/api/v4/projects/derp-si%2Fgtfs-generators/packages/generic/IJPP/latest/ijpp_intl_gtfs.zip",
-   "fetched": "2026-12-09T16:38:52.616Z",
+   "fetched": "2026-12-09T16:43:15.013Z",
    "lastModified": "Wed, 09 Dec 2026 01:04:55 GMT",
    "stale": false,
    "feedStart": "2025-12-29",
@@ -1167,7 +1262,7 @@
    "attribution": "gtfs.kasznia.net, from PKP Polskie Linie Kolejowe data",
    "ok": true,
    "url": "https://gtfs.kasznia.net/static/polish-trains.zip",
-   "fetched": "2026-12-09T16:39:41.690Z",
+   "fetched": "2026-12-09T16:43:52.932Z",
    "lastModified": "Wed, 09 Dec 2026 03:36:54 GMT",
    "stale": false,
    "feedStart": "2026-12-09",
@@ -1295,7 +1390,7 @@
    "matchedStops": 612,
    "legs": 499,
    "cities": 74,
-   "seconds": 53
+   "seconds": 41
   },
   {
    "id": "bg-bdz",
@@ -1307,7 +1402,7 @@
    "attribution": "livetransport.eu",
    "ok": true,
    "url": "https://gtfs.livetransport.eu/gtfs/bdz.zip",
-   "fetched": "2026-12-09T16:39:46.768Z",
+   "fetched": "2026-12-09T16:43:57.597Z",
    "lastModified": "Tue, 08 Dec 2026 23:05:45 GMT",
    "stale": false,
    "feedStart": "2026-12-08",
@@ -1387,7 +1482,7 @@
    "matchedStops": 56,
    "legs": 127,
    "cities": 44,
-   "seconds": 2
+   "seconds": 1
   }
  ]
 }

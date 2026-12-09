@@ -42,3 +42,47 @@ trip_id,stop_sequence,stop_id,stop_headsign,arrival_time,departure_time,pickup_t
 260620765,1,2993758,,07:50:00,07:50:00,0,1,1,1,0
 59501
   59500 
+== fr-sncf routes.txt
+route_id,agency_id,route_short_name,route_long_name,route_desc,route_type,route_url,route_color,route_text_color
+FR:Line::00F2577A-6A87-42E0-95F3-07351E4BC2F6:,1187,P53,Bening - Sarreguemines,,3,,006600,FFFFFF
+FR:Line::00F7208C-CEBC-4521-A792-6EC3ABB65811:,1187,C30,Saint-Étienne - Roanne,,2,,0749FF,FFFFFF
+FR:Line::0128E1D5-9183-4D58-B1CF-F5AA5A64A037:,1187,C6,Marseille - Toulon - Hyeres,,2,,0749FF,FFFFFF
+FR:Line::01f37193-691f-427b-b788-6030f9c428d1:,1187,K80,Beauce Express,,2,,BF005F,FFFFFF
+FR:Line::0202671B-7107-429E-A37B-473C55E0254C:,1187,C8,Montpellier Saint-Roch - Avignon Centre,,2,,0749FF,FFFFFF
+== fr-sncf trips.txt
+route_id,service_id,trip_id,trip_headsign,direction_id,block_id,shape_id
+FR:Line::85d3579c-996b-4671-89af-839855ede78a:,000001,OCESN105241F1187_F:NAV:FR:Line::85d3579c-996b-4671-89af-839855ede78a::87571000:87571240:2:1959:20270430,105241,0,1,
+FR:Line::85d3579c-996b-4671-89af-839855ede78a:,000002,OCESN105342F1187_F:NAV:FR:Line::85d3579c-996b-4671-89af-839855ede78a::87571240:87571000:2:1732:20270530,105342,1,2,
+FR:Line::85d3579c-996b-4671-89af-839855ede78a:,000003,OCESN105342F1187_F:NAV:FR:Line::85d3579c-996b-4671-89af-839855ede78a::87571240:87571000:2:1728:20261212,105342,1,3,
+FR:Line::85d3579c-996b-4671-89af-839855ede78a:,000004,OCESN105347F1187_F:NAV:FR:Line::85d3579c-996b-4671-89af-839855ede78a::87571240:87571000:2:2215:20270531,105347,1,4,
+FR:Line::85d3579c-996b-4671-89af-839855ede78a:,000005,OCESN105347F1187_F:NAV:FR:Line::85d3579c-996b-4671-89af-839855ede78a::87571240:87571000:2:2215:20261211,105347,1,5,
+== fr-sncf stop_times.txt
+trip_id,arrival_time,departure_time,stop_id,stop_sequence,stop_headsign,pickup_type,drop_off_type,shape_dist_traveled
+OCESN105241F1187_F:NAV:FR:Line::85d3579c-996b-4671-89af-839855ede78a::87571000:87571240:2:1959:20270430,19:54:00,19:54:00,StopPoint:OCENavette-87571000,0,,0,1,
+OCESN105241F1187_F:NAV:FR:Line::85d3579c-996b-4671-89af-839855ede78a::87571000:87571240:2:1959:20270430,19:59:00,19:59:00,StopPoint:OCENavette-87571240,1,,1,0,
+OCESN105342F1187_F:NAV:FR:Line::85d3579c-996b-4671-89af-839855ede78a::87571240:87571000:2:1732:20270530,17:27:00,17:27:00,StopPoint:OCENavette-87571240,0,,0,1,
+OCESN105342F1187_F:NAV:FR:Line::85d3579c-996b-4671-89af-839855ede78a::87571240:87571000:2:1732:20270530,17:32:00,17:32:00,StopPoint:OCENavette-87571000,1,,1,0,
+OCESN105342F1187_F:NAV:FR:Line::85d3579c-996b-4671-89af-839855ede78a::87571240:87571000:2:1728:20261212,17:23:00,17:23:00,StopPoint:OCENavette-87571240,0,,0,1,
+== nl-openov routes.txt
+route_id,agency_id,route_short_name,route_long_name,route_desc,route_type,route_color,route_text_color,route_url
+134842,ALLGO,326,Lijn 326 (R-net) Almere Stad - Blaricum P+R,,3,e00713,ffffff,
+134844,ALLGO,330,Lijn 330 (R-net) Almere Buiten - A'dam Bijlmer,,3,e00713,ffffff,
+134845,ALLGO,N22,Lijn N22 (NightGo) A'dam Leidsepl.- Almere Buiten,,3,f59c00,000000,
+134846,ALLGO,N23,Lijn N23 (NightGo) A'dam Centraal - Almere Centrum,,3,e00713,ffffff,
+134847,ALLGO,M1,Lijn M1 (Havenmetro) Stat. Centrum - Haven Centrum,,3,0067a7,ffffff,
+== nl-openov trips.txt
+route_id,service_id,trip_id,realtime_trip_id,trip_headsign,trip_short_name,trip_long_name,direction_id,block_id,shape_id,wheelchair_accessible,bikes_allowed
+134174,100,405340854,TESO:1:20600,Den Helder,,,0,,1416496,0,
+134174,101,405340855,TESO:1:20700,Den Helder,,,0,,1416496,0,
+134174,122,405340856,TESO:1:20800,Den Helder,,,0,,1416496,0,
+134174,122,405340857,TESO:1:20900,Den Helder,,,0,,1416496,0,
+134174,122,405340858,TESO:1:21000,Den Helder,,,0,,1416496,0,
+== nl-openov stop_times.txt
+trip_id,stop_sequence,stop_id,stop_headsign,arrival_time,departure_time,pickup_type,drop_off_type,timepoint,shape_dist_traveled,fare_units_traveled
+260620735,1,2993758,,10:20:00,10:20:00,0,1,1,1,0
+260620735,3,2993739,,10:28:00,10:28:00,0,0,1,9933,0
+260620735,6,2992835,,10:38:00,10:39:00,0,0,1,23681,0
+260620735,12,2993990,,10:57:00,10:57:00,1,0,1,56059,0
+260620765,1,2993758,,07:50:00,07:50:00,0,1,1,1,0
+59501
+  59500 
