@@ -105,5 +105,17 @@
   "caveat.broken": "{from} → {to} mangler stadig et nattog.",
   "date.field": "Dato",
   "station.from": "Fra {station}, ikke hovedbanegården",
-  "station.to": "Til {station}, ikke hovedbanegården"
+  "station.to": "Til {station}, ikke hovedbanegården",
+  "conn.title": "Intet direkte nattog. {n} forbindelser med ét skift:",
+  "conn.none": "Intet direkte nattog, og ingen forbindelse med to nattog tæt på din dato.",
+  "conn.hint": "To nattog med en dag eller en nat i en by imellem. Forbindelser med dagtog kommer senere.",
+  "conn.via": "Via {city}",
+  "conn.sub": "Fremme {date} kl. {arr}",
+  "conn.day": "En dag i {city} (ca. {h} t)",
+  "conn.night": "1 nat i {city}",
+  "conn.build": "Byg som rejse",
+  "conn.buildEmpty": "Byg en rejse fra {from} stop for stop",
+  "conn.more": "Flere forbindelser ({n})",
+  "trip.nights0": "Kun en dag",
+  "conn.station": "Skift station: {a} → {b}"
 }

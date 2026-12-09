@@ -106,7 +106,7 @@ const stationNotes = (o: Option) =>
     .filter((st) => stationNote(st))
     .map((st) => `<div class="station-note"><strong>ⓘ ${esc(st)}:</strong> ${esc(stationNote(st)!)}</div>`)
     .join('');
-const nightsText = (n: number) => (n === 1 ? t('trip.nights1') : t('trip.nightsN', { n }));
+const nightsText = (n: number) => (n === 0 ? t('trip.nights0') : n === 1 ? t('trip.nights1') : t('trip.nightsN', { n }));
 
 function agenciesOf(trip: Trip) {
   return trip.agency.split('/').map((id) => ({ id, a: agencies[id], extra: cfg.operators[id] ?? {} })).filter((x) => x.a);
@@ -738,6 +738,98 @@ function hoverRoute(city: string | null) {
   if (hovered !== undefined) map.setFeatureState({ source: 'routes', id: hovered }, { hover: true });
 }
 
+
+// ---------- connections with one change (two night trains, a day or a night in between) ----------
+type Conn = { via: string; a: Option; b: Option; stay: number; arrDay: number; delta: number };
+const minutesOf = (hhmm: string) => +hhmm.slice(0, 2) * 60 + +hhmm.slice(3, 5);
+const CHANGE_MIN = 120; // default change time before a night train (approved standard: 2 h)
+async function viaConnections(from: string, to: string, target: number, mode: Mode = state.mode): Promise<Conn[]> {
+  const deps = await departuresFrom(from);
+  const arr = await arrivalsTo(to);
+  const out = new Set(deps.flatMap((d) => d.dest.filter((x) => x.sleep).map((x) => x.city)));
+  const inn = new Map<string, Departure[]>();
+  for (const a of arr) {
+    if (!a.from || !a.dest.some((x) => x.city === to && x.sleep)) continue;
+    if (!inn.has(a.from)) inn.set(a.from, []);
+    inn.get(a.from)!.push(a);
+  }
+  const firstNights = mode === 'dep' ? [target, target - 1, target + 1] : Array.from({ length: 6 }, (_, n) => target - 5 + n);
+  const best = new Map<string, Conn>();
+  for (const via of out) {
+    if (via === from || via === to || !inn.has(via)) continue;
+    for (const d1 of firstNights) {
+      if (d1 < 0) continue;
+      const a = firstStation(legOptions(deps, via, d1).filter((o) => o.dest.sleep));
+      if (!a) continue;
+      const arrVia = d1 + a.dest.plus;
+      for (const stay of [0, 1]) {
+        if (stay === 0 && minutesOf(a.dest.time) + CHANGE_MIN > 24 * 60) continue;
+        const b = firstStation(
+          legOptions(inn.get(via)!, to, arrVia + stay).filter(
+            (o) => o.dest.sleep && (stay > 0 || minutesOf(o.dep.time) >= minutesOf(a.dest.time) + CHANGE_MIN)
+          )
+        );
+        if (!b) continue;
+        // get off where the next train leaves from, if the first train calls there too
+        let aa = a;
+        if (a.dest.station !== b.dep.station) {
+          const st = trips[a.dep.trip]?.stops ?? [];
+          const j = st.findIndex((x, n) => n > a.dest.idx && x[1] === b.dep.station && x[4]);
+          if (j > 0) {
+            const extra = minutesOf(st[j][4]!) - minutesOf(a.dest.time);
+            if (extra >= 0 && minutesOf(b.dep.time) >= minutesOf(st[j][4]!) + CHANGE_MIN)
+              aa = { ...a, dest: { ...a.dest, station: st[j][1], time: st[j][4]!, idx: j, min: a.dest.min + extra } };
+          }
+        }
+        const arrDay = arrVia + stay + b.dest.plus;
+        const delta = mode === 'dep' ? d1 - target : arrDay - target;
+        if (Math.abs(delta) > 1) continue;
+        const c: Conn = { via, a: aa, b, stay, arrDay, delta };
+        const prev = best.get(via);
+        if (!prev || connRank(c) < connRank(prev)) best.set(via, c);
+      }
+    }
+  }
+  return [...best.values()].sort((x, y) => connRank(x) - connRank(y) || importance(y.via) - importance(x.via));
+}
+// best train first; if it calls at several stations in the city (Hamburg Hbf, Hamburg Harburg), board at the first one
+const firstStation = (opts: Option[]) => {
+  const top = opts[0];
+  if (!top) return undefined;
+  return opts.filter((o) => o.dep.trip === top.dep.trip).sort((x, y) => x.dep.idx - y.dep.idx)[0];
+};
+const legPenalty = (o: Option) => (o.status === 'U' ? 3 : o.status === 'E' ? 1 : 0);
+// lower is better: on the chosen day, fewest nights, confirmed timetable, earliest arrival
+const connRank = (c: Conn) =>
+  Math.abs(c.delta) * 1e6 + c.stay * 1e5 + (legPenalty(c.a) + legPenalty(c.b)) * 1e4 + c.arrDay * 1440 + minutesOf(c.b.dest.time);
+
+function connCard(c: Conn, n: number) {
+  const leg = (o: Option) => {
+    const trip = trips[o.dep.trip];
+    const d0 = dateAt(o.depDay), d1 = dateAt(o.depDay + o.dest.plus);
+    const p = pattern(o.dep, o.depDay);
+    const days = p.unknown ? '' : !p.daily ? ` · ${t('caveat.days', { train: '', days: daysList(p.runs) }).trim()}` : '';
+    return `<div class="conn-leg">
+      <div><span class="train">${esc(trip.train)}</span> <span class="muted small">${esc(agenciesOf(trip).map((x) => x.a.brand).join(' · '))}</span>${o.status === 'E' ? ` <span class="badge">${esc(t('status.E'))}</span>` : ''}</div>
+      <div class="small">${esc(fmtDate(d0, { weekday: 'short', day: 'numeric', month: 'short' }))} <b>${esc(o.dep.time)}</b> ${esc(o.dep.station)} → <b>${esc(o.dest.time)}</b>${o.dest.plus ? `<span class="plus">${esc(t('plusDay', { n: o.dest.plus }))}</span>` : ''} ${esc(o.dest.station)}</div>
+      <div class="small muted">${esc(fmtDuration(o.dest.min))}${esc(days)} · ${esc(fmtDate(d1, { weekday: 'short', day: 'numeric', month: 'short' }))}</div>
+      ${stationFlags(o)}
+    </div>`;
+  };
+  const gap = c.stay
+    ? t('conn.night', { city: cityName(c.via) })
+    : t('conn.day', { city: cityName(c.via), h: Math.round((minutesOf(c.b.dep.time) - minutesOf(c.a.dest.time)) / 60) });
+  const cat: Category = c.delta < 0 ? 'before' : c.delta > 0 ? 'after' : 'on';
+  return `<article class="option conn" data-n="${n}">
+    <div class="option-head"><span class="train">${esc(t('conn.via', { city: cityName(c.via) }))}</span><span class="op">${esc(t('conn.sub', { date: fmtDate(dateAt(c.arrDay), { weekday: 'short', day: 'numeric', month: 'short' }), arr: c.b.dest.time }))}</span></div>
+    <div class="small"><span class="dot ${cat}"></span> ${esc(catText(cat))}</div>
+    ${leg(c.a)}
+    <div class="conn-gap">${esc(gap)}${c.a.dest.station !== c.b.dep.station ? `<br><strong>${esc(t('conn.station', { a: c.a.dest.station, b: c.b.dep.station }))}</strong>` : ''}</div>
+    ${leg(c.b)}
+    <div class="actions"><button class="btn secondary build-trip" type="button" data-n="${n}">＋ ${esc(t('conn.build'))}</button></div>
+  </article>`;
+}
+
 async function renderRoute(from: string, to: string) {
   const deps = await departuresFrom(from);
   const target = dayIndex(state.date);
@@ -812,6 +904,8 @@ async function renderRoute(from: string, to: string) {
     </article>`;
   };
 
+  if (!list.length) return renderConnections(from, to, target);
+
   view().innerHTML = `
     <button class="back" type="button">← ${esc(cityName(from))}</button>
     <h2>${esc(cityName(from))} → ${esc(cityName(to))}</h2>
@@ -857,6 +951,64 @@ async function renderRoute(from: string, to: string) {
   currentDestinations = new Set([to]);
   setMapData(feats, routes);
   setLabels([{ id: from, prio: 0, kind: 'stop' }, { id: to, prio: 1, kind: 'stop' }, ...hubLabels(new Set([from, to]))]);
+  catLegend();
+  onCityClick = (id, ll) => defaultCard(id, ll);
+  fit(coords);
+}
+
+
+// No direct night train between the two cities: show connections with one change.
+async function renderConnections(from: string, to: string, target: number) {
+  const conns = await viaConnections(from, to, target);
+  const shown = conns.slice(0, 5), more = conns.slice(5);
+  const anyExpected = conns.some((c) => c.a.status === 'E' || c.b.status === 'E');
+  view().innerHTML = `
+    <button class="back" type="button">← ${esc(cityName(from))}</button>
+    <h2>${esc(cityName(from))} → ${esc(cityName(to))}</h2>
+    <p class="muted small">${esc(conns.length ? t('conn.title', { n: conns.length }) : t('conn.none'))}</p>
+    ${conns.length ? `<p class="small">${esc(t('conn.hint'))}</p>` : `<button class="btn secondary build-empty" type="button">＋ ${esc(t('conn.buildEmpty', { from: cityName(from) }))}</button>`}
+    ${anyExpected ? `<div class="warn">${esc(t('route.dataWarn'))}</div>` : ''}
+    ${shown.map(connCard).join('')}
+    ${more.length ? `<details><summary class="small muted" style="margin-top:14px;cursor:pointer">${esc(t('conn.more', { n: more.length }))}</summary>${more.map((c, i) => connCard(c, i + 5)).join('')}</details>` : ''}`;
+  view().querySelector('.back')!.addEventListener('click', () => go({ to: null }));
+  view().querySelector('.build-empty')?.addEventListener('click', () => startTrip([{ city: from, lo: 0, hi: 0 }]));
+  view().querySelectorAll<HTMLButtonElement>('.build-trip').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const c = conns[+btn.dataset.n!];
+      state.date = isoOf(dateAt(c.a.depDay));
+      startTrip([{ city: from, lo: 0, hi: 0 }, { city: c.via, lo: c.stay, hi: c.stay }, { city: to, lo: DEFAULT_NIGHTS, hi: DEFAULT_NIGHTS }]);
+    })
+  );
+
+  // map: both legs of each connection, the change cities named
+  const feats: GeoJSON.Feature[] = [];
+  const routes: GeoJSON.Feature[] = [];
+  const coords: [number, number][] = [cityById.get(from)!, cityById.get(to)!].map((c) => [c.lon, c.lat] as [number, number]);
+  const legend = new Set<Category>();
+  conns.forEach((c, n) => {
+    const top = n < shown.length;
+    const cat: Category = c.delta < 0 ? 'before' : c.delta > 0 ? 'after' : 'on';
+    legend.add(cat);
+    for (const o of [c.a, c.b]) {
+      routes.push({ type: 'Feature', id: routes.length, geometry: { type: 'LineString', coordinates: pathOf(o) }, properties: { color: top ? COLORS[cat] : COLORS.none, width: top ? 3 : 1.5, opacity: top ? 0.9 : 0.5, conn: n } });
+      if (top) coords.push(...pathOf(o));
+    }
+  });
+  let i = 0;
+  conns.forEach((c, n) => {
+    const v = cityById.get(c.via);
+    if (v) feats.push(cityFeature(v, { color: '#FFFFFF', r: n < shown.length ? 6 : 3.5, opacity: 1, stroke: COLORS.accent, sw: 2 }, i++));
+  });
+  feats.push(cityFeature(cityById.get(from)!, { color: COLORS.accent, r: 8, opacity: 1 }, i++));
+  feats.push(cityFeature(cityById.get(to)!, { color: conns.length ? COLORS.accent : COLORS.none, r: 8, opacity: 1 }, i++));
+  currentDestinations = new Set([to, ...conns.map((c) => c.via)]);
+  setMapData(feats, routes);
+  setLabels([
+    { id: from, prio: 0, kind: 'stop' },
+    { id: to, prio: 1, kind: 'stop' },
+    ...shown.map((c, n) => ({ id: c.via, prio: 2 + n, kind: 'main' as const })),
+    ...hubLabels(new Set([from, to, ...conns.map((c) => c.via)])),
+  ]);
   catLegend();
   onCityClick = (id, ll) => defaultCard(id, ll);
   fit(coords);
@@ -967,7 +1119,7 @@ async function renderTrip(stops: Stop[], refit = true) {
   // ---- panel ----
   const stepper = (k: number, s: Stop) => `
     <div class="nights-ctl" role="group" aria-label="${esc(t('trip.nights'))}">
-      <button type="button" data-act="less" data-k="${k}" aria-label="${esc(t('trip.less'))}" ${s.lo <= 1 ? 'disabled' : ''}>−</button>
+      <button type="button" data-act="less" data-k="${k}" aria-label="${esc(t('trip.less'))}" ${s.lo <= (k > 0 && k < stops.length - 1 ? 0 : 1) ? 'disabled' : ''}>−</button>
       <span>${esc(s.lo === s.hi ? nightsText(s.lo) : t('trip.nightsRange', { lo: s.lo, hi: s.hi }))}</span>
       <button type="button" data-act="more" data-k="${k}" aria-label="${esc(t('trip.more'))}">+</button>
       <button type="button" class="range" data-act="range" data-k="${k}" aria-pressed="${s.hi > s.lo}" title="${esc(t('trip.nightsRange', { lo: s.lo, hi: s.lo + 1 }))}">±</button>
