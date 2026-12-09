@@ -410,7 +410,7 @@
         ],
         [
           "08:13",
-          "13:08",
+          "13:04",
           "ECE 391"
         ],
         [
@@ -420,22 +420,31 @@
         ],
         [
           "12:13",
-          "17:06",
+          "17:04",
           "ECE 393"
         ],
         [
           "14:13",
-          "19:03",
+          "19:04",
           "ECE 395"
         ],
         [
           "16:13",
-          "21:01",
+          "21:04",
           "ECE 397"
         ],
         [
           "18:13",
-          "22:56",
+          "23:04",
+          "ECE 399",
+          {
+            "from": "2026-12-18",
+            "to": "2027-01-02"
+          }
+        ],
+        [
+          "18:13",
+          "23:04",
           "ECE 399",
           {
             "from": "2027-07-02"
@@ -444,21 +453,21 @@
       ],
       "ajc": true,
       "url": "https://www.dsb.dk/",
-      "source": "https://udlandstog.dk/",
+      "source": "https://www.rejseplanen.dk/",
       "checked": "2026-12-09",
       "fromStation": "København H",
       "toStation": "Hamburg Hbf",
       "works": {
-        "from": "2027-03-20",
-        "to": "2027-08-15",
-        "en": "Rail replacement buses instead of the EuroCity and railjet trains between Padborg and Copenhagen from 20 March 2027 (track works); Snälltåget runs on most days. Sources disagree on the end date (seat61: 2 July, udlandstog.dk: mid-August, DSB: 'through summer 2027'). Track works in Hamburg 17 July–15 August 2027. Check dsb.dk.",
-        "da": "Togbus i stedet for EuroCity- og railjet-togene mellem Padborg og København fra 20. marts 2027 (sporarbejde); Snälltåget kører de fleste dage. Kilderne er uenige om slutdatoen (seat61: 2. juli, udlandstog.dk: midt i august, DSB: 'til og med sommer 2027'). Sporarbejde i Hamborg 17. juli–15. august 2027. Tjek dsb.dk.",
-        "source": "https://seat61.com/trains-and-routes/hamburg-to-copenhagen-by-train.htm"
+        "from": "2027-03-15",
+        "to": "2027-08-31",
+        "en": "Spring and summer 2027: the sources disagree. DB says there will be no through EuroCity trains between Hamburg and Copenhagen from mid-March to the end of July 2027 and that a replacement is being planned. seat61 has rail replacement buses between Padborg and Kolding, Odense and Copenhagen from 20 March to 2 July. DSB has buses on parts of the line from spring through summer, but also a EuroCity every two hours from March. Check Rejseplanen before you travel.",
+        "da": "Forår og sommer 2027: kilderne er uenige. DB skriver, at der ikke kører gennemgående EuroCity-tog mellem Hamborg og København fra midt i marts til slut juli 2027, og at et erstatningstilbud er på vej. seat61 har togbus mellem Padborg og Kolding, Odense og København fra 20. marts til 2. juli. DSB har togbus på dele af strækningen fra foråret til og med sommeren, men også EuroCity hver anden time fra marts. Tjek Rejseplanen før rejsen.",
+        "source": "https://www.deutschebahn.com/de/presse/presse-regional/pr-hamburg-de/aktuell/presseinformationen-regional/Update-Fahrplan-2027-14109180"
       },
       "validFrom": "2026-12-13",
-      "validTo": "2027-12-11",
-      "note": "The 18:13 (ECE 399) runs from 2 July 2027 according to seat61; udlandstog.dk lists it from 13 December 2026.",
-      "note_da": "18:13 (ECE 399) kører fra 2. juli 2027 ifølge seat61; udlandstog.dk viser den fra 13. december 2026."
+      "validTo": "2027-03-14",
+      "note": "Times from Rejseplanen for 18 December 2026 and 20 January 2027. The railjets (06:13, 10:13) call at Hamburg-Altona first (10:44, 14:44) and reach Hamburg Hbf at 11:28 and 15:28. The 18:13 (ECE 399) runs 18 December 2026–2 January 2027 (DB, Rejseplanen) and from 2 July 2027 (seat61); DB plans it all year once the works in Denmark allow.",
+      "note_da": "Tider fra Rejseplanen for 18. december 2026 og 20. januar 2027. Railjet-togene (06:13, 10:13) holder først i Hamburg-Altona (10:44, 14:44) og når Hamburg Hbf kl. 11:28 og 15:28. 18:13 (ECE 399) kører 18. december 2026–2. januar 2027 (DB, Rejseplanen) og fra 2. juli 2027 (seat61); DB vil køre den hele året, når byggeriet i Danmark tillader det."
     },
     {
       "from": "hamburg-de",
@@ -470,16 +479,25 @@
           "11:47",
           "ECE 398",
           {
+            "from": "2026-12-18",
+            "to": "2027-01-02"
+          }
+        ],
+        [
+          "07:04",
+          "11:47",
+          "ECE 398",
+          {
             "from": "2027-07-02"
           }
         ],
         [
-          "09:03",
+          "08:55",
           "13:47",
           "ECE 396"
         ],
         [
-          "10:47",
+          "10:53",
           "15:47",
           "ECE 394"
         ],
@@ -489,7 +507,7 @@
           "RJ 384"
         ],
         [
-          "14:52",
+          "14:53",
           "19:47",
           "ECE 392"
         ],
@@ -497,25 +515,30 @@
           "16:28",
           "21:47",
           "RJ 382"
+        ],
+        [
+          "18:50",
+          "23:47",
+          "ECE 390"
         ]
       ],
       "ajc": true,
       "url": "https://www.dsb.dk/",
-      "source": "https://seat61.com/trains-and-routes/hamburg-to-copenhagen-by-train.htm",
+      "source": "https://www.rejseplanen.dk/",
       "checked": "2026-12-09",
       "fromStation": "Hamburg Hbf",
       "toStation": "København H",
       "works": {
-        "from": "2027-03-20",
-        "to": "2027-08-15",
-        "en": "Rail replacement buses instead of the EuroCity and railjet trains between Padborg and Copenhagen from 20 March 2027 (track works); Snälltåget runs on most days. Sources disagree on the end date (seat61: 2 July, udlandstog.dk: mid-August, DSB: 'through summer 2027'). Track works in Hamburg 17 July–15 August 2027. Check dsb.dk.",
-        "da": "Togbus i stedet for EuroCity- og railjet-togene mellem Padborg og København fra 20. marts 2027 (sporarbejde); Snälltåget kører de fleste dage. Kilderne er uenige om slutdatoen (seat61: 2. juli, udlandstog.dk: midt i august, DSB: 'til og med sommer 2027'). Sporarbejde i Hamborg 17. juli–15. august 2027. Tjek dsb.dk.",
-        "source": "https://seat61.com/trains-and-routes/hamburg-to-copenhagen-by-train.htm"
+        "from": "2027-03-15",
+        "to": "2027-08-31",
+        "en": "Spring and summer 2027: the sources disagree. DB says there will be no through EuroCity trains between Hamburg and Copenhagen from mid-March to the end of July 2027 and that a replacement is being planned. seat61 has rail replacement buses between Padborg and Kolding, Odense and Copenhagen from 20 March to 2 July. DSB has buses on parts of the line from spring through summer, but also a EuroCity every two hours from March. Check Rejseplanen before you travel.",
+        "da": "Forår og sommer 2027: kilderne er uenige. DB skriver, at der ikke kører gennemgående EuroCity-tog mellem Hamborg og København fra midt i marts til slut juli 2027, og at et erstatningstilbud er på vej. seat61 har togbus mellem Padborg og Kolding, Odense og København fra 20. marts til 2. juli. DSB har togbus på dele af strækningen fra foråret til og med sommeren, men også EuroCity hver anden time fra marts. Tjek Rejseplanen før rejsen.",
+        "source": "https://www.deutschebahn.com/de/presse/presse-regional/pr-hamburg-de/aktuell/presseinformationen-regional/Update-Fahrplan-2027-14109180"
       },
       "validFrom": "2026-12-13",
-      "validTo": "2027-12-11",
-      "note": "The railjets leave Hamburg Hbf at 12:28 and 16:28 (Hamburg-Altona 13:08 and 17:08). The 07:04 (ECE 398) runs from 2 July 2027 according to seat61; udlandstog.dk lists it with a reservation.",
-      "note_da": "Railjet-togene kører fra Hamburg Hbf kl. 12:28 og 16:28 (Hamburg-Altona 13:08 og 17:08). 07:04 (ECE 398) kører fra 2. juli 2027 ifølge seat61; udlandstog.dk viser den med forbehold."
+      "validTo": "2027-03-14",
+      "note": "Times from Rejseplanen for 20 January 2027. The railjets leave Hamburg Hbf at 12:28 and 16:28 and Hamburg-Altona at 12:58 and 16:58. The 07:04 (ECE 398) runs 18 December 2026–2 January 2027 (DB) and from 2 July 2027 (seat61).",
+      "note_da": "Tider fra Rejseplanen for 20. januar 2027. Railjet-togene kører fra Hamburg Hbf kl. 12:28 og 16:28 og fra Hamburg-Altona 12:58 og 16:58. 07:04 (ECE 398) kører 18. december 2026–2. januar 2027 (DB) og fra 2. juli 2027 (seat61)."
     },
     {
       "from": "kobenhavn-dk",
@@ -523,33 +546,33 @@
       "operator": "DSB / DB / ČD",
       "times": [
         [
-          "06:22",
+          "06:13",
           "13:23",
-          "RJ"
+          "RJ 383"
         ],
         [
-          "10:22",
+          "10:13",
           "17:24",
-          "RJ"
+          "RJ 385"
         ]
       ],
       "ajc": true,
       "url": "https://www.dsb.dk/",
-      "source": "https://nord-guide.com/copenhagen-to-berlin-train",
+      "source": "https://www.rejseplanen.dk/",
       "checked": "2026-12-09",
-      "note": "Times from the timetable until 12 December 2026. From 13 December the trains leave Copenhagen at 06:13 and 10:13 (Hamburg Hbf 11:28 and 15:28); no source with the Berlin arrival times was found yet.",
+      "note": "Through railjets to Berlin and Prague, times from Rejseplanen for 20 January 2027 (06:13: Berlin Hbf 13:23, Berlin Südkreuz 13:35). For the 10:13 Rejseplanen only showed Berlin Südkreuz (17:36); Berlin Hbf 17:24 is worked out from the same 12-minute gap. At other times, change in Hamburg.",
       "fromStation": "København H",
       "toStation": "Berlin Hbf",
       "works": {
-        "from": "2027-03-20",
-        "to": "2027-08-15",
-        "en": "Rail replacement buses instead of the EuroCity and railjet trains between Padborg and Copenhagen from 20 March 2027 (track works); Snälltåget runs on most days. Sources disagree on the end date (seat61: 2 July, udlandstog.dk: mid-August, DSB: 'through summer 2027'). Track works in Hamburg 17 July–15 August 2027. Check dsb.dk.",
-        "da": "Togbus i stedet for EuroCity- og railjet-togene mellem Padborg og København fra 20. marts 2027 (sporarbejde); Snälltåget kører de fleste dage. Kilderne er uenige om slutdatoen (seat61: 2. juli, udlandstog.dk: midt i august, DSB: 'til og med sommer 2027'). Sporarbejde i Hamborg 17. juli–15. august 2027. Tjek dsb.dk.",
-        "source": "https://seat61.com/trains-and-routes/hamburg-to-copenhagen-by-train.htm"
+        "from": "2027-03-15",
+        "to": "2027-08-31",
+        "en": "Spring and summer 2027: the sources disagree. DB says there will be no through EuroCity trains between Hamburg and Copenhagen from mid-March to the end of July 2027 and that a replacement is being planned. seat61 has rail replacement buses between Padborg and Kolding, Odense and Copenhagen from 20 March to 2 July. DSB has buses on parts of the line from spring through summer, but also a EuroCity every two hours from March. Check Rejseplanen before you travel.",
+        "da": "Forår og sommer 2027: kilderne er uenige. DB skriver, at der ikke kører gennemgående EuroCity-tog mellem Hamborg og København fra midt i marts til slut juli 2027, og at et erstatningstilbud er på vej. seat61 har togbus mellem Padborg og Kolding, Odense og København fra 20. marts til 2. juli. DSB har togbus på dele af strækningen fra foråret til og med sommeren, men også EuroCity hver anden time fra marts. Tjek Rejseplanen før rejsen.",
+        "source": "https://www.deutschebahn.com/de/presse/presse-regional/pr-hamburg-de/aktuell/presseinformationen-regional/Update-Fahrplan-2027-14109180"
       },
-      "note_da": "Tider fra køreplanen til 12. december 2026. Fra 13. december kører togene fra København kl. 06:13 og 10:13 (Hamburg Hbf 11:28 og 15:28); der er endnu ikke fundet en kilde med ankomsttiderne i Berlin.",
-      "validFrom": "2026-05-01",
-      "validTo": "2026-12-12"
+      "note_da": "Gennemgående railjet til Berlin og Prag, tider fra Rejseplanen for 20. januar 2027 (06:13: Berlin Hbf 13:23, Berlin Südkreuz 13:35). For 10:13 viste Rejseplanen kun Berlin Südkreuz (17:36); Berlin Hbf 17:24 er regnet ud fra samme 12 minutters forskel. På andre tidspunkter skifter man i Hamborg.",
+      "validFrom": "2026-12-13",
+      "validTo": "2027-03-14"
     },
     {
       "from": "berlin-de",
@@ -575,11 +598,11 @@
       "fromStation": "Berlin Hbf",
       "toStation": "København H",
       "works": {
-        "from": "2027-03-20",
-        "to": "2027-08-15",
-        "en": "Rail replacement buses instead of the EuroCity and railjet trains between Padborg and Copenhagen from 20 March 2027 (track works); Snälltåget runs on most days. Sources disagree on the end date (seat61: 2 July, udlandstog.dk: mid-August, DSB: 'through summer 2027'). Track works in Hamburg 17 July–15 August 2027. Check dsb.dk.",
-        "da": "Togbus i stedet for EuroCity- og railjet-togene mellem Padborg og København fra 20. marts 2027 (sporarbejde); Snälltåget kører de fleste dage. Kilderne er uenige om slutdatoen (seat61: 2. juli, udlandstog.dk: midt i august, DSB: 'til og med sommer 2027'). Sporarbejde i Hamborg 17. juli–15. august 2027. Tjek dsb.dk.",
-        "source": "https://seat61.com/trains-and-routes/hamburg-to-copenhagen-by-train.htm"
+        "from": "2027-03-15",
+        "to": "2027-08-31",
+        "en": "Spring and summer 2027: the sources disagree. DB says there will be no through EuroCity trains between Hamburg and Copenhagen from mid-March to the end of July 2027 and that a replacement is being planned. seat61 has rail replacement buses between Padborg and Kolding, Odense and Copenhagen from 20 March to 2 July. DSB has buses on parts of the line from spring through summer, but also a EuroCity every two hours from March. Check Rejseplanen before you travel.",
+        "da": "Forår og sommer 2027: kilderne er uenige. DB skriver, at der ikke kører gennemgående EuroCity-tog mellem Hamborg og København fra midt i marts til slut juli 2027, og at et erstatningstilbud er på vej. seat61 har togbus mellem Padborg og Kolding, Odense og København fra 20. marts til 2. juli. DSB har togbus på dele af strækningen fra foråret til og med sommeren, men også EuroCity hver anden time fra marts. Tjek Rejseplanen før rejsen.",
+        "source": "https://www.deutschebahn.com/de/presse/presse-regional/pr-hamburg-de/aktuell/presseinformationen-regional/Update-Fahrplan-2027-14109180"
       },
       "note_da": "Skift i Hamburg Hbf. Tider fra bahn.de for 22. december 2026; det gennemgående railjet-tog (Hamburg Hbf 12:28 / 16:28) ankommer senere.",
       "validFrom": "2026-12-13",
