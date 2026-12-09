@@ -12,7 +12,10 @@
       "page": "https://transport.data.gouv.fr/datasets/eurostar-gtfs-plan-de-transport-et-temps-reel",
       "licence": "Licence Ouverte (etalab 2.0)",
       "attribution": "Eurostar",
-      "note": "First in the list so Eurostar's own times win over the copies in the SNCF, NS and SNCB feeds. Found via Transitous feeds/fr.json."
+      "note": "First in the list so Eurostar's own times win over the copies in the SNCF, NS and SNCB feeds. Found via Transitous feeds/fr.json.",
+      "train": {
+        "label": "Eurostar"
+      }
     },
     {
       "id": "fr-sncf",

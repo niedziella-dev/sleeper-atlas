@@ -138,8 +138,11 @@ function cityAt(lat, lon) {
     const d = dist(lat, lon, s.lat, s.lon);
     if (d <= bd) { bd = d; best = s; }
   }
-  return best?.city ?? null;
+  return best ? { city: best.city, name: best.name, d: bd } : null;
 }
+// Within this distance a feed stop is the same station as the night-train station: use the ONTD name, so the
+// site does not report a station change between "Amsterdam-Centraal" (Eurostar) and "Amsterdam Centraal" (ONTD)
+const SAME_STATION_M = 350;
 
 // ---------- download ----------
 // Some portals publish a new file URL with every update; these look the current one up.
@@ -295,8 +298,8 @@ async function readFeed(feed, dir) {
     if (!Number.isFinite(lat) || !Number.isFinite(lon) || (!lat && !lon)) continue;
     const parent = parents.get(r.parent_station);
     if (busType(r.vehicle_type) || parent?.bus || BUS_STOP.test(r.stop_name) || BUS_STOP.test(parent?.name ?? '')) continue;
-    const city = cityAt(lat, lon);
-    if (city) stopCity.set(r.stop_id, { city, name: parent?.name || r.stop_name });
+    const m = cityAt(lat, lon);
+    if (m) stopCity.set(r.stop_id, { city: m.city, name: m.d <= SAME_STATION_M ? m.name : parent?.name || r.stop_name });
   }
   pending.length = 0;
 
@@ -422,7 +425,9 @@ for (const feed of config.feeds) {
       const ag = f.agencies.get(t.route.agency);
       const prod = f.product.get(tripId);
       if (prod && NIGHT.test(prod)) continue;
-      const train = prod
+      const train = feed.train?.label
+        ? `${feed.train.label} ${(/(\d+)\D*$/.exec(t.num || t.route.short || '') ?? [])[1] ?? ''}`.trim()
+        : prod
         ? [prod.replace(/^Train /, ''), t.num].filter(Boolean).join(' ')
         : [t.route.short && !t.num?.startsWith(t.route.short) ? t.route.short : '', t.num].filter(Boolean).join(' ') || t.route.long || '';
       const p = pattern(days, m.fullUntil);
@@ -483,7 +488,14 @@ for (const leg of legs.values()) {
     .filter((x) => patterns[x[3].p].includes('1') || patterns[x[3].p].includes('E'))
     .sort((a, b) => a[0].localeCompare(b[0]));
   delete leg._times;
-  if (times.length) legsOut.push({ ...leg, times });
+  // coupled trains (two numbers, same times, e.g. TGV 6155/6173): one row with both numbers
+  const merged = [];
+  for (const x of times) {
+    const y = merged.find((m) => m[0] === x[0] && m[1] === x[1] && m[3].p === x[3].p);
+    if (y) y[2] = `${y[2]}/${/(\d+)\D*$/.exec(x[2])?.[1] ?? x[2]}`;
+    else merged.push(x);
+  }
+  if (merged.length) legsOut.push({ ...leg, times: merged });
 }
 legsOut.sort((a, b) => a.from.localeCompare(b.from) || a.to.localeCompare(b.to));
 
