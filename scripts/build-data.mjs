@@ -422,6 +422,18 @@ async function ontdUpdated() {
 }
 
 await writeFile(path.join(OUT, 'cities.json'), JSON.stringify(cityIndex));
+// Every night-train station with coordinates, for scripts/build-daytrains.mjs (matches day-train stops to cities).
+// Not published: written to the build cache.
+const CACHE = path.resolve(args.cache ?? '.cache');
+await mkdir(CACHE, { recursive: true });
+await writeFile(
+  path.join(CACHE, 'ontd-stations.json'),
+  JSON.stringify(
+    [...cities.values()].flatMap((c) =>
+      [...c.stations].map(([id, s]) => ({ city: c.id, country: c.country, id, name: s.name, lat: +s.lat, lon: +s.lon }))
+    )
+  )
+);
 await writeFile(path.join(OUT, 'trips.json'), JSON.stringify(tripsOut));
 await writeFile(path.join(OUT, 'agencies.json'), JSON.stringify(agOut));
 await writeFile(

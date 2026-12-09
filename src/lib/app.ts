@@ -20,7 +20,7 @@ type Meta = {
   suspended?: { trip: string; train: string; note: string }[];
   countries?: Record<string, { trips: number; officialTo: string | null; guessFrom: string | null; undated: number }>;
 };
-type CountryDay = { day: 'hand' | 'open' | 'community' | 'registration' | 'unclear' | 'none'; source?: string; url?: string; licence?: string; horizon_en?: string; horizon_da?: string };
+type CountryDay = { day: 'hand' | 'feed' | 'open' | 'community' | 'registration' | 'unclear' | 'none'; source?: string; url?: string; licence?: string; horizon_en?: string; horizon_da?: string };
 type Config = {
   locale: string;
   base: string;
@@ -35,13 +35,21 @@ type Config = {
 };
 type DayLeg = {
   from: string; to: string; operator: string; url: string; source: string; checked: string;
+  feed?: string; // imported from an official timetable feed (scripts/feeds.json), not hand-checked
   fromStation?: string; toStation?: string; times?: DayTime[]; every?: number; first?: string; last?: string; min?: number; ajc?: boolean; note?: string;
   validFrom?: string; validTo?: string; // the timetable period the times were checked for
   note_da?: string;
   works?: { from: string; to: string; en: string; da?: string; source: string };
 };
-// [departure, arrival, train, runs?]: runs limits the days a train runs (exceptDays: 0 = Sunday)
-type Runs = { from?: string; to?: string; exceptDays?: number[]; exceptUntil?: string };
+// [departure, arrival, train, runs?]: runs limits the days a train runs (exceptDays: 0 = Sunday).
+// Imported trains carry p = index of their day pattern in daytrains.json (1 runs, E expected = guess, 0 not).
+type Runs = { from?: string; to?: string; exceptDays?: number[]; exceptUntil?: string; p?: number };
+// Status of one imported timetable feed (public/data/feeds.json, built by scripts/build-daytrains.mjs)
+type FeedStatus = {
+  id: string; country: string; name: string; kind: string; page: string; licence: string; ok: boolean; error?: string; stale?: boolean;
+  fetched?: string | null; fullUntil?: string | null; lastDate?: string | null; trainsPerDay?: number; legs?: number;
+  operators?: { name: string; trips: number }[];
+};
 type DayTime = [string, string, string, Runs?];
 type Category = 'before' | 'on' | 'after';
 type Mode = 'arr' | 'dep';
@@ -72,6 +80,10 @@ const DATA = `${cfg.base}data/`;
 const HUB_RANK = new Map(cfg.hubs.map((id, i) => [id, i]));
 
 let meta: Meta;
+// imported day trains: day patterns (one char per day from dayStart) and the status of each feed
+let dayPatterns: string[] = [];
+let dayStart = '';
+let feeds: FeedStatus[] = [];
 let cities: City[] = [];
 const cityById = new Map<string, City>();
 let trips: Record<string, Trip> = {};
@@ -984,6 +996,10 @@ const changeFor = (leg?: DayLeg) => (leg?.every && leg.every <= 30 ? Math.max(45
 // Does a train with these limits run on `iso`?
 function runsOn(r: Runs | undefined, iso: string) {
   if (!r) return true;
+  if (r.p !== undefined) {
+    const ch = dayPatterns[r.p]?.[Math.round((toDate(iso).getTime() - toDate(dayStart).getTime()) / dayMs)];
+    return ch === '1' || ch === 'E';
+  }
   if ((r.from && iso < r.from) || (r.to && iso > r.to)) return false;
   if (r.exceptDays?.includes(toDate(iso).getUTCDay()) && (!r.exceptUntil || iso <= r.exceptUntil)) return false;
   return true;
@@ -1147,8 +1163,8 @@ function dayLegHtml(d: DayTrip, day: number) {
   return `<div class="conn-leg day">
       <div><span class="train">${esc(t('conn.dayTrain'))}${d.train ? ` ${esc(d.train)}` : ''}</span> <span class="muted small">${esc(d.leg.operator)}</span>${guess ? ` <span class="badge warnb">${esc(t('guess.short'))}</span>` : ''}</div>
       <div class="small">${esc(fmtDate(dateAt(day), { weekday: 'short', day: 'numeric', month: 'short' }))} <b>${esc(ca + hhmm(d.dep))}</b> ${esc(d.leg.fromStation ?? cityName(d.leg.from))} → <b>${esc(ca + hhmm(d.arr))}</b> ${esc(d.leg.toStation ?? cityName(d.leg.to))}</div>
-      <div class="small muted">${esc(fmtDuration(d.arr - d.dep))} · ${esc(t('conn.checked', { date: d.leg.checked }))} · <a href="${esc(d.leg.source)}" target="_blank" rel="noopener">${esc(t('conn.source'))} ↗</a> · <a href="${esc(d.leg.url)}" target="_blank" rel="noopener">${esc(t('conn.planner', { operator: d.leg.operator }))} ↗</a></div>
-      ${guess ? `<div class="small warn">${esc(t('guess.dayLeg', { period: periodText(d.leg) }))} <a href="?view=status" class="to-status">${esc(t('status.link'))}</a></div>` : ''}
+      <div class="small muted">${esc(fmtDuration(d.arr - d.dep))} · ${esc(d.leg.feed ? t('conn.feed', { date: longDate(d.leg.checked) }) : t('conn.checked', { date: d.leg.checked }))} · <a href="${esc(d.leg.source)}" target="_blank" rel="noopener">${esc(t('conn.source'))} ↗</a> · <a href="${esc(d.leg.url)}" target="_blank" rel="noopener">${esc(t('conn.planner', { operator: d.leg.operator }))} ↗</a></div>
+      ${guess ? `<div class="small warn">${esc(d.leg.feed && d.leg.validTo ? t('guess.dayFeed', { date: longDate(d.leg.validTo) }) : t('guess.dayLeg', { period: periodText(d.leg) }))} <a href="?view=status" class="to-status">${esc(t('status.link'))}</a></div>` : ''}
       ${w ? `<div class="small warn">${esc((cfg.locale === 'da' && w.da) || w.en)} <a href="${esc(w.source)}" target="_blank" rel="noopener">${esc(t('conn.source'))} ↗</a></div>` : ''}
       ${d.approx ? `<div class="small muted">${esc(t('conn.approxNote'))}</div>` : ''}
       ${d.leg.note ? `<div class="small muted">${esc((cfg.locale === 'da' && d.leg.note_da) || d.leg.note)}</div>` : ''}
@@ -1915,21 +1931,42 @@ function renderStatus() {
         c.guessFrom ? t(c.guessFrom <= today ? 'status.c.guessNow' : 'status.c.guessFrom', { date: longDate(c.guessFrom) }) : '',
         c.undated ? t('status.c.undated', { n: c.undated }) : '',
       ].filter(Boolean).join(' · ');
-      const d = cfg.countries[code] ?? { day: 'none' };
+      const fs = feeds.filter((f) => f.country === code);
+      const okFeeds = fs.filter((f) => f.ok && f.fullUntil);
+      const d: CountryDay = okFeeds.length
+        ? { day: 'feed', url: okFeeds[0].page }
+        : cfg.countries[code] ?? { day: 'none' };
       let day: string;
-      if (d.day === 'hand') {
+      if (d.day === 'feed') {
+        const n = cfg.daylegs.filter((l) => l.feed && okFeeds.some((f) => f.id === l.feed) && (countryOf(l.from) === code || countryOf(l.to) === code)).length;
+        const until = okFeeds.map((f) => f.fullUntil!).sort()[0];
+        const ops = [...new Set(okFeeds.flatMap((f) => (f.operators ?? []).slice(0, 3).map((o) => o.name)))].join(', ');
+        day = [
+          t('status.c.feed', { n }),
+          t(until < today ? 'status.c.feedOld' : 'status.c.feedTo', { date: longDate(until) }),
+          okFeeds.map((f) => `${f.name}, ${f.licence}${f.stale ? ` (${t('status.c.feedStale', { date: f.fetched ? longDate(f.fetched) : '?' })})` : ''}`).join('; '),
+          ops ? t('status.c.feedOps', { ops }) : '',
+        ].filter(Boolean).join(' · ');
+      } else if (d.day === 'hand') {
         const legs = cfg.daylegs.filter((l) => countryOf(l.from) === code || countryOf(l.to) === code);
         const tos = legs.map((l) => l.validTo).filter((x): x is string => !!x).sort();
         day = t('status.c.hand', { n: legs.length }) + (tos.length ? ` · ${t(tos[0] < today ? 'status.c.handOld' : 'status.c.handTo', { date: longDate(tos[0]) })}` : '');
       } else {
         const hz = (cfg.locale === 'da' && d.horizon_da) || d.horizon_en;
         day = t('status.c.' + d.day) + (d.source ? ` · ${d.source}` : '') + (d.licence ? `, ${d.licence}` : '') + (hz ? ` · ${t('status.c.horizon', { h: hz })}` : '');
+        const failed = fs.filter((f) => !f.ok);
+        if (failed.length) day += ` · ${t('status.c.feedFail', { names: failed.map((f) => f.name).join(', ') })}`;
       }
-      const pill = d.day === 'hand' ? 'ok' : d.day === 'open' ? 'soon' : d.day === 'none' ? 'unknown' : 'guess';
+      // imported: green when the official timetable reaches at least two months ahead, amber when shorter
+      const feedUntil = okFeeds.map((f) => f.fullUntil!).sort()[0];
+      const soon = isoOf(new Date(toDate(today).getTime() + 60 * dayMs));
+      const community = okFeeds.length > 0 && okFeeds.every((f) => f.kind === 'community');
+      const pillKey = d.day === 'feed' && community ? 'feedCommunity' : d.day;
+      const pill = d.day === 'feed' ? (feedUntil >= soon ? 'ok' : 'soon') : d.day === 'hand' ? 'ok' : d.day === 'open' ? 'soon' : d.day === 'none' ? 'unknown' : 'guess';
       return `<li><span><b>${esc(cname(code))}</b> <span class="muted small">${esc(t('status.c.trips', { n: c.trips }))}</span><br>
         <span class="small">${esc(t('status.c.night'))}: ${esc(night)}</span><br>
         <span class="small muted">${esc(t('status.c.day'))}: ${esc(day)}${d.url ? ` · ${statusLink(d.url)}` : ''}</span></span>
-        <span class="status-pill ${pill}">${esc(t('status.c.pill.' + d.day))}</span></li>`;
+        <span class="status-pill ${pill}">${esc(t('status.c.pill.' + pillKey))}</span></li>`;
     };
     parts.push(`<section class="status-sec"><h3>${esc(t('status.c.head'))}</h3>
       <p class="small">${esc(t('status.c.body'))}</p>
@@ -1937,7 +1974,7 @@ function renderStatus() {
   }
 
   // 2. hand-checked day trains: which period their times were checked for
-  const legs = [...cfg.daylegs].sort((a, b) => (a.validTo ?? '9999').localeCompare(b.validTo ?? '9999') || cityName(a.from).localeCompare(cityName(b.from)));
+  const legs = cfg.daylegs.filter((l) => !l.feed).sort((a, b) => (a.validTo ?? '9999').localeCompare(b.validTo ?? '9999') || cityName(a.from).localeCompare(cityName(b.from)));
   const lastDay = isoOf(dateAt(meta.days - 1));
   const legRow = (l: DayLeg) => {
     let pill: string, cls: string;
@@ -2121,6 +2158,21 @@ function initControls() {
   });
 }
 
+// Day trains imported from official timetables. Hand-checked legs win: an imported leg is only used
+// for a pair of cities that has no hand-checked leg. Missing files (local dev without feeds) are fine.
+async function loadDayTrains() {
+  const [d, f] = await Promise.all([
+    getJSON<{ start: string; patterns: string[]; legs: DayLeg[] }>('daytrains.json').catch(() => null),
+    getJSON<{ feeds: FeedStatus[] }>('feeds.json').catch(() => null),
+  ]);
+  feeds = f?.feeds ?? [];
+  if (!d) return;
+  dayPatterns = d.patterns;
+  dayStart = d.start;
+  const hand = new Set(cfg.daylegs.map((l) => `${l.from}|${l.to}`));
+  cfg.daylegs = [...cfg.daylegs, ...d.legs.filter((l) => !hand.has(`${l.from}|${l.to}`))];
+}
+
 export async function start() {
   try {
     const [m, c, tr, ag] = await Promise.all([
@@ -2130,6 +2182,7 @@ export async function start() {
       getJSON<Record<string, Agency>>('agencies.json'),
     ]);
     meta = m;
+    await loadDayTrains();
     cities = c;
     trips = tr;
     agencies = ag;
