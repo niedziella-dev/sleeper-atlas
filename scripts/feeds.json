@@ -2,6 +2,19 @@
   "_comment": "Official day-train timetables (GTFS) imported by scripts/build-daytrains.mjs. One entry per feed; a country can have several. urls are tried in order. agencies.include / agencies.exclude are case-insensitive regexes on agency_name (only rail routes are read anyway: route_type 2 and 100-117 except 109 suburban). Where the feeds live comes from the Transitous feed list (CC0, github.com/public-transport/transitous/tree/main/feeds), checked 2026-12-09; the files are downloaded from the sources themselves. kind: official = published by the operator or a national access point; converted = official data converted to GTFS by a volunteer; community = built by volunteers from official data.",
   "feeds": [
     {
+      "id": "eurostar",
+      "country": "UK",
+      "name": "Eurostar only: London–Paris/Brussels/Amsterdam (GTFS)",
+      "kind": "official",
+      "urls": [
+        "https://www.data.gouv.fr/api/1/datasets/r/bfd97acd-63f3-4ea4-bfe8-70e4c7fd8d13"
+      ],
+      "page": "https://transport.data.gouv.fr/datasets/eurostar-gtfs-plan-de-transport-et-temps-reel",
+      "licence": "Licence Ouverte (etalab 2.0)",
+      "attribution": "Eurostar",
+      "note": "First in the list so Eurostar's own times win over the copies in the SNCF, NS and SNCB feeds. Found via Transitous feeds/fr.json."
+    },
+    {
       "id": "fr-sncf",
       "country": "FR",
       "name": "SNCF Voyageurs, Horaires SNCF (GTFS)",
