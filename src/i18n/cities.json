@@ -1,27 +1,111 @@
 {
   "_comment": "Display names that differ from the local name. Keys are city ids from public/data/cities.json.",
-  "wien-at": { "en": "Vienna", "da": "Wien" },
-  "munchen-de": { "en": "Munich", "da": "München" },
-  "praha-cz": { "en": "Prague", "da": "Prag" },
-  "roma-it": { "en": "Rome", "da": "Rom" },
-  "milano-it": { "en": "Milan", "da": "Milano" },
-  "firenze-it": { "en": "Florence", "da": "Firenze" },
-  "venezia-it": { "en": "Venice", "da": "Venedig" },
-  "napoli-it": { "en": "Naples", "da": "Napoli" },
-  "torino-it": { "en": "Turin", "da": "Torino" },
-  "genova-it": { "en": "Genoa", "da": "Genova" },
-  "kobenhavn-dk": { "en": "Copenhagen", "da": "København" },
-  "warszawa-pl": { "en": "Warsaw", "da": "Warszawa" },
-  "krakow-pl": { "en": "Krakow", "da": "Kraków" },
-  "bucuresti-ro": { "en": "Bucharest", "da": "Bukarest" },
-  "bruxelles-brussel-be": { "en": "Brussels", "da": "Bruxelles" },
-  "koln-de": { "en": "Cologne", "da": "Köln" },
-  "zurich-ch": { "en": "Zurich", "da": "Zürich" },
-  "geneve-ch": { "en": "Geneva", "da": "Genève" },
-  "goteborg-se": { "en": "Gothenburg", "da": "Göteborg" },
-  "beograd-rs": { "en": "Belgrade", "da": "Beograd" },
-  "kyiv-ua": { "en": "Kyiv", "da": "Kyiv" },
-  "lisboa-pt": { "en": "Lisbon", "da": "Lissabon" },
-  "nurnberg-de": { "en": "Nuremberg", "da": "Nürnberg" },
-  "den-haag-nl": { "en": "The Hague", "da": "Haag" }
+  "wien-at": {
+    "en": "Vienna",
+    "da": "Wien"
+  },
+  "munchen-de": {
+    "en": "Munich",
+    "da": "München"
+  },
+  "praha-cz": {
+    "en": "Prague",
+    "da": "Prag"
+  },
+  "roma-it": {
+    "en": "Rome",
+    "da": "Rom"
+  },
+  "milano-it": {
+    "en": "Milan",
+    "da": "Milano"
+  },
+  "firenze-it": {
+    "en": "Florence",
+    "da": "Firenze"
+  },
+  "venezia-it": {
+    "en": "Venice",
+    "da": "Venedig"
+  },
+  "napoli-it": {
+    "en": "Naples",
+    "da": "Napoli"
+  },
+  "torino-it": {
+    "en": "Turin",
+    "da": "Torino"
+  },
+  "genova-it": {
+    "en": "Genoa",
+    "da": "Genova"
+  },
+  "kobenhavn-dk": {
+    "en": "Copenhagen",
+    "da": "København"
+  },
+  "warszawa-pl": {
+    "en": "Warsaw",
+    "da": "Warszawa"
+  },
+  "krakow-pl": {
+    "en": "Krakow",
+    "da": "Kraków"
+  },
+  "bucuresti-ro": {
+    "en": "Bucharest",
+    "da": "Bukarest"
+  },
+  "bruxelles-brussel-be": {
+    "en": "Brussels",
+    "da": "Bruxelles"
+  },
+  "koln-de": {
+    "en": "Cologne",
+    "da": "Köln"
+  },
+  "zurich-ch": {
+    "en": "Zurich",
+    "da": "Zürich"
+  },
+  "geneve-ch": {
+    "en": "Geneva",
+    "da": "Genève"
+  },
+  "goteborg-se": {
+    "en": "Gothenburg",
+    "da": "Göteborg"
+  },
+  "beograd-rs": {
+    "en": "Belgrade",
+    "da": "Beograd"
+  },
+  "kyiv-ua": {
+    "en": "Kyiv",
+    "da": "Kyiv"
+  },
+  "lisboa-pt": {
+    "en": "Lisbon",
+    "da": "Lissabon"
+  },
+  "nurnberg-de": {
+    "en": "Nuremberg",
+    "da": "Nürnberg"
+  },
+  "den-haag-nl": {
+    "en": "The Hague",
+    "da": "Haag"
+  },
+  "marseille-saint-charles-fr": {
+    "en": "Marseille",
+    "da": "Marseille"
+  },
+  "toulouse-matabiau-fr": {
+    "en": "Toulouse",
+    "da": "Toulouse"
+  },
+  "frankfurt-main-de": {
+    "en": "Frankfurt",
+    "da": "Frankfurt"
+  }
 }

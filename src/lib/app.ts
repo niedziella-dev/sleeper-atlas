@@ -7,7 +7,8 @@ type City = { id: string; name: string; name_en: string; country: string; lon: n
 type TripStop = [string, string, number, number, string | null, string | null, number];
 type Trip = { id: string; train: string; agency: string; classes: string[]; service: string; note: string; stops: TripStop[] };
 type Dest = { city: string; station: string; time: string; plus: number; idx: number; min: number; sleep: boolean };
-type Departure = { trip: string; station: string; time: string; idx: number; days: string; dest: Dest[] };
+// A departure from a city. Arrival files (to/<id>.json) use the same shape with one dest and `from`.
+type Departure = { trip: string; station: string; time: string; idx: number; days: string; dest: Dest[]; from?: string };
 type Agency = { name: string; brand: string; url: string; logo: string };
 type Meta = { start: string; days: number };
 type Config = {
@@ -16,10 +17,23 @@ type Config = {
   messages: Record<string, string>;
   cityNames: Record<string, { en?: string; da?: string }>;
   operators: Record<string, { bookingUrl?: string; trafficUrl?: string }>;
+  hubs: string[];
   stations: Record<string, Record<string, string>>;
 };
 type Category = 'before' | 'on' | 'after';
+type Mode = 'arr' | 'dep';
 type Option = { dep: Departure; dest: Dest; depDay: number; status: string; cat: Category };
+// A stop in a trip. lo..hi = nights the traveller wants to stay (the first stop has none).
+type Stop = { city: string; lo: number; hi: number };
+type Leg = {
+  k: number; // leg from stops[k] to stops[k+1]
+  depDay: number;
+  opt: Option | null;
+  nights: number; // nights spent in stops[k] before this leg (0 for the first stop)
+  extra: number; // nights beyond the stop's minimum, chosen because the train does not run earlier
+  noRoute: boolean; // no direct night train at all between the two cities
+};
+type Plan = { legs: Leg[]; arrDay: number; nextDay: number };
 
 // ---------- state ----------
 const cfg: Config = JSON.parse(document.getElementById('config')!.textContent!);
@@ -27,6 +41,7 @@ const M = cfg.messages;
 const t = (key: string, vars: Record<string, string | number> = {}) =>
   (M[key] ?? key).replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
 const DATA = `${cfg.base}data/`;
+const HUB_RANK = new Map(cfg.hubs.map((id, i) => [id, i]));
 
 let meta: Meta;
 let cities: City[] = [];
@@ -34,13 +49,22 @@ const cityById = new Map<string, City>();
 let trips: Record<string, Trip> = {};
 let agencies: Record<string, Agency> = {};
 const cityCache = new Map<string, Departure[]>();
+const arriveCache = new Map<string, Departure[]>();
 
-const state = { from: null as string | null, to: null as string | null, date: '' };
+const state = {
+  from: null as string | null,
+  to: null as string | null,
+  date: '',
+  mode: 'dep' as Mode,
+  trip: null as Stop[] | null,
+  swap: null as number | null, // index of the trip stop being swapped
+};
 let map: maplibregl.Map;
-const COLORS = { before: '#C08214', on: '#2E7D4F', after: '#6A4C93', none: '#9AA0A6', accent: '#1E3A5F' };
+const COLORS = { before: '#C08214', on: '#2E7D4F', after: '#6A4C93', none: '#9AA0A6', accent: '#1E3A5F', bad: '#B3261E' };
 const RUNS = new Set(['R', 'E', 'U']);
 const STATUS_RANK: Record<string, number> = { R: 0, E: 1, U: 2, S: 3 };
 const CAT_RANK: Record<Category, number> = { on: 0, before: 1, after: 2 };
+const DEFAULT_NIGHTS = 2;
 
 // ---------- helpers ----------
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector(sel) as T;
@@ -51,6 +75,8 @@ const isoOf = (d: Date) => d.toISOString().slice(0, 10);
 const dayIndex = (iso: string) => Math.round((toDate(iso).getTime() - toDate(meta.start).getTime()) / dayMs);
 const dateAt = (i: number) => new Date(toDate(meta.start).getTime() + i * dayMs);
 const latin = (s: string) => /^[\p{Script=Latin}\s\p{P}\d]+$/u.test(s);
+const weekdays = () => t('weekday.short').split(',');
+const wdOf = (day: number) => (dateAt(day).getUTCDay() + 6) % 7; // 0 = Monday
 
 function cityName(id: string): string {
   const c = cityById.get(id);
@@ -62,13 +88,25 @@ function cityName(id: string): string {
 
 const fmtDate = (d: Date, opts: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat(cfg.locale, { timeZone: 'UTC', ...opts }).format(d);
+const shortDate = (day: number) => fmtDate(dateAt(day), { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\.$/, '');
 const fmtDuration = (min: number) => t('duration', { h: Math.floor(min / 60), m: String(min % 60).padStart(2, '0') });
-
 // Hand-checked note for a station that is not the city's central station
 const stationNote = (station: string) => {
   const n = cfg.stations[station];
   return n ? n[cfg.locale] ?? n.en : null;
 };
+// Small flags for a list row when a train leaves from / arrives at such a station
+const stationFlags = (o: Option | null) =>
+  o
+    ? `${stationNote(o.dep.station) ? `<br><span class="station-flag">ⓘ ${esc(t('station.from', { station: o.dep.station }))}</span>` : ''}${stationNote(o.dest.station) ? `<br><span class="station-flag">ⓘ ${esc(t('station.to', { station: o.dest.station }))}</span>` : ''}`
+    : '';
+// Full notes for a train card
+const stationNotes = (o: Option) =>
+  [o.dep.station, o.dest.station]
+    .filter((st) => stationNote(st))
+    .map((st) => `<div class="station-note"><strong>ⓘ ${esc(st)}:</strong> ${esc(stationNote(st)!)}</div>`)
+    .join('');
+const nightsText = (n: number) => (n === 1 ? t('trip.nights1') : t('trip.nightsN', { n }));
 
 function agenciesOf(trip: Trip) {
   return trip.agency.split('/').map((id) => ({ id, a: agencies[id], extra: cfg.operators[id] ?? {} })).filter((x) => x.a);
@@ -91,14 +129,26 @@ async function departuresFrom(id: string): Promise<Departure[]> {
   return cityCache.get(id)!;
 }
 
-// Every way to arrive in `to` within ±1 day of the chosen date, best first.
-function optionsTo(deps: Departure[], to: string, target: number): Option[] {
+async function arrivalsTo(id: string): Promise<Departure[]> {
+  if (!arriveCache.has(id)) {
+    try {
+      arriveCache.set(id, (await getJSON<{ arrivals: Departure[] }>(`to/${id}.json`)).arrivals);
+    } catch {
+      arriveCache.set(id, []);
+    }
+  }
+  return arriveCache.get(id)!;
+}
+
+// Every way to reach `to` within ±1 day of the chosen date, best first.
+// mode 'arr': the date is the arrival day; mode 'dep': the date is the departure day.
+function optionsTo(deps: Departure[], to: string, target: number, mode: Mode = state.mode): Option[] {
   const out: Option[] = [];
   for (const dep of deps) {
     for (const dest of dep.dest) {
       if (dest.city !== to) continue;
       for (const [delta, cat] of [[0, 'on'], [-1, 'before'], [1, 'after']] as [number, Category][]) {
-        const depDay = target + delta - dest.plus;
+        const depDay = mode === 'arr' ? target + delta - dest.plus : target + delta;
         const status = dep.days[depDay];
         if (status && (RUNS.has(status) || status === 'S')) out.push({ dep, dest, depDay, status, cat });
       }
@@ -110,6 +160,19 @@ function optionsTo(deps: Departure[], to: string, target: number): Option[] {
       CAT_RANK[a.cat] - CAT_RANK[b.cat] ||
       STATUS_RANK[a.status] - STATUS_RANK[b.status] ||
       a.dest.min - b.dest.min
+  );
+}
+
+// Trains from `deps` to `to` that leave on night `day`, best first (a real night's sleep, confirmed, shortest).
+function legOptions(deps: Departure[], to: string, day: number): Option[] {
+  const out: Option[] = [];
+  for (const dep of deps)
+    for (const dest of dep.dest) {
+      const status = dep.days[day];
+      if (dest.city === to && status && RUNS.has(status)) out.push({ dep, dest, depDay: day, status, cat: 'on' });
+    }
+  return out.sort(
+    (a, b) => Number(b.dest.sleep) - Number(a.dest.sleep) || STATUS_RANK[a.status] - STATUS_RANK[b.status] || a.dest.min - b.dest.min
   );
 }
 
@@ -134,21 +197,66 @@ function pathOf(o: Option): [number, number][] {
   return st.slice(o.dep.idx, o.dest.idx + 1).map((s) => [s[2], s[3]]);
 }
 
+const importance = (id: string) => (HUB_RANK.has(id) ? 1000 - HUB_RANK.get(id)! : cityById.get(id)?.dest ?? 0);
+
+// ---------- running days of a train ----------
+// Which weekdays it runs in the 8 weeks around `day`, and whether it stops running (season).
+function pattern(dep: Departure, day: number) {
+  const runs = new Array(7).fill(false);
+  for (let d = Math.max(0, day - 28); d < Math.min(dep.days.length, day + 28); d++) if (RUNS.has(dep.days[d])) runs[wdOf(d)] = true;
+  let first = -1, last = -1;
+  for (let d = 0; d < dep.days.length; d++)
+    if (RUNS.has(dep.days[d])) {
+      if (first < 0) first = d;
+      last = d;
+    }
+  const seasonal = first > 7 || (last >= 0 && last < dep.days.length - 8);
+  const unknown = dep.days.slice(Math.max(0, day - 7), day + 7).includes('U');
+  return { runs, daily: runs.every(Boolean), seasonal, first, last, unknown };
+}
+const daysList = (runs: boolean[]) => weekdays().filter((_, i) => runs[i]).join(', ');
+function stripe(runs: boolean[]) {
+  return `<span class="wk" aria-label="${esc(daysList(runs))}">${weekdays()
+    .map((w, i) => `<i class="${runs[i] ? 'on' : ''}" title="${esc(w)}">${esc(w.slice(0, 1).toUpperCase())}</i>`)
+    .join('')}</span>`;
+}
+
 // ---------- URL state ----------
+const encodeTrip = (s: Stop[]) => s.map((x, i) => (i === 0 ? x.city : `${x.city}:${x.lo === x.hi ? x.lo : `${x.lo}-${x.hi}`}`)).join(',');
+function decodeTrip(v: string | null): Stop[] | null {
+  if (!v) return null;
+  const out: Stop[] = [];
+  for (const part of v.split(',')) {
+    const [city, n] = part.split(':');
+    if (!cityById.has(city)) continue;
+    const m = /^(\d+)(?:-(\d+))?$/.exec(n ?? '');
+    const lo = m ? Math.max(1, Math.min(14, +m[1])) : DEFAULT_NIGHTS;
+    const hi = m?.[2] ? Math.max(lo, Math.min(14, +m[2])) : lo;
+    out.push({ city, lo: out.length ? lo : 0, hi: out.length ? hi : 0 });
+  }
+  return out.length ? out : null;
+}
+
 function readURL() {
   const p = new URLSearchParams(location.search);
-  state.from = p.get('from') && cityById.has(p.get('from')!) ? p.get('from') : null;
-  state.to = state.from && p.get('to') && cityById.has(p.get('to')!) ? p.get('to') : null;
+  const ok = (k: string) => (p.get(k) && cityById.has(p.get(k)!) ? p.get(k) : null);
+  state.trip = decodeTrip(p.get('trip'));
+  state.from = state.trip ? null : ok('from');
+  state.to = state.trip ? null : ok('to');
+  state.mode = p.get('mode') === 'arr' ? 'arr' : 'dep';
+  state.swap = null;
   const d = p.get('date');
   state.date = d && /^\d{4}-\d\d-\d\d$/.test(d) && dayIndex(d) >= 1 && dayIndex(d) < meta.days ? d : defaultDate();
 }
 
 function writeURL(push = true) {
   const p = new URLSearchParams();
+  if (state.trip) p.set('trip', encodeTrip(state.trip));
   if (state.from) p.set('from', state.from);
   if (state.to) p.set('to', state.to);
   p.set('date', state.date);
-  const url = `${location.pathname}?${p}`;
+  if (state.mode === 'arr' && !state.trip) p.set('mode', 'arr');
+  const url = `${location.pathname}?${p.toString().replace(/%2C/g, ',').replace(/%3A/g, ':')}`;
   if (push) history.pushState(null, '', url);
   else history.replaceState(null, '', url);
   // keep language links pointing at the same view
@@ -167,6 +275,9 @@ function defaultDate() {
 }
 
 // ---------- map ----------
+type ClickHandler = (id: string, lngLat: [number, number]) => void;
+let onCityClick: ClickHandler = () => {};
+
 function initMap() {
   map = new maplibregl.Map({
     container: 'map',
@@ -185,6 +296,7 @@ function initMap() {
           id: 'routes',
           type: 'line',
           source: 'routes',
+          filter: ['!=', ['get', 'dashed'], true],
           layout: { 'line-cap': 'round', 'line-join': 'round' },
           paint: {
             'line-color': ['get', 'color'],
@@ -193,14 +305,21 @@ function initMap() {
           },
         },
         {
+          id: 'routes-dashed',
+          type: 'line',
+          source: 'routes',
+          filter: ['==', ['get', 'dashed'], true],
+          paint: { 'line-color': ['get', 'color'], 'line-width': ['get', 'width'], 'line-opacity': ['get', 'opacity'], 'line-dasharray': [2, 2] },
+        },
+        {
           id: 'cities',
           type: 'circle',
           source: 'cities',
           paint: {
             'circle-color': ['get', 'color'],
             'circle-radius': ['get', 'r'],
-            'circle-stroke-color': '#FFFFFF',
-            'circle-stroke-width': ['case', ['boolean', ['feature-state', 'hover'], false], 2.5, 1],
+            'circle-stroke-color': ['coalesce', ['get', 'stroke'], '#FFFFFF'],
+            'circle-stroke-width': ['case', ['boolean', ['feature-state', 'hover'], false], 2.5, ['coalesce', ['get', 'sw'], 1]],
             'circle-opacity': ['get', 'opacity'],
           },
         },
@@ -214,7 +333,7 @@ function initMap() {
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
   map.touchZoomRotate.disableRotation();
 
-  const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 8 });
+  const hover = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 8, className: 'hover-pop' });
   let hoverId: string | number | undefined;
   map.on('mousemove', 'cities', (e) => {
     const f = e.features?.[0];
@@ -223,22 +342,60 @@ function initMap() {
     if (hoverId !== undefined) map.setFeatureState({ source: 'cities', id: hoverId }, { hover: false });
     hoverId = f.id;
     map.setFeatureState({ source: 'cities', id: hoverId! }, { hover: true });
-    popup.setLngLat((f.geometry as GeoJSON.Point).coordinates as [number, number]).setHTML(f.properties.label).addTo(map);
+    if (!labelShown.has(f.properties.id)) hover.setLngLat((f.geometry as GeoJSON.Point).coordinates as [number, number]).setHTML(f.properties.label).addTo(map);
+    else hover.remove();
     highlightRow(f.properties.id);
   });
   map.on('mouseleave', 'cities', () => {
     map.getCanvas().style.cursor = '';
     if (hoverId !== undefined) map.setFeatureState({ source: 'cities', id: hoverId }, { hover: false });
     hoverId = undefined;
-    popup.remove();
+    hover.remove();
     highlightRow(null);
   });
   map.on('click', 'cities', (e) => {
-    const id = e.features?.[0]?.properties.id as string;
+    const f = e.features?.[0];
+    const id = f?.properties.id as string;
     if (!id) return;
-    if (state.from && id !== state.from && currentDestinations.has(id)) go({ to: id });
-    else go({ from: id, to: null });
+    hover.remove();
+    onCityClick(id, (f!.geometry as GeoJSON.Point).coordinates as [number, number]);
   });
+  map.on('move', scheduleLabels);
+  map.on('resize', scheduleLabels);
+}
+
+let actionPopup: maplibregl.Popup | null = null;
+// A small card next to a city on the map with a few buttons.
+function cityCard(id: string, lngLat: [number, number], body: string, actions: { label: string; run: () => void; primary?: boolean }[]) {
+  actionPopup?.remove();
+  const el = document.createElement('div');
+  el.className = 'city-card';
+  el.innerHTML = `<div class="cc-name">${esc(cityName(id))}</div>${body ? `<div class="cc-body">${body}</div>` : ''}<div class="cc-actions"></div>`;
+  const box = el.querySelector('.cc-actions')!;
+  for (const a of actions) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = a.primary ? 'btn' : 'btn secondary';
+    b.textContent = a.label;
+    b.addEventListener('click', () => {
+      actionPopup?.remove();
+      a.run();
+    });
+    box.appendChild(b);
+  }
+  actionPopup = new maplibregl.Popup({ closeButton: true, closeOnClick: true, offset: 10, maxWidth: '260px', className: 'action-pop' })
+    .setLngLat(lngLat)
+    .setDOMContent(el)
+    .addTo(map);
+  (box.querySelector('button') as HTMLButtonElement | null)?.focus();
+}
+
+function defaultCard(id: string, lngLat: [number, number], body = '') {
+  cityCard(id, lngLat, body, [
+    { label: t('pop.from'), run: () => go({ from: id, to: state.to === id ? null : state.to, trip: null }), primary: true },
+    { label: t('pop.to'), run: () => go({ to: id, from: state.from === id ? null : state.from, trip: null }) },
+    { label: t('pop.trip'), run: () => startTrip([{ city: id, lo: 0, hi: 0 }]) },
+  ]);
 }
 
 let currentDestinations = new Set<string>();
@@ -256,6 +413,7 @@ function setMapData(cityFeatures: GeoJSON.Feature[], routeFeatures: GeoJSON.Feat
   const apply = () => {
     (map.getSource('cities') as GeoJSONSource).setData({ type: 'FeatureCollection', features: cityFeatures });
     (map.getSource('routes') as GeoJSONSource).setData({ type: 'FeatureCollection', features: routeFeatures });
+    scheduleLabels();
   };
   if (map.isStyleLoaded()) apply();
   else map.once('load', apply);
@@ -273,6 +431,113 @@ function highlightRow(id: string | null) {
   if (id) document.querySelector(`.dest[data-id="${CSS.escape(id)}"]`)?.classList.add('hover');
 }
 
+// ---------- city names on the map ----------
+// Three layers: hubs always, the cities that matter in the current view, everything else when zoomed in.
+// Drawn as HTML over the map (no font server needed) with a simple greedy collision test.
+type Label = { id: string; prio: number; kind: 'stop' | 'main' | 'hub' | 'minor'; num?: number };
+let labels: Label[] = [];
+const labelEls = new Map<string, HTMLElement>();
+const labelShown = new Set<string>();
+let labelFrame = 0;
+
+function setLabels(list: Label[]) {
+  labels = list;
+  scheduleLabels();
+}
+function scheduleLabels() {
+  if (!labelFrame) labelFrame = requestAnimationFrame(placeLabels);
+}
+function placeLabels() {
+  labelFrame = 0;
+  if (!map) return;
+  let layer = document.getElementById('labels');
+  if (!layer) {
+    layer = document.createElement('div');
+    layer.id = 'labels';
+    layer.className = 'labels';
+    layer.setAttribute('aria-hidden', 'true');
+    map.getContainer().appendChild(layer);
+  }
+  const zoom = map.getZoom();
+  const all: Label[] = [...labels];
+  const have = new Set(all.map((l) => l.id));
+  // everything else gets a name once you zoom in
+  if (zoom >= 5.5) for (const c of cities) if (c.dest && !have.has(c.id)) all.push({ id: c.id, prio: 5000 - c.dest, kind: 'minor' });
+  all.sort((a, b) => a.prio - b.prio);
+  const W = map.getContainer().clientWidth, H = map.getContainer().clientHeight;
+  const boxes: [number, number, number, number][] = [];
+  const used = new Set<string>();
+  labelShown.clear();
+  for (const l of all) {
+    const c = cityById.get(l.id);
+    if (!c) continue;
+    const p = map.project([c.lon, c.lat]);
+    if (p.x < -50 || p.y < -20 || p.x > W + 50 || p.y > H + 20) continue;
+    let el = labelEls.get(l.id);
+    if (!el) {
+      el = document.createElement('span');
+      el.textContent = cityName(l.id);
+      labelEls.set(l.id, el);
+    }
+    if (!el.isConnected) layer.appendChild(el);
+    el.className = `lbl k-${l.kind}`;
+    const w = el.offsetWidth || cityName(l.id).length * 7, h = 16;
+    const x = p.x + (l.kind === 'stop' ? 12 : 7), y = p.y - h / 2;
+    const box: [number, number, number, number] = [x - 2, y - 1, x + w + 2, y + h + 1];
+    const hit = boxes.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1]);
+    if (hit && l.kind !== 'stop') continue;
+    boxes.push(box);
+    el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    used.add(l.id);
+    labelShown.add(l.id);
+  }
+  // numbered pins for trip stops
+  for (const l of labels)
+    if (l.num) {
+      const key = `#${l.num}`;
+      const c = cityById.get(l.id)!;
+      let el = labelEls.get(key);
+      if (!el) {
+        el = document.createElement('span');
+        el.className = 'pin-num';
+        labelEls.set(key, el);
+      }
+      el.textContent = String(l.num);
+      if (!el.isConnected) layer.appendChild(el);
+      const p = map.project([c.lon, c.lat]);
+      el.style.transform = `translate(${Math.round(p.x - 9)}px, ${Math.round(p.y - 9)}px)`;
+      used.add(key);
+    }
+  for (const [k, el] of labelEls) if (!used.has(k) && el.isConnected) el.remove();
+}
+
+const hubLabels = (skip: Set<string>, base = 2000): Label[] =>
+  cfg.hubs.filter((id) => cityById.get(id)?.dest && !skip.has(id)).map((id, i) => ({ id, prio: base + i, kind: 'hub' as const }));
+
+// ---------- legend ----------
+function setLegend(items: [string, string][]) {
+  const el = $('#legend');
+  el.innerHTML = items.map(([color, text]) => `<span><i class="dot" style="background:${color}"></i>${esc(text)}</span>`).join('');
+  el.hidden = !items.length;
+}
+const catLegend = () =>
+  setLegend((['before', 'on', 'after'] as Category[]).map((c) => [COLORS[c], t((state.mode === 'arr' ? 'legend.' : 'legendDep.') + c)]));
+const catText = (c: Category) => t((state.mode === 'arr' ? 'legend.' : 'legendDep.') + c);
+
+// ---------- toast with undo ----------
+let toastTimer = 0;
+function toast(text: string, undo?: () => void) {
+  const el = $('#toast');
+  el.innerHTML = `<span>${esc(text)}</span>${undo ? `<button type="button">${esc(t('trip.undo'))}</button>` : ''}`;
+  el.hidden = false;
+  el.querySelector('button')?.addEventListener('click', () => {
+    el.hidden = true;
+    undo?.();
+  });
+  clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => (el.hidden = true), 7000);
+}
+
 // ---------- views ----------
 const view = () => $('#view');
 
@@ -284,12 +549,12 @@ function renderIntro() {
     <p class="muted">${esc(t('intro.body'))}</p>
     <p class="small muted">${esc(t('intro.stats', { cities: cities.filter((c) => c.dest).length, trains: Object.keys(trips).length, operators: ops.size }))}</p>
     <h3>${cfg.locale === 'da' ? 'Populære startbyer' : 'Popular starting points'}</h3>
-    <ul class="dest-list">${cities
-      .filter((c) => c.dest)
+    <ul class="dest-list">${cfg.hubs
+      .filter((id) => cityById.get(id)?.dest)
       .slice(0, 12)
       .map(
-        (c) => `<li><button class="dest" data-id="${c.id}"><span class="dot" style="background:var(--accent)"></span>
-        <span><span class="name">${esc(cityName(c.id))}</span><br><span class="sub">${esc(t('dest.count', { n: c.dest }))}</span></span><span></span></button></li>`
+        (id) => `<li><button class="dest" data-id="${id}"><span class="dot" style="background:var(--accent)"></span>
+        <span><span class="name">${esc(cityName(id))}</span><br><span class="sub">${esc(t('dest.count', { n: cityById.get(id)!.dest }))}</span></span><span></span></button></li>`
       )
       .join('')}</ul>`;
   view().querySelectorAll<HTMLButtonElement>('.dest').forEach((b) => b.addEventListener('click', () => go({ from: b.dataset.id!, to: null })));
@@ -301,6 +566,9 @@ function renderIntro() {
       .map((c, i) => cityFeature(c, { color: COLORS.accent, r: 2.5 + 6 * Math.sqrt(c.dest / maxDest), opacity: 0.85 }, i)),
     []
   );
+  setLabels(hubLabels(new Set(), 0));
+  setLegend([]);
+  onCityClick = (id, ll) => defaultCard(id, ll);
   fit([[-11, 35], [32, 63]]);
 }
 
@@ -317,39 +585,45 @@ async function renderFrom(from: string, refit = true) {
   const row = (r: (typeof rows)[number]) => {
     const o = r.best;
     const right = o
-      ? `${esc(o.dep.time)} → ${esc(o.dest.time)}${o.dest.plus ? `<span class="plus">+${o.dest.plus}</span>` : ''}<small>${esc(t('dest.departs', { date: fmtDate(dateAt(o.depDay), { weekday: 'short', day: 'numeric', month: 'short' }) }))} · ${esc(trips[o.dep.trip]?.train ?? '')}</small>`
+      ? `${esc(o.dep.time)} → ${esc(o.dest.time)}${o.dest.plus ? `<span class="plus">+${o.dest.plus}</span>` : ''}<small>${esc(t('dest.departs', { date: shortDate(o.depDay) }))} · ${esc(trips[o.dep.trip]?.train ?? '')}</small>`
       : '';
     return `<li><button class="dest" data-id="${r.city}">
-      <span class="dot ${o ? o.cat : ''}" aria-label="${o ? esc(t('legend.' + o.cat)) : esc(t('legend.none'))}"></span>
-      <span><span class="name">${esc(cityName(r.city))}</span><br><span class="sub">${o ? esc(fmtDuration(o.dest.min)) : esc(t('legend.none'))}</span>${o && stationNote(o.dep.station) ? `<br><span class="station-flag">ⓘ ${esc(t('station.from', { station: o.dep.station }))}</span>` : ''}${o && stationNote(o.dest.station) ? `<br><span class="station-flag">ⓘ ${esc(t('station.to', { station: o.dest.station }))}</span>` : ''}</span>
+      <span class="dot ${o ? o.cat : ''}" aria-label="${o ? esc(catText(o.cat)) : esc(t('legend.none'))}"></span>
+      <span><span class="name">${esc(cityName(r.city))}</span><br><span class="sub">${o ? esc(fmtDuration(o.dest.min)) : esc(t('legend.none'))}</span>${stationFlags(o)}</span>
       <span class="time">${right}</span></button></li>`;
   };
 
   view().innerHTML = `
     <button class="back" type="button">← ${esc(t('back'))}</button>
     <h2>${esc(cityName(from))}</h2>
-    <p class="muted small">${esc(t('dest.count', { n: rows.filter((r) => r.sleep).length }))} · ${esc(t('date.hint'))}</p>
+    <p class="muted small">${esc(t('dest.count', { n: rows.filter((r) => r.sleep).length }))} · ${esc(t(state.mode === 'arr' ? 'date.hint' : 'date.hintDep'))}</p>
+    <button class="btn secondary wide" type="button" id="build-trip">＋ ${esc(t('from.buildTrip'))}</button>
     ${withTrain.length ? `<ul class="dest-list">${withTrain.map(row).join('')}</ul>` : `<p>${esc(t('dest.none'))}</p>`}
     ${without.length ? `<details><summary class="small muted" style="margin-top:14px;cursor:pointer">${esc(t('dest.showAll'))} (${without.length})</summary><ul class="dest-list">${without.map(row).join('')}</ul></details>` : ''}`;
   view().querySelector('.back')!.addEventListener('click', () => go({ from: null, to: null }));
+  view().querySelector('#build-trip')!.addEventListener('click', () => startTrip([{ city: from, lo: 0, hi: 0 }]));
   view().querySelectorAll<HTMLButtonElement>('.dest').forEach((b) => {
     b.addEventListener('click', () => go({ to: b.dataset.id! }));
     b.addEventListener('mouseenter', () => hoverRoute(b.dataset.id!));
     b.addEventListener('mouseleave', () => hoverRoute(null));
   });
 
-  // map: start city, destinations coloured by arrival day, routes along the train's stops
+  // map: start city, destinations coloured by day, routes along the train's stops
   const feats: GeoJSON.Feature[] = [];
   const routes: GeoJSON.Feature[] = [];
   let i = 0;
   const coords: [number, number][] = [[fromCity.lon, fromCity.lat]];
+  const lbl: Label[] = [{ id: from, prio: 0, kind: 'stop' }];
   for (const r of rows) {
     const c = cityById.get(r.city);
     if (!c) continue;
     const main = !!(r.best && r.sleep);
     const color = main ? COLORS[r.best!.cat] : COLORS.none;
     feats.push(cityFeature(c, { color, r: main ? 5 : 3, opacity: main ? 1 : 0.55 }, i++));
-    if (main) coords.push([c.lon, c.lat]);
+    if (main) {
+      coords.push([c.lon, c.lat]);
+      lbl.push({ id: r.city, prio: 1000 - importance(r.city) / 2, kind: 'main' });
+    }
     if (main && r.best)
       routes.push({
         type: 'Feature',
@@ -361,6 +635,98 @@ async function renderFrom(from: string, refit = true) {
   feats.push(cityFeature(fromCity, { color: COLORS.accent, r: 8, opacity: 1 }, i++));
   routeIndex = new Map(routes.map((f) => [f.properties!.city as string, f.id as number]));
   setMapData(feats, routes);
+  setLabels([...lbl, ...hubLabels(new Set(lbl.map((l) => l.id)))]);
+  catLegend();
+  onCityClick = (id, ll) => {
+    if (id !== from && currentDestinations.has(id)) go({ to: id });
+    else defaultCard(id, ll);
+  };
+  if (refit) fit(coords);
+}
+
+// Night trains that reach `to`, grouped by the city you board in.
+async function renderTo(to: string, refit = true) {
+  const arrivals = await arrivalsTo(to);
+  const target = dayIndex(state.date);
+  const byOrigin = new Map<string, Departure[]>();
+  for (const a of arrivals) {
+    if (!a.from) continue;
+    if (!byOrigin.has(a.from)) byOrigin.set(a.from, []);
+    byOrigin.get(a.from)!.push(a);
+  }
+  const rows = [...byOrigin].map(([city, deps]) => {
+    const all = optionsTo(deps, to, target);
+    const best = all.find((o) => o.status !== 'S' && o.dest.sleep) ?? all.find((o) => o.status !== 'S') ?? null;
+    return { city, best, sleep: deps.some((d) => d.dest[0].sleep) };
+  });
+  rows.sort(
+    (a, b) =>
+      Number(!!b.best && b.sleep) - Number(!!a.best && a.sleep) ||
+      (a.best && b.best ? CAT_RANK[a.best.cat] - CAT_RANK[b.best.cat] : 0) ||
+      importance(b.city) - importance(a.city)
+  );
+  const main = rows.filter((r) => r.best && r.sleep);
+  const other = rows.filter((r) => !(r.best && r.sleep));
+  currentDestinations = new Set(rows.map((r) => r.city));
+
+  const row = (r: (typeof rows)[number]) => {
+    const o = r.best;
+    const right = o
+      ? `${esc(o.dep.time)} → ${esc(o.dest.time)}${o.dest.plus ? `<span class="plus">+${o.dest.plus}</span>` : ''}<small>${esc(t('dest.departs', { date: shortDate(o.depDay) }))} · ${esc(trips[o.dep.trip]?.train ?? '')}</small>`
+      : '';
+    return `<li><button class="dest" data-id="${r.city}">
+      <span class="dot ${o ? o.cat : ''}" aria-label="${o ? esc(catText(o.cat)) : esc(t('legend.none'))}"></span>
+      <span><span class="name">${esc(cityName(r.city))}</span><br><span class="sub">${o ? esc(fmtDuration(o.dest.min)) : esc(t('legend.none'))}</span>${stationFlags(o)}</span>
+      <span class="time">${right}</span></button></li>`;
+  };
+  view().innerHTML = `
+    <button class="back" type="button">← ${esc(t('back'))}</button>
+    <h2>${esc(t('to.title', { city: cityName(to) }))}</h2>
+    <p class="muted small">${esc(t('to.count', { n: rows.filter((r) => r.sleep).length }))} · ${esc(t('to.hint'))}</p>
+    ${main.length ? `<ul class="dest-list">${main.map(row).join('')}</ul>` : `<p>${esc(t('to.none'))}</p>`}
+    ${other.length ? `<details><summary class="small muted" style="margin-top:14px;cursor:pointer">${esc(t('to.other'))} (${other.length})</summary><ul class="dest-list">${other.map(row).join('')}</ul></details>` : ''}`;
+  view().querySelector('.back')!.addEventListener('click', () => go({ to: null }));
+  view().querySelectorAll<HTMLButtonElement>('.dest').forEach((b) => {
+    b.addEventListener('click', () => go({ from: b.dataset.id!, to }));
+    b.addEventListener('mouseenter', () => hoverRoute(b.dataset.id!));
+    b.addEventListener('mouseleave', () => hoverRoute(null));
+  });
+
+  // map: each train drawn once, from its first boarding point to the destination
+  const feats: GeoJSON.Feature[] = [];
+  const routes: GeoJSON.Feature[] = [];
+  const toCity = cityById.get(to)!;
+  const coords: [number, number][] = [[toCity.lon, toCity.lat]];
+  if (!main.length) for (const r of other) { const c = cityById.get(r.city); if (c) coords.push([c.lon, c.lat]); }
+  const longest = new Map<string, Option>();
+  for (const r of main) {
+    const o = r.best!;
+    const prev = longest.get(o.dep.trip);
+    if (!prev || o.dep.idx < prev.dep.idx) longest.set(o.dep.trip, o);
+  }
+  for (const o of longest.values())
+    routes.push({ type: 'Feature', id: routes.length, geometry: { type: 'LineString', coordinates: pathOf(o) }, properties: { color: COLORS[o.cat], width: 2.2, opacity: 0.7 } });
+  routeIndex = new Map();
+  let i = 0;
+  const lbl: Label[] = [{ id: to, prio: 0, kind: 'stop' }];
+  for (const r of rows) {
+    const c = cityById.get(r.city);
+    if (!c) continue;
+    const ok = !!(r.best && r.sleep);
+    feats.push(cityFeature(c, { color: ok ? COLORS[r.best!.cat] : COLORS.none, r: ok ? 4.5 : 3, opacity: ok ? 1 : 0.55 }, i++));
+    if (ok) {
+      coords.push([c.lon, c.lat]);
+      lbl.push({ id: r.city, prio: 1000 - importance(r.city) / 2, kind: 'main' });
+    }
+  }
+  feats.push(cityFeature(toCity, { color: COLORS.accent, r: 8, opacity: 1 }, i++));
+  setMapData(feats, routes);
+  setLabels([...lbl, ...hubLabels(new Set(lbl.map((l) => l.id)))]);
+  catLegend();
+  onCityClick = (id, ll) => {
+    if (id !== to && currentDestinations.has(id)) go({ from: id, to });
+    else defaultCard(id, ll);
+  };
   if (refit) fit(coords);
 }
 
@@ -386,18 +752,20 @@ async function renderRoute(from: string, to: string) {
   // trains that serve the route but not near the date
   for (const dep of deps)
     for (const dest of dep.dest)
-      if (dest.city === to && !byTrip.has(dep.trip))
-        byTrip.set(dep.trip, { dep, dest, depDay: target - dest.plus, status: dep.days[target - dest.plus] ?? '-', cat: 'on' });
+      if (dest.city === to && !byTrip.has(dep.trip)) {
+        const depDay = state.mode === 'arr' ? target - dest.plus : target;
+        byTrip.set(dep.trip, { dep, dest, depDay, status: dep.days[depDay] ?? '-', cat: 'on' });
+      }
   const list = [...byTrip.values()].sort((a, b) => (RUNS.has(a.status) ? 0 : 1) - (RUNS.has(b.status) ? 0 : 1) || CAT_RANK[a.cat] - CAT_RANK[b.cat] || a.dep.time.localeCompare(b.dep.time));
   const anyExpected = list.some((o) => o.dep.days.slice(Math.max(0, o.depDay - 3), o.depDay + 11).includes('E'));
 
-  const weekdays = t('weekday.short').split(',');
+  const wds = weekdays();
   const nightCell = (o: Option, k: number) => {
     const d = o.depDay + k;
     const s = o.dep.days[d] ?? '-';
     const date = dateAt(d);
-    const wd = weekdays[(date.getUTCDay() + 6) % 7];
-    const isTarget = d + o.dest.plus === target;
+    const wd = wds[(date.getUTCDay() + 6) % 7];
+    const isTarget = state.mode === 'arr' ? d + o.dest.plus === target : d === target;
     return `<div class="night st-${s}${isTarget ? ' target' : ''}" title="${esc(fmtDate(date, { dateStyle: 'full' }))}: ${esc(t('status.' + s))}"><span>${esc(wd)}</span><b>${date.getUTCDate()}</b><i></i></div>`;
   };
 
@@ -407,6 +775,7 @@ async function renderRoute(from: string, to: string) {
     const depDate = dateAt(o.depDay);
     const arrDate = dateAt(o.depDay + o.dest.plus);
     const runs = RUNS.has(o.status);
+    const pat = pattern(o.dep, o.depDay);
     const stops = trip.stops
       .map((s, i) => {
         const cls = i === o.dep.idx || i === o.dest.idx ? 'leg' : i < o.dep.idx || i > o.dest.idx ? 'off' : '';
@@ -430,14 +799,15 @@ async function renderRoute(from: string, to: string) {
         <div class="arrow">→</div>
         <div class="end"><div class="t">${esc(o.dest.time)}${o.dest.plus ? `<span class="plus">${esc(t('plusDay', { n: o.dest.plus }))}</span>` : ''}</div><div class="s">${esc(o.dest.station)}<br>${esc(fmtDate(arrDate, { weekday: 'short', day: 'numeric', month: 'short' }))}</div></div>
       </div>
-      <div class="small muted">${esc(t('route.duration'))}: ${esc(fmtDuration(o.dest.min))}${runs ? ` · <span class="dot ${o.cat}"></span> ${esc(t('legend.' + o.cat))}` : ''}</div>
+      <div class="small muted">${esc(t('route.duration'))}: ${esc(fmtDuration(o.dest.min))}${runs ? ` · <span class="dot ${o.cat}"></span> ${esc(catText(o.cat))}` : ''}</div>
+      <div class="small runs">${stripe(pat.runs)}${pat.seasonal && pat.first >= 0 ? ` <span class="muted">${esc(t('caveat.season', { train: '', from: shortDate(pat.first), to: shortDate(pat.last) }).trim())}</span>` : ''}</div>
       ${statusWarn}
-      ${[o.dep.station, o.dest.station].filter((st) => stationNote(st)).map((st) => `<div class="station-note"><strong>ⓘ ${esc(st)}:</strong> ${esc(stationNote(st)!)}</div>`).join('')}
+      ${stationNotes(o)}
       ${classes ? `<div class="chips">${classes}</div>` : ''}
       ${trip.note ? `<div class="warn"><strong>${esc(t('route.note'))}:</strong> ${esc(trip.note)}</div>` : ''}
       <h3>${esc(t('route.nights'))}</h3>
       <div class="nights">${Array.from({ length: 14 }, (_, k) => nightCell(o, k - 3)).join('')}</div>
-      <div class="actions">${book}${traffic}</div>
+      <div class="actions">${book}${traffic}${runs ? `<button class="btn secondary add-trip" type="button" data-day="${o.depDay}">＋ ${esc(t('route.addTrip'))}</button>` : ''}</div>
       <details class="stops"><summary>${esc(t('route.stops'))} (${trip.stops.length})</summary><ol>${stops}</ol></details>
     </article>`;
   };
@@ -456,6 +826,12 @@ async function renderRoute(from: string, to: string) {
     </div>
     ${list.map(card).join('')}`;
   view().querySelector('.back')!.addEventListener('click', () => go({ to: null }));
+  view().querySelectorAll<HTMLButtonElement>('.add-trip').forEach((b) =>
+    b.addEventListener('click', () => {
+      state.date = isoOf(dateAt(+b.dataset.day!));
+      startTrip([{ city: from, lo: 0, hi: 0 }, { city: to, lo: DEFAULT_NIGHTS, hi: DEFAULT_NIGHTS }]);
+    })
+  );
 
   // map: full train paths faint, travelled leg strong
   const feats: GeoJSON.Feature[] = [];
@@ -473,30 +849,326 @@ async function renderRoute(from: string, to: string) {
   for (const id of stopIds) {
     const c = cityById.get(id);
     if (!c || id === from || id === to) continue;
-    feats.push(cityFeature(c, { color: '#FFFFFF', r: 2.5, opacity: 1 }, i++));
+    feats.push(cityFeature(c, { color: '#FFFFFF', r: 2.5, opacity: 1, stroke: COLORS.none }, i++));
   }
   feats.push(cityFeature(cityById.get(from)!, { color: COLORS.accent, r: 8, opacity: 1 }, i++));
   const best = list[0];
   feats.push(cityFeature(cityById.get(to)!, { color: best && RUNS.has(best.status) ? COLORS[best.cat] : COLORS.none, r: 8, opacity: 1 }, i++));
   currentDestinations = new Set([to]);
   setMapData(feats, routes);
+  setLabels([{ id: from, prio: 0, kind: 'stop' }, { id: to, prio: 1, kind: 'stop' }, ...hubLabels(new Set([from, to]))]);
+  catLegend();
+  onCityClick = (id, ll) => defaultCard(id, ll);
   fit(coords);
 }
 
+// ---------- trips with several stops ----------
+// Work out which train each leg takes. A stop's nights are a range: the first night in the range
+// on which the next train runs is used, so trains that only run on some days still fit.
+async function planTrip(stops: Stop[]): Promise<Plan> {
+  const legs: Leg[] = [];
+  let day = dayIndex(state.date);
+  let arrDay = day;
+  for (let k = 0; k < stops.length - 1; k++) {
+    const a = stops[k], b = stops[k + 1];
+    const deps = await departuresFrom(a.city);
+    const candidates = k === 0 ? [day] : Array.from({ length: a.hi - a.lo + 1 }, (_, n) => arrDay + a.lo + n);
+    let leg: Leg | null = null;
+    for (const d of candidates) {
+      const opts = legOptions(deps, b.city, d);
+      if (opts.length) {
+        leg = { k, depDay: d, opt: opts[0], nights: k ? d - arrDay : 0, extra: k ? d - (arrDay + a.lo) : 0, noRoute: false };
+        break;
+      }
+    }
+    if (!leg) {
+      const noRoute = !deps.some((dep) => dep.dest.some((x) => x.city === b.city));
+      leg = { k, depDay: candidates[0], opt: null, nights: k ? a.lo : 0, extra: 0, noRoute };
+    }
+    legs.push(leg);
+    arrDay = leg.opt ? leg.depDay + leg.opt.dest.plus : leg.depDay + 1;
+  }
+  const last = stops[stops.length - 1];
+  return { legs, arrDay, nextDay: stops.length > 1 ? arrDay + last.lo : day };
+}
+
+const undoStack: string[] = [];
+function setTrip(stops: Stop[] | null, opts: { undoText?: string; date?: string } = {}) {
+  if (state.trip) undoStack.push(`${state.date}|${encodeTrip(state.trip)}`);
+  if (undoStack.length > 50) undoStack.shift();
+  if (opts.date) state.date = opts.date;
+  go({ trip: stops && stops.length ? stops : null, from: null, to: null, swap: null });
+  if (opts.undoText) toast(opts.undoText, undo);
+}
+function undo() {
+  const prev = undoStack.pop();
+  if (!prev) return;
+  const [date, enc] = prev.split('|');
+  state.date = date;
+  go({ trip: decodeTrip(enc), swap: null, from: null, to: null });
+}
+function startTrip(stops: Stop[]) {
+  setTrip(stops);
+}
+
+async function renderTrip(stops: Stop[], refit = true) {
+  const plan = await planTrip(stops);
+  const swapping = state.swap !== null && state.swap > 0 && state.swap < stops.length ? state.swap : null;
+  const last = stops[stops.length - 1];
+  const home = stops[0].city;
+
+  // candidates for the next stop (or for the stop being swapped)
+  const pivot = swapping !== null ? stops[swapping - 1] : last;
+  const pivotDay = swapping !== null ? (plan.legs[swapping - 1]?.depDay ?? plan.nextDay) : plan.nextDay;
+  const pivotDeps = await departuresFrom(pivot.city);
+  const nextStop = swapping !== null ? stops[swapping + 1] : undefined;
+  type Cand = { city: string; opt: Option; fits: boolean };
+  const cands = new Map<string, Cand>();
+  const inTrip = new Set(stops.map((s) => s.city));
+  for (const dep of pivotDeps)
+    for (const dest of dep.dest) {
+      if (!dest.sleep || dest.city === pivot.city) continue;
+      if (swapping !== null && dest.city === stops[swapping].city) continue;
+      const status = dep.days[pivotDay];
+      if (!status || !RUNS.has(status)) continue;
+      const prev = cands.get(dest.city);
+      const opt: Option = { dep, dest, depDay: pivotDay, status, cat: 'on' };
+      if (!prev || STATUS_RANK[status] < STATUS_RANK[prev.opt.status] || dest.min < prev.opt.dest.min) cands.set(dest.city, { city: dest.city, opt, fits: false });
+    }
+  if (nextStop)
+    for (const c of cands.values()) {
+      const deps = await departuresFrom(c.city);
+      c.fits = deps.some((d) => d.dest.some((x) => x.city === nextStop.city));
+    }
+  // cities already in the trip are not offered again, except the way home at the end
+  for (const id of inTrip) if (swapping !== null || id !== home || stops.length < 2) cands.delete(id);
+  const candList = [...cands.values()].sort((a, b) => Number(b.fits) - Number(a.fits) || importance(b.city) - importance(a.city));
+  const homeOpt = swapping === null && stops.length > 1 && last.city !== home ? legOptions(pivotDeps, home, pivotDay)[0] : undefined;
+  const homeExists = swapping === null && stops.length > 1 && last.city !== home && pivotDeps.some((d) => d.dest.some((x) => x.city === home));
+
+  // caveats
+  const caveats: string[] = [];
+  const used = plan.legs.filter((l) => l.opt);
+  const expected = used.filter((l) => l.opt!.status === 'E').length;
+  if (expected) caveats.push(t('caveat.expected', { n: expected, m: used.length }));
+  for (const l of plan.legs) {
+    const from = cityName(stops[l.k].city), to = cityName(stops[l.k + 1].city);
+    if (!l.opt) {
+      caveats.push(t('caveat.broken', { from, to }));
+      continue;
+    }
+    const train = trips[l.opt.dep.trip]?.train ?? '';
+    const p = pattern(l.opt.dep, l.depDay);
+    if (p.unknown) caveats.push(t('caveat.unknown', { train }));
+    else if (!p.daily) caveats.push(t('caveat.days', { train, days: daysList(p.runs) }));
+    if (p.seasonal && p.first >= 0) caveats.push(t('caveat.season', { train, from: shortDate(p.first), to: shortDate(p.last) }));
+  }
+
+  // ---- panel ----
+  const stepper = (k: number, s: Stop) => `
+    <div class="nights-ctl" role="group" aria-label="${esc(t('trip.nights'))}">
+      <button type="button" data-act="less" data-k="${k}" aria-label="${esc(t('trip.less'))}" ${s.lo <= 1 ? 'disabled' : ''}>−</button>
+      <span>${esc(s.lo === s.hi ? nightsText(s.lo) : t('trip.nightsRange', { lo: s.lo, hi: s.hi }))}</span>
+      <button type="button" data-act="more" data-k="${k}" aria-label="${esc(t('trip.more'))}">+</button>
+      <button type="button" class="range" data-act="range" data-k="${k}" aria-pressed="${s.hi > s.lo}" title="${esc(t('trip.nightsRange', { lo: s.lo, hi: s.lo + 1 }))}">±</button>
+    </div>`;
+  const legHtml = (l: Leg) => {
+    const to = stops[l.k + 1];
+    if (!l.opt)
+      return `<div class="leg broken"><div class="warn bad">${esc(l.noRoute ? t('trip.legNoRoute') : t('trip.legNone', { city: cityName(stops[l.k].city) }))}</div></div>`;
+    const o = l.opt;
+    const trip = trips[o.dep.trip];
+    const ags = agenciesOf(trip);
+    const p = pattern(o.dep, l.depDay);
+    const book = ags
+      .map(({ a, extra }) => `<a href="${esc(extra.bookingUrl ?? a.url)}" target="_blank" rel="noopener">${esc(t('route.book', { operator: a.brand }))} ↗</a>`)
+      .join(' · ');
+    return `<div class="leg">
+      <div class="leg-line"><span class="train">${esc(trip.train)}</span> <span class="status st-${o.status}">${esc(t('status.' + o.status))}</span></div>
+      <div class="small">${esc(shortDate(l.depDay))} ${esc(o.dep.time)} ${esc(o.dep.station)} → ${esc(o.dest.time)}${o.dest.plus ? `<span class="plus">+${o.dest.plus}</span>` : ''} ${esc(o.dest.station)}</div>
+      <div class="small runs">${stripe(p.runs)} <span class="muted">${esc(fmtDuration(o.dest.min))}</span></div>
+      ${stationNotes(o)}
+      <div class="small">${book}</div>
+    </div>`;
+  };
+  const stopHtml = (s: Stop, k: number) => {
+    const legIn = plan.legs[k - 1];
+    const legOut = plan.legs[k];
+    const info =
+      legOut && legOut.extra > 0 && legOut.opt
+        ? `<div class="small note">${esc(t('trip.chosen', { n: legOut.nights, train: trips[legOut.opt.dep.trip]?.train ?? '', days: daysList(pattern(legOut.opt.dep, legOut.depDay).runs) }))}</div>`
+        : '';
+    const arr = legIn?.opt ? `<span class="muted small">${esc(shortDate(legIn.depDay + legIn.opt.dest.plus))} ${esc(legIn.opt.dest.time)}</span>` : '';
+    return `<li class="stop${swapping === k ? ' swapping' : ''}" data-k="${k}">
+      <div class="stop-head"><span class="num">${k + 1}</span><span class="name">${esc(cityName(s.city))}</span>${arr}
+        ${k > 0 ? `<span class="stop-acts"><button type="button" class="link" data-act="swap" data-k="${k}">${esc(t('trip.swap'))}</button><button type="button" class="x" data-act="remove" data-k="${k}" aria-label="${esc(t('trip.remove'))} ${esc(cityName(s.city))}">×</button></span>` : ''}
+      </div>
+      ${k > 0 ? stepper(k, s) : `<div class="small muted">${esc(t('trip.departs', { date: shortDate(dayIndex(state.date)) }))}</div>`}
+      ${info}
+      ${legOut ? legHtml(legOut) : ''}
+    </li>`;
+  };
+  const candRow = (c: Cand) => `<li><button class="dest" data-id="${c.city}" data-act="${swapping !== null ? 'replace' : 'add'}">
+      <span class="dot" style="background:${c.fits || swapping === null ? COLORS.on : COLORS.none}"></span>
+      <span><span class="name">${esc(cityName(c.city))}</span><br><span class="sub">${esc(trips[c.opt.dep.trip]?.train ?? '')} · ${esc(fmtDuration(c.opt.dest.min))}${c.fits ? ` · ${esc(t('trip.legend.fits'))}` : ''}</span>${stationFlags(c.opt)}</span>
+      <span class="time">${esc(c.opt.dep.time)} → ${esc(c.opt.dest.time)}${c.opt.dest.plus ? `<span class="plus">+${c.opt.dest.plus}</span>` : ''}</span></button></li>`;
+
+  const nextBlock =
+    swapping !== null
+      ? `<div class="next-box swap">
+          <p>${esc(nextStop ? t('trip.swapping', { city: cityName(stops[swapping].city), next: cityName(nextStop.city) }) : t('trip.swappingLast', { city: cityName(stops[swapping].city) }))}</p>
+          <button type="button" class="btn secondary" data-act="cancel">${esc(t('trip.cancel'))}</button>
+          <ul class="dest-list">${candList.map(candRow).join('')}</ul>
+        </div>`
+      : `<div class="next-box">
+          <h3>${esc(t('trip.next'))}</h3>
+          ${candList.length ? `<p class="small muted">${esc(t('trip.nextHint', { date: shortDate(plan.nextDay) }))}</p>` : `<p class="small">${esc(t('trip.nextNone', { city: cityName(last.city), date: shortDate(plan.nextDay) }))}</p>`}
+          ${homeOpt ? `<button type="button" class="btn wide" data-act="home">${esc(t('trip.home', { city: cityName(home) }))} · ${esc(homeOpt.dep.time)} → ${esc(homeOpt.dest.time)}</button>` : stops.length > 1 && last.city !== home && !homeExists ? `<p class="small muted">${esc(t('trip.homeNone', { city: cityName(home) }))}</p>` : ''}
+          <ul class="dest-list">${candList.map(candRow).join('')}</ul>
+        </div>`;
+
+  view().innerHTML = `
+    <div class="trip-head"><h2>${esc(t('trip.title'))}</h2><button type="button" class="link" data-act="clear">${esc(t('trip.clear'))}</button></div>
+    ${caveats.length ? `<div class="caveats"><strong>${esc(t('trip.caveats'))}</strong><ul>${caveats.map((c) => `<li>${esc(c)}</li>`).join('')}</ul></div>` : ''}
+    <ol class="trip">${stops.map(stopHtml).join('')}</ol>
+    ${nextBlock}`;
+
+  view().querySelectorAll<HTMLElement>('[data-act]').forEach((el) =>
+    el.addEventListener('click', () => {
+      const k = Number(el.dataset.k);
+      const s = stops.map((x) => ({ ...x }));
+      switch (el.dataset.act) {
+        case 'less':
+          s[k].lo = Math.max(1, s[k].lo - 1);
+          s[k].hi = Math.max(s[k].lo, s[k].hi - 1);
+          return setTrip(s);
+        case 'more':
+          s[k].lo = Math.min(14, s[k].lo + 1);
+          s[k].hi = Math.min(14, s[k].hi + 1);
+          return setTrip(s);
+        case 'range':
+          s[k].hi = s[k].hi > s[k].lo ? s[k].lo : s[k].lo + 1;
+          return setTrip(s);
+        case 'remove': {
+          const name = cityName(s[k].city);
+          s.splice(k, 1);
+          return setTrip(s, { undoText: t('trip.removed', { city: name }) });
+        }
+        case 'swap':
+          state.swap = k;
+          return render(false);
+        case 'cancel':
+          state.swap = null;
+          return render(false);
+        case 'clear':
+          return setTrip(null, { undoText: t('trip.removed', { city: t('trip.title') }) });
+        case 'home':
+          s.push({ city: home, lo: DEFAULT_NIGHTS, hi: DEFAULT_NIGHTS });
+          return setTrip(s);
+        case 'add':
+          s.push({ city: el.dataset.id!, lo: DEFAULT_NIGHTS, hi: DEFAULT_NIGHTS });
+          return setTrip(s);
+        case 'replace':
+          s[swapping!] = { ...s[swapping!], city: el.dataset.id! };
+          return setTrip(s);
+      }
+    })
+  );
+  view().querySelectorAll<HTMLButtonElement>('.dest').forEach((b) => {
+    b.addEventListener('mouseenter', () => hoverRoute(b.dataset.id!));
+    b.addEventListener('mouseleave', () => hoverRoute(null));
+  });
+
+  // ---- map ----
+  const feats: GeoJSON.Feature[] = [];
+  const routes: GeoJSON.Feature[] = [];
+  const coords: [number, number][] = [];
+  let i = 0;
+  routeIndex = new Map();
+  for (const c of candList) {
+    const city = cityById.get(c.city)!;
+    const color = swapping === null || c.fits ? COLORS.on : COLORS.none;
+    const id = routes.length;
+    routes.push({ type: 'Feature', id, geometry: { type: 'LineString', coordinates: pathOf(c.opt) }, properties: { color, width: 1.6, opacity: 0.6 } });
+    routeIndex.set(c.city, id);
+    feats.push(cityFeature(city, { color, r: 5, opacity: 1 }, i++));
+    coords.push([city.lon, city.lat]);
+  }
+  for (const l of plan.legs) {
+    const a = cityById.get(stops[l.k].city)!, b = cityById.get(stops[l.k + 1].city)!;
+    if (l.opt) routes.push({ type: 'Feature', id: routes.length, geometry: { type: 'LineString', coordinates: pathOf(l.opt) }, properties: { color: COLORS.accent, width: 4, opacity: 0.95 } });
+    else routes.push({ type: 'Feature', id: routes.length, geometry: { type: 'LineString', coordinates: [[a.lon, a.lat], [b.lon, b.lat]] }, properties: { color: COLORS.bad, width: 3, opacity: 0.9, dashed: true } });
+  }
+  const lbl: Label[] = [];
+  stops.forEach((s, k) => {
+    const c = cityById.get(s.city)!;
+    feats.push(cityFeature(c, { color: '#FFFFFF', r: 10, opacity: 1, stroke: COLORS.accent, sw: 2.5 }, i++));
+    coords.push([c.lon, c.lat]);
+    lbl.push({ id: s.city, prio: k, kind: 'stop', num: k + 1 });
+  });
+  for (const c of candList) lbl.push({ id: c.city, prio: 100 + (1000 - importance(c.city) / 2), kind: 'main' });
+  setMapData(feats, routes);
+  setLabels([...lbl, ...hubLabels(new Set(lbl.map((l) => l.id)))]);
+  setLegend(
+    swapping !== null && nextStop
+      ? [[COLORS.accent, t('trip.legend.leg')], [COLORS.on, t('trip.legend.fits')], [COLORS.none, t('trip.legend.other')]]
+      : [[COLORS.accent, t('trip.legend.leg')], [COLORS.on, t('trip.legend.next')]]
+  );
+
+  onCityClick = (id, ll) => {
+    const k = stops.findIndex((s) => s.city === id);
+    if (swapping !== null && cands.has(id)) {
+      const s = stops.map((x) => ({ ...x }));
+      s[swapping] = { ...s[swapping], city: id };
+      return setTrip(s);
+    }
+    if (k > 0) {
+      const s0 = stops[k];
+      return cityCard(id, ll, `<span class="muted">${esc(s0.lo === s0.hi ? nightsText(s0.lo) : t('trip.nightsRange', { lo: s0.lo, hi: s0.hi }))}</span>`, [
+        { label: t('trip.more'), run: () => setTrip(stops.map((x, j) => (j === k ? { ...x, lo: Math.min(14, x.lo + 1), hi: Math.min(14, x.hi + 1) } : x))) },
+        { label: t('trip.less'), run: () => setTrip(stops.map((x, j) => (j === k ? { ...x, lo: Math.max(1, x.lo - 1), hi: Math.max(Math.max(1, x.lo - 1), x.hi - 1) } : x))) },
+        { label: t('trip.swap'), run: () => ((state.swap = k), render(false)) },
+        { label: t('trip.remove'), run: () => setTrip(stops.filter((_, j) => j !== k), { undoText: t('trip.removed', { city: cityName(id) }) }) },
+      ]);
+    }
+    if (swapping === null && cands.has(id)) return setTrip([...stops, { city: id, lo: DEFAULT_NIGHTS, hi: DEFAULT_NIGHTS }]);
+    if (swapping === null && id === home && homeOpt) return setTrip([...stops, { city: id, lo: DEFAULT_NIGHTS, hi: DEFAULT_NIGHTS }]);
+    defaultCard(id, ll);
+  };
+  if (refit) fit(coords);
+}
+
 // ---------- navigation ----------
+let renderSeq = 0;
 async function render(refit = true) {
-  const input = $<HTMLInputElement>('#city-input');
-  input.value = state.from ? cityName(state.from) : '';
+  const seq = ++renderSeq;
+  actionPopup?.remove();
+  const from = $<HTMLInputElement>('#city-input');
+  const to = $<HTMLInputElement>('#to-input');
+  const trip = state.trip;
+  from.value = trip ? cityName(trip[0].city) : state.from ? cityName(state.from) : '';
+  to.value = trip ? '' : state.to ? cityName(state.to) : '';
+  $('#to-label').textContent = t(trip ? 'to.labelTrip' : 'to.label');
+  const mode = $<HTMLSelectElement>('#mode-input');
+  mode.value = trip ? 'dep' : state.mode;
+  mode.disabled = !!trip;
+  $('#date-label').textContent = t('date.field');
   $<HTMLInputElement>('#date-input').value = state.date;
-  if (!state.from) renderIntro();
-  else if (!state.to) await renderFrom(state.from, refit);
-  else await renderRoute(state.from, state.to);
-  view().scrollTop = 0;
+  document.body.classList.toggle('trip-mode', !!trip);
+  if (trip) await renderTrip(trip, refit);
+  else if (state.from && state.to) await renderRoute(state.from, state.to);
+  else if (state.from) await renderFrom(state.from, refit);
+  else if (state.to) await renderTo(state.to, refit);
+  else renderIntro();
+  if (seq !== renderSeq) return;
+  const swapBox = view().querySelector('.next-box.swap');
+  if (swapBox) swapBox.scrollIntoView({ block: 'start' });
+  else view().scrollTop = 0;
 }
 
 function go(change: Partial<typeof state>, push = true) {
   Object.assign(state, change);
-  if (!state.from) state.to = null;
+  if (state.from && state.from === state.to) state.to = null;
   writeURL(push);
   render();
 }
@@ -505,8 +1177,7 @@ function initControls() {
   const list = $<HTMLDataListElement>('#city-list');
   const byLabel = new Map<string, string>();
   const opts: string[] = [];
-  for (const c of cities) {
-    if (!c.dest) continue;
+  for (const c of [...cities].sort((a, b) => importance(b.id) - importance(a.id))) {
     const labels = new Set([cityName(c.id), c.name, c.name_en, ...Object.values(cfg.cityNames[c.id] ?? {})]);
     for (const l of labels) {
       if (!l || byLabel.has(l.toLowerCase())) continue;
@@ -515,16 +1186,40 @@ function initControls() {
     }
   }
   list.innerHTML = opts.join('');
-  const input = $<HTMLInputElement>('#city-input');
-  const pick = () => {
-    const id = byLabel.get(input.value.trim().toLowerCase());
-    if (id && id !== state.from) go({ from: id, to: null });
+  const from = $<HTMLInputElement>('#city-input');
+  const to = $<HTMLInputElement>('#to-input');
+  const idOf = (v: string) => byLabel.get(v.trim().toLowerCase());
+  const pickFrom = () => {
+    const v = from.value.trim();
+    if (!v) {
+      if (state.trip) return setTrip(null);
+      if (state.from) go({ from: null });
+      return;
+    }
+    const id = idOf(v);
+    if (!id) return;
+    if (state.trip) {
+      if (id !== state.trip[0].city) setTrip([{ city: id, lo: 0, hi: 0 }, ...state.trip.slice(1)]);
+    } else if (id !== state.from) go({ from: id });
   };
-  input.addEventListener('change', pick);
-  input.addEventListener('input', () => {
-    // datalist selection fires input; only act on exact matches
-    if (byLabel.has(input.value.trim().toLowerCase())) pick();
-  });
+  const pickTo = () => {
+    const v = to.value.trim();
+    if (!v) {
+      if (state.to && !state.trip) go({ to: null });
+      return;
+    }
+    const id = idOf(v);
+    if (!id) return;
+    if (state.trip) setTrip([...state.trip, { city: id, lo: DEFAULT_NIGHTS, hi: DEFAULT_NIGHTS }]);
+    else if (id !== state.to) go({ to: id });
+  };
+  for (const [input, pick] of [[from, pickFrom], [to, pickTo]] as const) {
+    input.addEventListener('change', pick);
+    input.addEventListener('input', () => {
+      // datalist selection fires input; act on exact matches and on clearing the field
+      if (!input.value.trim() || idOf(input.value)) pick();
+    });
+  }
 
   const date = $<HTMLInputElement>('#date-input');
   date.min = isoOf(dateAt(1));
@@ -535,9 +1230,26 @@ function initControls() {
     writeURL(false);
     render(false);
   });
+  const mode = $<HTMLSelectElement>('#mode-input');
+  mode.addEventListener('change', () => {
+    state.mode = mode.value === 'arr' ? 'arr' : 'dep';
+    writeURL(false);
+    render(false);
+  });
   window.addEventListener('popstate', () => {
     readURL();
     render();
+  });
+  window.addEventListener('keydown', (e) => {
+    const target = e.target as HTMLElement;
+    if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !/INPUT|SELECT|TEXTAREA/.test(target.tagName) && state.trip && undoStack.length) {
+      e.preventDefault();
+      undo();
+    }
+    if (e.key === 'Escape' && state.swap !== null) {
+      state.swap = null;
+      render(false);
+    }
   });
 }
 

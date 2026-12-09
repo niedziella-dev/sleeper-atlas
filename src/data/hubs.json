@@ -1,0 +1,13 @@
+{
+  "_comment": "Night-train hubs that always get a name on the Europe map, most important first. City ids from public/data/cities.json. Edit by hand.",
+  "hubs": [
+    "wien-at", "munchen-de", "berlin-de", "hamburg-de", "paris-fr", "roma-it", "zurich-ch", "praha-cz",
+    "budapest-hu", "warszawa-pl", "amsterdam-nl", "bruxelles-brussel-be", "milano-it", "venezia-it",
+    "kobenhavn-dk", "stockholm-se", "oslo-no", "london-uk", "krakow-pl", "zagreb-hr", "bucuresti-ro",
+    "sofia-bg", "kyiv-ua", "lviv-ua", "salzburg-at", "innsbruck-at", "koln-de", "split-hr", "ljubljana-si",
+    "bratislava-sk", "beograd-rs", "nice-fr", "marseille-saint-charles-fr", "toulouse-matabiau-fr",
+    "firenze-it", "napoli-it", "bologna-it", "basel-ch", "frankfurt-main-de", "graz-at", "edinburgh-uk",
+    "inverness-uk", "malmo-se", "trondheim-no", "lulea-se", "helsinki-fi", "rovaniemi-fi", "kosice-sk",
+    "odesa-ua", "bar-me"
+  ]
+}
