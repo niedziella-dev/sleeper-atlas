@@ -28,6 +28,7 @@ jobs:
         run: |
           mkdir -p docs/feeds-report
           cp public/data/feeds.json docs/feeds-report/feeds.json
+          gzip -c public/data/daytrains.json > docs/feeds-report/daytrains.json.gz
           cp build-daytrains.log docs/feeds-report/build.log
           ls -la public/data/daytrains.json >> docs/feeds-report/build.log
           node -e '
