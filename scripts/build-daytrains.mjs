@@ -394,7 +394,8 @@ for (const feed of config.feeds) {
       firstDate: ymdIso(f.firstYmd),
       lastDate: ymdIso(f.lastYmd), // last day with any rail service at all (can be beyond the window)
       lastDayInWindow: m.lastDay >= 0 ? isoAt(m.lastDay) : null,
-      fullUntil: m.fullUntil >= 0 ? isoAt(m.fullUntil) : null,
+      // full to the end of the window: report the feed's last day instead (it reaches further)
+      fullUntil: m.fullUntil < 0 ? null : m.fullUntil === DAYS - 1 && ymdIso(f.lastYmd) > isoAt(DAYS - 1) ? ymdIso(f.lastYmd) : isoAt(m.fullUntil),
       fullDays: m.fullUntil + 1, // days ahead from the build date with a full timetable
       trainsPerDay: m.normal,
       weekly: m.weekly,

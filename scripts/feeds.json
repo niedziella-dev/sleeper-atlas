@@ -14,7 +14,7 @@
       "attribution": "Eurostar",
       "note": "First in the list so Eurostar's own times win over the copies in the SNCF, NS and SNCB feeds. Found via Transitous feeds/fr.json.",
       "train": {
-        "label": "Eurostar"
+        "label": "ES"
       }
     },
     {

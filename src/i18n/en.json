@@ -241,5 +241,6 @@
   "status.c.feedFail": "import failed: {names}",
   "status.c.pill.feed": "Official timetable",
   "conn.feed": "official timetable, fetched {date}",
-  "guess.dayFeed": "The official timetable reaches {date}. Your travel day is later, so the times are a guess from the same weekdays before."
+  "guess.dayFeed": "The official timetable reaches {date}. Your travel day is later, so the times are a guess from the same weekdays before.",
+  "status.c.pill.feedCommunity": "Community feed (official data)"
 }

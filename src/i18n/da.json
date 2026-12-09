@@ -241,5 +241,6 @@
   "status.c.feedFail": "hentning fejlede: {names}",
   "status.c.pill.feed": "Officiel køreplan",
   "conn.feed": "officiel køreplan, hentet {date}",
-  "guess.dayFeed": "Den officielle køreplan rækker til {date}. Din rejsedag ligger efter, så tiderne er et gæt ud fra de samme ugedage før."
+  "guess.dayFeed": "Den officielle køreplan rækker til {date}. Din rejsedag ligger efter, så tiderne er et gæt ud fra de samme ugedage før.",
+  "status.c.pill.feedCommunity": "Fællesskabsfeed (officielle data)"
 }

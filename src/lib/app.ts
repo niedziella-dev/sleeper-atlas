@@ -1957,11 +1957,16 @@ function renderStatus() {
         const failed = fs.filter((f) => !f.ok);
         if (failed.length) day += ` · ${t('status.c.feedFail', { names: failed.map((f) => f.name).join(', ') })}`;
       }
-      const pill = d.day === 'hand' || d.day === 'feed' ? 'ok' : d.day === 'open' ? 'soon' : d.day === 'none' ? 'unknown' : 'guess';
+      // imported: green when the official timetable reaches at least two months ahead, amber when shorter
+      const feedUntil = okFeeds.map((f) => f.fullUntil!).sort()[0];
+      const soon = isoOf(new Date(toDate(today).getTime() + 60 * dayMs));
+      const community = okFeeds.length > 0 && okFeeds.every((f) => f.kind === 'community');
+      const pillKey = d.day === 'feed' && community ? 'feedCommunity' : d.day;
+      const pill = d.day === 'feed' ? (feedUntil >= soon ? 'ok' : 'soon') : d.day === 'hand' ? 'ok' : d.day === 'open' ? 'soon' : d.day === 'none' ? 'unknown' : 'guess';
       return `<li><span><b>${esc(cname(code))}</b> <span class="muted small">${esc(t('status.c.trips', { n: c.trips }))}</span><br>
         <span class="small">${esc(t('status.c.night'))}: ${esc(night)}</span><br>
         <span class="small muted">${esc(t('status.c.day'))}: ${esc(day)}${d.url ? ` · ${statusLink(d.url)}` : ''}</span></span>
-        <span class="status-pill ${pill}">${esc(t('status.c.pill.' + d.day))}</span></li>`;
+        <span class="status-pill ${pill}">${esc(t('status.c.pill.' + pillKey))}</span></li>`;
     };
     parts.push(`<section class="status-sec"><h3>${esc(t('status.c.head'))}</h3>
       <p class="small">${esc(t('status.c.body'))}</p>
