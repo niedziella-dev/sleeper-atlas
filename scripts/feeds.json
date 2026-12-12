@@ -1,5 +1,5 @@
 {
-  "_comment": "Official day-train timetables (GTFS) imported by scripts/build-daytrains.mjs. One entry per feed; a country can have several. urls are tried in order. agencies.include / agencies.exclude are case-insensitive regexes on agency_name (only rail routes are read anyway: route_type 2 and 100-117 except 109 suburban). Where the feeds live comes from the Transitous feed list (CC0, github.com/public-transport/transitous/tree/main/feeds), checked 2026-12-09; the files are downloaded from the sources themselves. kind: official = published by the operator or a national access point; converted = official data converted to GTFS by a volunteer; community = built by volunteers from official data.",
+  "_comment": "Official day-train timetables (GTFS) imported by scripts/build-daytrains.mjs. One entry per feed; a country can have several. urls are tried in order; {year} in a url = a feed in one file per timetable year (this year's and next year's file are read and merged). agencies.include / agencies.exclude are case-insensitive regexes on agency_name (only rail routes are read anyway: route_type 2 and 100-117 except 109 suburban). Where the feeds live comes from the Transitous feed list (CC0, github.com/public-transport/transitous/tree/main/feeds), checked 2026-12-09; the files are downloaded from the sources themselves. kind: official = published by the operator or a national access point; converted = official data converted to GTFS by a volunteer; community = built by volunteers from official data.",
   "feeds": [
     {
       "id": "eurostar",
@@ -186,6 +186,49 @@
       "page": "https://livetransport.eu/",
       "licence": "CC BY 4.0",
       "attribution": "livetransport.eu"
+    },
+    {
+      "id": "at-railway",
+      "country": "AT",
+      "name": "Mobilitätsverbünde Österreich, Railway Current Reference Data (GTFS)",
+      "kind": "official",
+      "urls": [
+        "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/66/{year}/file"
+      ],
+      "page": "https://data.mobilitaetsverbuende.at/",
+      "licence": "Mobilitätsverbünde Österreich terms of use (commercial use allowed with attribution)",
+      "attribution": "Data source: Mobilitätsverbünde Österreich OG - data.mobilitaetsverbuende.at",
+      "terms": "https://mobilitaetsverbuende.atlassian.net/wiki/spaces/DBP/pages/185237505/Terms+of+Use",
+      "transitous": "at / Railway-Current-Reference-Data-2026 and -2027",
+      "note": "One file per timetable year ({year}); ÖBB, WESTbahn and the foreign operators running in Austria. The terms ask users to tell services@mobilitaetsverbuende.at about applications using the data."
+    },
+    {
+      "id": "ch-sbb",
+      "country": "CH",
+      "name": "opentransportdata.swiss, Swiss timetable (GTFS)",
+      "kind": "official",
+      "urls": [
+        "https://data.opentransportdata.swiss/de/dataset/timetable-{year}-gtfs2020/permalink"
+      ],
+      "page": "https://opentransportdata.swiss/",
+      "licence": "opentransportdata.swiss terms of use (attribution required)",
+      "attribution": "Source: opentransportdata.swiss",
+      "terms": "https://opentransportdata.swiss/de/terms-of-use/",
+      "transitous": "ch / opentransportdataswiss26 and opentransportdataswiss27",
+      "note": "One file per timetable year ({year}); file downloads need no registration (terms checked 2026-12-12). The whole Swiss network incl. buses, so the file is large."
+    },
+    {
+      "id": "de-fv",
+      "country": "DE",
+      "name": "gtfs.de, German long-distance rail (GTFS from DELFI)",
+      "kind": "converted",
+      "urls": [
+        "https://download.gtfs.de/germany/fv_free/latest.zip"
+      ],
+      "page": "https://gtfs.de/de/feeds/de_fv/",
+      "licence": "CC BY 4.0",
+      "attribution": "gtfs.de, from DELFI e.V. timetable data",
+      "note": "Free long-distance feed (about 8,200 trips); the page only shows ICE and IC, whether EC, Nightjet and FlixTrain are in it is not verified (checked 2026-12-12)."
     }
   ]
 }

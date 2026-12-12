@@ -546,7 +546,7 @@ function placeLabels() {
   const all: Label[] = [...labels];
   const have = new Set(all.map((l) => l.id));
   // everything else gets a name once you zoom in
-  if (zoom >= 5.5) for (const c of cities) if (c.dest && !have.has(c.id)) all.push({ id: c.id, prio: 5000 - c.dest, kind: 'minor' });
+  if (zoom >= 5.5) for (const c of cities) if (onMap(c) && !have.has(c.id)) all.push({ id: c.id, prio: 5000 - c.dest, kind: 'minor' });
   all.sort((a, b) => a.prio - b.prio);
   const W = map.getContainer().clientWidth, H = map.getContainer().clientHeight;
   const boxes: [number, number, number, number][] = [];
@@ -691,14 +691,20 @@ function renderIntro() {
 
   introMap();
 }
-// all cities with night trains, main hubs larger (front page and status page)
+// Cities drawn on the overview map: those with night trains, plus the start cities without one of their own
+// (Aarhus, Aalborg, Odense, Kolding: daycities.json), which reach the night trains by day train
+const onMap = (c: City) => c.dest > 0 || cfg.daycities.some((d) => d.id === c.id);
+
+// all cities with night trains and the day-train start cities, main hubs larger (front page and status page)
 function introMap() {
   setMapData(
     cities
-      .filter((c) => c.dest)
+      .filter(onMap)
       .sort((a, b) => Number(HUB_RANK.has(a.id)) - Number(HUB_RANK.has(b.id)))
       .map((c, i) => HUB_RANK.has(c.id)
         ? cityFeature(c, { color: COLORS.accent, r: 5, opacity: 1 }, i)
+        : cfg.portStarts.includes(c.id)
+        ? cityFeature(c, { color: COLORS.accent, r: 3.5, opacity: 0.9 }, i)
         : cityFeature(c, { color: '#5B6B80', r: 2.2, opacity: 0.55, sw: 0 }, i)),
     []
   );
