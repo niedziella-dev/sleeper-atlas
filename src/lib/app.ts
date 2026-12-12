@@ -827,6 +827,7 @@ type Port = { leg: DayLeg; trains: DayTrip[]; onward: Onward[] };
 async function portsFrom(from: string, day: number): Promise<Port[]> {
   if (!cfg.portStarts.includes(from) || day < 0 || day >= meta.days) return [];
   const out: Port[] = [];
+  await Promise.all(dayLegsFrom(from).map((l) => departuresFrom(l.to)));
   for (const leg of dayLegsFrom(from)) {
     const deps = await departuresFrom(leg.to);
     if (!deps.length) continue;
@@ -1707,6 +1708,8 @@ const legTrainNights = (l: Leg) => (l.day ? 0 : l.conn ? l.conn.arrDay - l.depDa
 const legHasDayTrain = (l: Leg) => !!(l.day || l.conn?.day);
 
 async function planTrip(stops: Stop[]): Promise<Plan> {
+  // fetch every stop's departures at once, not one round trip per stop
+  await Promise.all(stops.map((s) => departuresFrom(s.city)));
   const legs: Leg[] = [];
   let day = dayIndex(state.date);
   let arrDay = day;
@@ -1814,6 +1817,8 @@ async function renderTrip(stops: Stop[], refit = true) {
     }
   // hubs reached by a hand-checked day train: the hub itself (a day journey, if short), and the night
   // trains leaving it the same evening with the change time kept (the hubs come from the data, not a fixed list)
+  // the hubs' departures in parallel (from Paris that is ~40 files; one at a time it took a round trip each)
+  await Promise.all(dayLegsFrom(pivot.city).filter((l) => dayTrains(l, pivotDay).some((x) => x.arr < 24 * 60)).map((l) => departuresFrom(l.to)));
   for (const leg of dayLegsFrom(pivot.city)) {
     const trains = dayTrains(leg, pivotDay).filter((x) => x.arr < 24 * 60);
     if (!trains.length) continue;
@@ -1838,6 +1843,7 @@ async function renderTrip(stops: Stop[], refit = true) {
       }
     }
   }
+  if (nextStop) await Promise.all([...cands.keys()].map(departuresFrom));
   if (nextStop)
     for (const c of cands.values()) {
       const deps = await departuresFrom(c.city);
