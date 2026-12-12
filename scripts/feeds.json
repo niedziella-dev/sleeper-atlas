@@ -229,7 +229,13 @@
       "licence": "CC0 1.0",
       "attribution": "Trafiklab / Samtrafiken",
       "transitous": "se / Trafiklab (transitland-atlas f-u-se)",
-      "note": "Needs a free Trafiklab key (GitHub secret TRAFIKLAB_KEY, project owner's account). The Bronze key allows 50 downloads a month, so the file is fetched at most every 20 hours (minHours) and reused in between."
+      "note": "Needs a free Trafiklab key (GitHub secret TRAFIKLAB_KEY, project owner's account). The Bronze key allows 50 downloads a month, so the file is fetched at most every 20 hours (minHours) and reused in between. agencyNames: the feed names these operators only by a number; read from their route names in the feed check (2026-12-12).",
+      "agencyNames": {
+        "110": "Öresundståg",
+        "185": "SL",
+        "186": "Skånetrafik (Pågatåg)",
+        "187": "Västtrafik (Västtågen)"
+      }
     }
   ]
 }
