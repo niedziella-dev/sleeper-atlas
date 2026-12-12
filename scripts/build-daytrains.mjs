@@ -253,6 +253,9 @@ async function readFeed(feed, dir, P = '') {
     if ((inc && !inc.test(name)) || (exc && exc.test(name))) return;
     if (NIGHT.test(r.route_short_name) || NIGHT.test(r.route_long_name)) return;
     routes.set(P + r.route_id, { agency, short: r.route_short_name, long: r.route_long_name });
+    // a few route names per agency whose name is only a number, so the feed check shows which operator it is
+    const ag = agencies.get(agency);
+    if (ag && /^\d+$/.test(ag.name) && (ag.sample ??= []).length < 4) ag.sample.push([r.route_short_name, r.route_long_name].filter(Boolean).join(' '));
   });
 
   const trips = new Map(); // id -> { route, service, name }
@@ -473,8 +476,8 @@ for (const feed of config.feeds) {
       weekly: m.weekly,
       railTrips: f.trips.size,
       routeTypes: f.routeTypes,
-      operators: [...[...f.agencies.values()].reduce((m, a) => (a.trips ? m.set(a.name, { url: a.url, trips: (m.get(a.name)?.trips ?? 0) + a.trips }) : m), new Map())]
-        .sort((a, b) => b[1].trips - a[1].trips).map(([name, { url, trips }]) => ({ name, url, trips })),
+      operators: [...[...f.agencies.values()].reduce((m, a) => (a.trips ? m.set(a.name, { url: a.url, sample: a.sample, trips: (m.get(a.name)?.trips ?? 0) + a.trips }) : m), new Map())]
+        .sort((a, b) => b[1].trips - a[1].trips).map(([name, { url, sample, trips }]) => ({ name, url, trips, ...(sample ? { sample } : {}) })),
       matchedStops: f.stopCity.size,
     });
     if (!out.ok) throw new Error('no rail trains in the date window');
