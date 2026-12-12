@@ -39,6 +39,8 @@ jobs:
           restore-keys: feeds-
       - name: Import official day-train timetables
         run: npm run daytrains
+        env:
+          TRAFIKLAB_KEY: ${{ secrets.TRAFIKLAB_KEY }}
       - name: Build site
         run: npm run build
         env:

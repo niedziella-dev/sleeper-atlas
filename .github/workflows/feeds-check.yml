@@ -29,10 +29,12 @@ jobs:
           key: feeds-${{ github.run_id }}
           restore-keys: feeds-
       - run: npm run daytrains
+        env:
+          TRAFIKLAB_KEY: ${{ secrets.TRAFIKLAB_KEY }}
       - name: Summary
         run: |
           node -e '
             const f = require("./public/data/feeds.json").feeds;
-            const rows = f.map((x) => `| ${x.id} | ${x.ok ? "ok" : "FAILED"} | ${x.fullUntil ?? ""} | ${x.trainsPerDay ?? ""} | ${x.legs ?? ""} | ${(x.operators ?? []).slice(0, 6).map((o) => `${o.name} (${o.trips})`).join(", ")} | ${(x.error ?? (x.years ?? []).filter((y) => y.error).map((y) => y.error).join("; ")).slice(0, 200)} |`);
+            const rows = f.map((x) => `| ${x.id} | ${x.ok ? "ok" : "FAILED"} | ${x.fullUntil ?? ""} | ${x.trainsPerDay ?? ""} | ${x.legs ?? ""} | ${(x.operators ?? []).slice(0, 6).map((o) => `${o.name} (${o.trips}${o.sample ? `: ${o.sample.join(" / ")}` : ""})`).join(", ")} | ${(x.error ?? (x.years ?? []).filter((y) => y.error).map((y) => y.error).join("; ")).slice(0, 200)} |`);
             console.log(["| feed | status | full until | trains/day | legs | operators | error |", "| --- | --- | --- | --- | --- | --- | --- |", ...rows].join("\n"));
           ' | tee -a "$GITHUB_STEP_SUMMARY"

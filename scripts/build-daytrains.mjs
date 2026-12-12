@@ -6,7 +6,7 @@
 //   node scripts/build-daytrains.mjs                    # all feeds
 //   node scripts/build-daytrains.mjs --only fi-digitraffic,no-sj
 //   node scripts/build-daytrains.mjs --zip no-sj=./rb_sjn.zip   # use a local file for a feed
-//   node scripts/build-daytrains.mjs --zip at-railway-2027=./at.zip  # feeds in yearly files: <id>-<year>
+//   node scripts/build-daytrains.mjs --zip ch-sbb-2027=./ch.zip      # feeds in yearly files: <id>-<year>
 //
 // Downloads go to .cache/feeds/<id>.zip and are re-used when the server says the file has not changed
 // (ETag / Last-Modified); CI keeps .cache/feeds between runs. Needs the `unzip` command.
@@ -173,16 +173,31 @@ async function download(feed) {
   let haveZip = false;
   try { haveZip = (await stat(zip)).size > 0; } catch {}
   const errors = [];
+  // Feeds behind a key (Trafiklab): the key comes from an environment variable (a GitHub secret) and is put in
+  // where a url says {secret}. Urls are stored and reported with {secret}, so the key never reaches the site.
+  let secret = null;
+  if (feed.secret) {
+    secret = process.env[feed.secret] || null;
+    if (!secret) {
+      if (haveZip) return { zip, url: prev.url, lastModified: prev.lastModified ?? null, fetched: prev.fetched, stale: true, errors: [`no key: environment variable ${feed.secret} is not set`] };
+      throw new Error(`no key: environment variable ${feed.secret} is not set`);
+    }
+  }
+  // Feeds with a small download quota (Trafiklab: 50 calls a month) are fetched at most every minHours hours;
+  // in between the cached file is used without asking the server (a conditional request counts as a call too)
+  if (feed.minHours && haveZip && prev.fetched && Date.now() - Date.parse(prev.fetched) < feed.minHours * 3600000)
+    return { zip, url: prev.url, lastModified: prev.lastModified ?? null, fetched: prev.fetched, notModified: true };
   for (const url0 of feed.urls) {
     let url = url0;
     try {
       if (feed.resolve) url = await RESOLVERS[feed.resolve](url0);
+      const realUrl = secret ? url.replaceAll('{secret}', encodeURIComponent(secret)) : url;
       const headers = { 'user-agent': 'sleeper-atlas-build (+https://github.com/niedziella-dev/sleeper-atlas)', ...(feed.headers ?? {}) };
       if (haveZip && prev.url === url) {
         if (prev.etag) headers['if-none-match'] = prev.etag;
         if (prev.lastModified) headers['if-modified-since'] = prev.lastModified;
       }
-      const res = await fetch(url, { headers, redirect: 'follow', signal: AbortSignal.timeout(15 * 60 * 1000) });
+      const res = await fetch(realUrl, { headers, redirect: 'follow', signal: AbortSignal.timeout(15 * 60 * 1000) });
       if (res.status === 304) return { zip, url, lastModified: prev.lastModified ?? null, fetched: prev.fetched, notModified: true };
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const tmp = zip + '.part';
@@ -197,7 +212,7 @@ async function download(feed) {
       await writeFile(metaFile, JSON.stringify(info));
       return { zip, ...info };
     } catch (e) {
-      errors.push(`${url}: ${e.message}`);
+      errors.push(`${url}: ${secret ? e.message.replaceAll(secret, '***') : e.message}`);
     }
   }
   if (haveZip) return { zip, url: prev.url, lastModified: prev.lastModified ?? null, fetched: prev.fetched, stale: true, errors };
@@ -220,7 +235,8 @@ async function readFeed(feed, dir, P = '') {
   const agencies = new Map(); // id -> { name, url, trips }
   let firstAgency = null;
   await eachRow(path.join(dir, 'agency.txt'), ['agency_id', 'agency_name', 'agency_url'], (r) => {
-    agencies.set(P + r.agency_id, { name: r.agency_name, url: r.agency_url, trips: 0 });
+    // agencyNames: names for agencies whose agency_name is only a number (some Trafiklab operators)
+    agencies.set(P + r.agency_id, { name: feed.agencyNames?.[r.agency_name] ?? r.agency_name, url: r.agency_url, trips: 0 });
     firstAgency ??= P + r.agency_id;
   });
   let feedInfo = null;
@@ -237,6 +253,9 @@ async function readFeed(feed, dir, P = '') {
     if ((inc && !inc.test(name)) || (exc && exc.test(name))) return;
     if (NIGHT.test(r.route_short_name) || NIGHT.test(r.route_long_name)) return;
     routes.set(P + r.route_id, { agency, short: r.route_short_name, long: r.route_long_name });
+    // a few route names per agency whose name is only a number, so the feed check shows which operator it is
+    const ag = agencies.get(agency);
+    if (ag && /^\d+$/.test(ag.name) && (ag.sample ??= []).length < 4) ag.sample.push([r.route_short_name, r.route_long_name].filter(Boolean).join(' '));
   });
 
   const trips = new Map(); // id -> { route, service, name }
@@ -330,7 +349,7 @@ async function readFeed(feed, dir, P = '') {
   return { agencies, feedInfo, routeTypes, trips, services, perDay, lastYmd, firstYmd: firstYmd === '99999999' ? '' : firstYmd, stopCity, tripStops, late, product };
 }
 
-// Feeds published as one file per timetable year (Austria, Switzerland) write {year} in their urls: the build
+// Feeds published as one file per timetable year (Switzerland) write {year} in their urls: the build
 // reads this year's and next year's file and merges them, so the timetable runs on across the December change
 // and rolls over by itself. Other feeds are one part.
 function partsOf(feed) {
@@ -457,8 +476,8 @@ for (const feed of config.feeds) {
       weekly: m.weekly,
       railTrips: f.trips.size,
       routeTypes: f.routeTypes,
-      operators: [...[...f.agencies.values()].reduce((m, a) => (a.trips ? m.set(a.name, (m.get(a.name) ?? 0) + a.trips) : m), new Map())]
-        .sort((a, b) => b[1] - a[1]).map(([name, trips]) => ({ name, trips })),
+      operators: [...[...f.agencies.values()].reduce((m, a) => (a.trips ? m.set(a.name, { url: a.url, sample: a.sample, trips: (m.get(a.name)?.trips ?? 0) + a.trips }) : m), new Map())]
+        .sort((a, b) => b[1].trips - a[1].trips).map(([name, { url, sample, trips }]) => ({ name, url, trips, ...(sample ? { sample } : {}) })),
       matchedStops: f.stopCity.size,
     });
     if (!out.ok) throw new Error('no rail trains in the date window');
