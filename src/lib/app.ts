@@ -173,25 +173,19 @@ async function getJSON<T>(path: string): Promise<T> {
   return r.json();
 }
 
+// One request per file, also when several parts of a view ask for the same city at the same time
+const inflight = new Map<string, Promise<Departure[]>>();
+function once(key: string, load: () => Promise<Departure[]>) {
+  if (!inflight.has(key)) inflight.set(key, load().catch(() => []));
+  return inflight.get(key)!;
+}
 async function departuresFrom(id: string): Promise<Departure[]> {
-  if (!cityCache.has(id)) {
-    try {
-      cityCache.set(id, (await getJSON<{ departures: Departure[] }>(`city/${id}.json`)).departures);
-    } catch {
-      cityCache.set(id, []);
-    }
-  }
+  if (!cityCache.has(id)) cityCache.set(id, await once(`city/${id}`, async () => (await getJSON<{ departures: Departure[] }>(`city/${id}.json`)).departures));
   return cityCache.get(id)!;
 }
 
 async function arrivalsTo(id: string): Promise<Departure[]> {
-  if (!arriveCache.has(id)) {
-    try {
-      arriveCache.set(id, (await getJSON<{ arrivals: Departure[] }>(`to/${id}.json`)).arrivals);
-    } catch {
-      arriveCache.set(id, []);
-    }
-  }
+  if (!arriveCache.has(id)) arriveCache.set(id, await once(`to/${id}`, async () => (await getJSON<{ arrivals: Departure[] }>(`to/${id}.json`)).arrivals));
   return arriveCache.get(id)!;
 }
 
@@ -2653,6 +2647,8 @@ async function loadDayTrains() {
 
 export async function start() {
   try {
+    // all at once: day trains used to wait for the other four files
+    const day = loadDayTrains();
     const [m, c, tr, ag] = await Promise.all([
       getJSON<Meta>('meta.json'),
       getJSON<City[]>('cities.json'),
@@ -2660,7 +2656,7 @@ export async function start() {
       getJSON<Record<string, Agency>>('agencies.json'),
     ]);
     meta = m;
-    await loadDayTrains();
+    await day;
     cities = c;
     trips = tr;
     agencies = ag;
