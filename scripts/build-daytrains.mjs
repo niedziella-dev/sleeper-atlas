@@ -6,6 +6,7 @@
 //   node scripts/build-daytrains.mjs                    # all feeds
 //   node scripts/build-daytrains.mjs --only fi-digitraffic,no-sj
 //   node scripts/build-daytrains.mjs --zip no-sj=./rb_sjn.zip   # use a local file for a feed
+//   node scripts/build-daytrains.mjs --zip at-railway-2027=./at.zip  # feeds in yearly files: <id>-<year>
 //
 // Downloads go to .cache/feeds/<id>.zip and are re-used when the server says the file has not changed
 // (ETag / Last-Modified); CI keeps .cache/feeds between runs. Needs the `unzip` command.
@@ -211,15 +212,16 @@ function extract(zip, dir) {
 }
 
 // ---------- one feed ----------
-async function readFeed(feed, dir) {
+// prefix keeps ids apart when one feed comes in several files (one per timetable year), whose ids can repeat
+async function readFeed(feed, dir, P = '') {
   const inc = feed.agencies?.include ? new RegExp(feed.agencies.include, 'i') : null;
   const exc = feed.agencies?.exclude ? new RegExp(feed.agencies.exclude, 'i') : null;
 
   const agencies = new Map(); // id -> { name, url, trips }
   let firstAgency = null;
   await eachRow(path.join(dir, 'agency.txt'), ['agency_id', 'agency_name', 'agency_url'], (r) => {
-    agencies.set(r.agency_id, { name: r.agency_name, url: r.agency_url, trips: 0 });
-    firstAgency ??= r.agency_id;
+    agencies.set(P + r.agency_id, { name: r.agency_name, url: r.agency_url, trips: 0 });
+    firstAgency ??= P + r.agency_id;
   });
   let feedInfo = null;
   await eachRow(path.join(dir, 'feed_info.txt'), ['feed_publisher_name', 'feed_start_date', 'feed_end_date', 'feed_version'], (r) => (feedInfo = r));
@@ -230,19 +232,19 @@ async function readFeed(feed, dir) {
     const type = +r.route_type;
     routeTypes[type] = (routeTypes[type] ?? 0) + 1;
     if (!RAIL_TYPES.has(type)) return;
-    const agency = r.agency_id || firstAgency;
+    const agency = r.agency_id ? P + r.agency_id : firstAgency;
     const name = agencies.get(agency)?.name ?? '';
     if ((inc && !inc.test(name)) || (exc && exc.test(name))) return;
     if (NIGHT.test(r.route_short_name) || NIGHT.test(r.route_long_name)) return;
-    routes.set(r.route_id, { agency, short: r.route_short_name, long: r.route_long_name });
+    routes.set(P + r.route_id, { agency, short: r.route_short_name, long: r.route_long_name });
   });
 
   const trips = new Map(); // id -> { route, service, name }
   await eachRow(path.join(dir, 'trips.txt'), ['trip_id', 'route_id', 'service_id', 'trip_short_name', 'trip_headsign'], (r) => {
-    const route = routes.get(r.route_id);
+    const route = routes.get(P + r.route_id);
     if (!route || NIGHT.test(r.trip_short_name)) return;
     const num = feed.train?.number === 'headsign' ? r.trip_headsign : r.trip_short_name;
-    trips.set(r.trip_id, { route, service: r.service_id, num });
+    trips.set(P + r.trip_id, { route, service: P + r.service_id, num });
   });
 
   // services -> day indices (inside the window) + the last date at all
@@ -250,9 +252,10 @@ async function readFeed(feed, dir) {
   let lastYmd = '', firstYmd = '99999999';
   const used = new Set([...trips.values()].map((t) => t.service));
   await eachRow(path.join(dir, 'calendar.txt'), ['service_id', 'start_date', 'end_date', ...GTFS_DAYS], (r) => {
-    if (!used.has(r.service_id)) return;
-    const set = services.get(r.service_id) ?? new Set();
-    services.set(r.service_id, set);
+    const sid = P + r.service_id;
+    if (!used.has(sid)) return;
+    const set = services.get(sid) ?? new Set();
+    services.set(sid, set);
     const a = Math.max(0, ymdToIdx(r.start_date)), b = Math.min(DAYS - 1, ymdToIdx(r.end_date));
     let any = false;
     for (let i = a; i <= b; i++) if (r[GTFS_DAYS[weekdayOf(i)]] === '1') { set.add(i); any = true; }
@@ -263,9 +266,10 @@ async function readFeed(feed, dir) {
     void any;
   });
   await eachRow(path.join(dir, 'calendar_dates.txt'), ['service_id', 'date', 'exception_type'], (r) => {
-    if (!used.has(r.service_id)) return;
-    const set = services.get(r.service_id) ?? new Set();
-    services.set(r.service_id, set);
+    const sid = P + r.service_id;
+    if (!used.has(sid)) return;
+    const set = services.get(sid) ?? new Set();
+    services.set(sid, set);
     const i = ymdToIdx(r.date);
     if (r.exception_type === '1') {
       if (r.date > lastYmd) lastYmd = r.date;
@@ -290,16 +294,16 @@ async function readFeed(feed, dir) {
   const pending = [];
   const busType = (v) => v !== '' && +v >= 200 && +v < 1000 && !(+v >= 400 && +v < 500); // vehicle_type (Entur extension): coach/bus/ferry etc.
   await eachRow(path.join(dir, 'stops.txt'), ['stop_id', 'stop_name', 'stop_lat', 'stop_lon', 'parent_station', 'location_type', 'vehicle_type'], (r) => {
-    if (r.location_type === '1') parents.set(r.stop_id, { name: r.stop_name, bus: busType(r.vehicle_type) });
+    if (r.location_type === '1') parents.set(P + r.stop_id, { name: r.stop_name, bus: busType(r.vehicle_type) });
     pending.push(r);
   });
   for (const r of pending) {
     const lat = +r.stop_lat, lon = +r.stop_lon;
     if (!Number.isFinite(lat) || !Number.isFinite(lon) || (!lat && !lon)) continue;
-    const parent = parents.get(r.parent_station);
+    const parent = parents.get(P + r.parent_station);
     if (busType(r.vehicle_type) || parent?.bus || BUS_STOP.test(r.stop_name) || BUS_STOP.test(parent?.name ?? '')) continue;
     const m = cityAt(lat, lon);
-    if (m) stopCity.set(r.stop_id, { city: m.city, name: m.d <= SAME_STATION_M ? m.name : parent?.name || r.stop_name });
+    if (m) stopCity.set(P + r.stop_id, { city: m.city, name: m.d <= SAME_STATION_M ? m.name : parent?.name || r.stop_name });
   }
   pending.length = 0;
 
@@ -309,20 +313,51 @@ async function readFeed(feed, dir) {
   const productRe = feed.train?.productFromStopId ? new RegExp(feed.train.productFromStopId) : null;
   const product = new Map(); // trip -> product name taken from the stop id (SNCF: "StopPoint:OCETGV INOUI-87686006")
   await eachRow(path.join(dir, 'stop_times.txt'), ['trip_id', 'arrival_time', 'departure_time', 'stop_id', 'stop_sequence'], (r) => {
-    if (!trips.has(r.trip_id)) return;
+    const tid = P + r.trip_id;
+    if (!trips.has(tid)) return;
     const arr = toMin(r.arrival_time || r.departure_time), dep = toMin(r.departure_time || r.arrival_time);
-    if (Math.max(arr ?? 0, dep ?? 0) >= 24 * 60) late.add(r.trip_id);
-    if (productRe && !product.has(r.trip_id)) {
+    if (Math.max(arr ?? 0, dep ?? 0) >= 24 * 60) late.add(tid);
+    if (productRe && !product.has(tid)) {
       const m = productRe.exec(r.stop_id);
-      if (m) product.set(r.trip_id, m[1].trim());
+      if (m) product.set(tid, m[1].trim());
     }
-    const sc = stopCity.get(r.stop_id);
+    const sc = stopCity.get(P + r.stop_id);
     if (!sc || arr === null || dep === null) return;
-    if (!tripStops.has(r.trip_id)) tripStops.set(r.trip_id, []);
-    tripStops.get(r.trip_id).push([+r.stop_sequence, sc.city, sc.name, arr, dep]);
+    if (!tripStops.has(tid)) tripStops.set(tid, []);
+    tripStops.get(tid).push([+r.stop_sequence, sc.city, sc.name, arr, dep]);
   });
 
   return { agencies, feedInfo, routeTypes, trips, services, perDay, lastYmd, firstYmd: firstYmd === '99999999' ? '' : firstYmd, stopCity, tripStops, late, product };
+}
+
+// Feeds published as one file per timetable year (Austria, Switzerland) write {year} in their urls: the build
+// reads this year's and next year's file and merges them, so the timetable runs on across the December change
+// and rolls over by itself. Other feeds are one part.
+function partsOf(feed) {
+  if (!feed.urls.some((u) => u.includes('{year}'))) return [{ id: feed.id, urls: feed.urls, year: null }];
+  const y = +START.slice(0, 4);
+  return [y, y + 1].map((yr) => ({ id: `${feed.id}-${yr}`, urls: feed.urls.map((u) => u.replaceAll('{year}', String(yr))), year: String(yr) }));
+}
+function mergeFeeds(fs) {
+  if (fs.length === 1) return fs[0];
+  const m = { agencies: new Map(), feedInfo: null, routeTypes: {}, trips: new Map(), services: new Map(), perDay: new Array(DAYS).fill(0), lastYmd: '', firstYmd: '', stopCity: new Map(), tripStops: new Map(), late: new Set(), product: new Map() };
+  for (const f of fs) {
+    for (const k of ['agencies', 'trips', 'services', 'stopCity', 'tripStops', 'product']) for (const [a, b] of f[k]) m[k].set(a, b);
+    for (const x of f.late) m.late.add(x);
+    for (const [t, n] of Object.entries(f.routeTypes)) m.routeTypes[t] = (m.routeTypes[t] ?? 0) + n;
+    f.perDay.forEach((n, i) => (m.perDay[i] += n));
+    if (f.lastYmd > m.lastYmd) m.lastYmd = f.lastYmd;
+    if (f.firstYmd && (!m.firstYmd || f.firstYmd < m.firstYmd)) m.firstYmd = f.firstYmd;
+    if (f.feedInfo) {
+      const a = m.feedInfo, b = f.feedInfo;
+      m.feedInfo = !a ? { ...b } : {
+        ...a,
+        feed_start_date: [a.feed_start_date, b.feed_start_date].filter(Boolean).sort()[0] ?? '',
+        feed_end_date: [a.feed_end_date, b.feed_end_date].filter(Boolean).sort().pop() ?? '',
+      };
+    }
+  }
+  return m;
 }
 
 // The normal number of trains per day: the median over the first five weeks of the window with trains.
@@ -380,12 +415,33 @@ for (const feed of config.feeds) {
   const dir = path.join(CACHE, 'gtfs', feed.id);
   const t0 = Date.now();
   try {
-    const dl = LOCAL_ZIPS[feed.id] ? { zip: path.resolve(LOCAL_ZIPS[feed.id]), url: 'local', fetched: built } : await download(feed);
-    Object.assign(out, { url: dl.url, fetched: dl.fetched ?? null, lastModified: dl.lastModified ?? null, stale: !!dl.stale, errors: dl.errors });
     await rm(dir, { recursive: true, force: true });
-    await mkdir(dir, { recursive: true });
-    extract(dl.zip, dir);
-    const f = await readFeed(feed, dir);
+    const parts = partsOf(feed);
+    const read = [];
+    const partErrors = [];
+    for (const part of parts) {
+      try {
+        const dl = LOCAL_ZIPS[part.id] ? { zip: path.resolve(LOCAL_ZIPS[part.id]), url: 'local', fetched: built } : await download({ ...feed, id: part.id, urls: part.urls });
+        const partDir = path.join(dir, part.year ?? 'all');
+        await mkdir(partDir, { recursive: true });
+        extract(dl.zip, partDir);
+        read.push({ part, dl, f: await readFeed(feed, partDir, part.year ? `${part.year}:` : '') });
+      } catch (e) {
+        partErrors.push(`${part.year ?? feed.id}: ${e.message}`);
+      }
+    }
+    // a feed in yearly files works when at least one year could be read (next year's file appears in the autumn)
+    if (!read.length) throw new Error(partErrors.join(' | '));
+    const dl = read[0].dl;
+    Object.assign(out, {
+      url: dl.url, fetched: dl.fetched ?? null, lastModified: dl.lastModified ?? null,
+      stale: read.some((r) => r.dl.stale), errors: [...read.flatMap((r) => r.dl.errors ?? []), ...(parts.length > 1 ? [] : partErrors)],
+    });
+    if (parts.length > 1) out.years = parts.map((p) => {
+      const r = read.find((x) => x.part === p);
+      return r ? { year: p.year, url: r.dl.url, fetched: r.dl.fetched ?? null, stale: !!r.dl.stale } : { year: p.year, error: partErrors.find((e) => e.startsWith(p.year)) };
+    });
+    const f = mergeFeeds(read.map((r) => r.f));
     const m = measure(f.perDay);
     Object.assign(out, {
       ok: m.fullUntil >= 0,
@@ -401,7 +457,8 @@ for (const feed of config.feeds) {
       weekly: m.weekly,
       railTrips: f.trips.size,
       routeTypes: f.routeTypes,
-      operators: [...f.agencies.values()].filter((a) => a.trips).sort((a, b) => b.trips - a.trips).map((a) => ({ name: a.name, trips: a.trips })),
+      operators: [...[...f.agencies.values()].reduce((m, a) => (a.trips ? m.set(a.name, (m.get(a.name) ?? 0) + a.trips) : m), new Map())]
+        .sort((a, b) => b[1] - a[1]).map(([name, trips]) => ({ name, trips })),
       matchedStops: f.stopCity.size,
     });
     if (!out.ok) throw new Error('no rail trains in the date window');
