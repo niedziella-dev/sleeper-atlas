@@ -9,7 +9,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "daytrains": "node scripts/build-daytrains.mjs"
+    "daytrains": "node scripts/build-daytrains.mjs",
+    "perf": "node tests/perf.mjs"
   },
   "engines": {
     "node": ">=22.12"
