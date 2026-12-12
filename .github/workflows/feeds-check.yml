@@ -1,0 +1,38 @@
+name: Check day-train feeds
+
+# Runs the day-train import for a pull request that changes the feed list or the import script, and
+# prints what each feed gave (trains per day, how far ahead, operators). Nothing is deployed.
+on:
+  pull_request:
+    paths:
+      - 'scripts/feeds.json'
+      - 'scripts/build-daytrains.mjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run data
+      - uses: actions/cache/restore@v4
+        with:
+          path: .cache/feeds
+          key: feeds-${{ github.run_id }}
+          restore-keys: feeds-
+      - run: npm run daytrains
+      - name: Summary
+        run: |
+          node -e '
+            const f = require("./public/data/feeds.json").feeds;
+            const rows = f.map((x) => `| ${x.id} | ${x.ok ? "ok" : "FAILED"} | ${x.fullUntil ?? ""} | ${x.trainsPerDay ?? ""} | ${x.legs ?? ""} | ${(x.operators ?? []).slice(0, 6).map((o) => `${o.name} (${o.trips})`).join(", ")} | ${(x.error ?? (x.years ?? []).filter((y) => y.error).map((y) => y.error).join("; ")).slice(0, 200)} |`);
+            console.log(["| feed | status | full until | trains/day | legs | operators | error |", "| --- | --- | --- | --- | --- | --- | --- |", ...rows].join("\n"));
+          ' | tee -a "$GITHUB_STEP_SUMMARY"
