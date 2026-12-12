@@ -235,7 +235,8 @@ async function readFeed(feed, dir, P = '') {
   const agencies = new Map(); // id -> { name, url, trips }
   let firstAgency = null;
   await eachRow(path.join(dir, 'agency.txt'), ['agency_id', 'agency_name', 'agency_url'], (r) => {
-    agencies.set(P + r.agency_id, { name: r.agency_name, url: r.agency_url, trips: 0 });
+    // agencyNames: names for agencies whose agency_name is only a number (some Trafiklab operators)
+    agencies.set(P + r.agency_id, { name: feed.agencyNames?.[r.agency_name] ?? r.agency_name, url: r.agency_url, trips: 0 });
     firstAgency ??= P + r.agency_id;
   });
   let feedInfo = null;
@@ -472,8 +473,8 @@ for (const feed of config.feeds) {
       weekly: m.weekly,
       railTrips: f.trips.size,
       routeTypes: f.routeTypes,
-      operators: [...[...f.agencies.values()].reduce((m, a) => (a.trips ? m.set(a.name, (m.get(a.name) ?? 0) + a.trips) : m), new Map())]
-        .sort((a, b) => b[1] - a[1]).map(([name, trips]) => ({ name, trips })),
+      operators: [...[...f.agencies.values()].reduce((m, a) => (a.trips ? m.set(a.name, { url: a.url, trips: (m.get(a.name)?.trips ?? 0) + a.trips }) : m), new Map())]
+        .sort((a, b) => b[1].trips - a[1].trips).map(([name, { url, trips }]) => ({ name, url, trips })),
       matchedStops: f.stopCity.size,
     });
     if (!out.ok) throw new Error('no rail trains in the date window');
