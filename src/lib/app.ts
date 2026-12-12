@@ -389,13 +389,6 @@ function initMap() {
           paint: { 'line-color': ['get', 'color'], 'line-width': ['get', 'width'], 'line-opacity': ['get', 'opacity'], 'line-dasharray': [2, 2] },
         },
         {
-          // Invisible, larger hit area so the small dots are easy to hover and tap.
-          id: 'cities-hit',
-          type: 'circle',
-          source: 'cities',
-          paint: { 'circle-radius': ['max', ['+', ['get', 'r'], 4], 9], 'circle-opacity': 0, 'circle-color': '#000' },
-        },
-        {
           id: 'cities',
           type: 'circle',
           source: 'cities',
@@ -419,30 +412,35 @@ function initMap() {
 
   const hover = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 8, className: 'hover-pop' });
   let hoverId: string | number | undefined;
-  map.on('mousemove', 'cities-hit', (e) => {
-    const f = e.features?.[0];
-    if (!f) return;
-    map.getCanvas().style.cursor = 'pointer';
-    if (hoverId !== undefined) map.setFeatureState({ source: 'cities', id: hoverId }, { hover: false });
-    hoverId = f.id;
-    map.setFeatureState({ source: 'cities', id: hoverId! }, { hover: true });
-    if (!labelShown.has(f.properties.id)) hover.setLngLat((f.geometry as GeoJSON.Point).coordinates as [number, number]).setHTML(f.properties.label).addTo(map);
-    else hover.remove();
-    highlightRow(f.properties.id);
-  });
-  map.on('mouseleave', 'cities-hit', () => {
+  const clearHover = () => {
+    if (hoverId === undefined) return;
     map.getCanvas().style.cursor = '';
-    if (hoverId !== undefined) map.setFeatureState({ source: 'cities', id: hoverId }, { hover: false });
+    map.setFeatureState({ source: 'cities', id: hoverId }, { hover: false });
     hoverId = undefined;
     hover.remove();
     highlightRow(null);
+  };
+  map.on('mousemove', (e) => {
+    const c = cityAt(e.point, false);
+    if (!c) return clearHover();
+    map.getCanvas().style.cursor = 'pointer';
+    if (c.fid === hoverId) return;
+    if (hoverId !== undefined) map.setFeatureState({ source: 'cities', id: hoverId }, { hover: false });
+    hoverId = c.fid;
+    map.setFeatureState({ source: 'cities', id: hoverId }, { hover: true });
+    if (!labelShown.has(c.id)) hover.setLngLat(c.lngLat).setHTML(c.label).addTo(map);
+    else hover.remove();
+    highlightRow(c.id);
   });
-  map.on('click', 'cities-hit', (e) => {
-    const f = e.features?.[0];
-    const id = f?.properties.id as string;
-    if (!id) return;
+  map.on('mouseout', clearHover);
+  map.on('dragstart', clearHover);
+  map.on('click', (e) => {
+    const ev = e.originalEvent as PointerEvent;
+    const touch = ev.pointerType === 'touch' || ev.pointerType === 'pen' || matchMedia('(pointer: coarse)').matches;
+    const c = cityAt(e.point, touch);
+    if (!c) return;
     hover.remove();
-    onCityClick(id, (f!.geometry as GeoJSON.Point).coordinates as [number, number]);
+    onCityClick(c.id, c.lngLat);
   });
   map.on('move', scheduleLabels);
   map.on('resize', scheduleLabels);
@@ -484,6 +482,37 @@ function defaultCard(id: string, lngLat: [number, number], body = '') {
 
 let currentDestinations = new Set<string>();
 
+// ---------- which city is under the pointer ----------
+// The dots are small (2–5 px), so the reach is much larger than the dot: 14 px with a mouse, 22 px
+// with a finger. A pointer right on the dot of a named city picks it; otherwise a city's name label picks that city;
+// otherwise the nearest dot within reach wins (not the one drawn on top).
+const REACH_MOUSE = 14, REACH_TOUCH = 22;
+const featureByCity = new Map<string, GeoJSON.Feature>();
+type CityHit = { fid: number; id: string; lngLat: [number, number]; label: string };
+function cityAt(pt: maplibregl.Point, touch: boolean): CityHit | null {
+  if (!map.getLayer('cities')) return null;
+  const reach = touch ? REACH_TOUCH : REACH_MOUSE;
+  const pad = reach + 6;
+  const found = map.queryRenderedFeatures([[pt.x - pad, pt.y - pad], [pt.x + pad, pt.y + pad]], { layers: ['cities'] });
+  // 1) right on a dot, 2) on a name label, 3) the nearest dot within reach
+  let best: GeoJSON.Feature | null = null, bestD = Infinity, direct = false;
+  for (const f of found) {
+    const q = map.project((f.geometry as GeoJSON.Point).coordinates as [number, number]);
+    const d = Math.hypot(q.x - pt.x, q.y - pt.y);
+    const r = Number(f.properties?.r) || 0;
+    if (d > Math.max(reach, r + 8) || d >= bestD) continue;
+    best = f; bestD = d;
+    // a name can be drawn over the dot of a city whose own name isn't shown; then the name wins
+    direct = d <= r + 3 && labelShown.has(f.properties?.id);
+  }
+  if (!direct) {
+    for (const [id, [x0, y0, x1, y1]] of labelBoxes)
+      if (pt.x >= x0 && pt.x <= x1 && pt.y >= y0 && pt.y <= y1 && featureByCity.has(id)) { best = featureByCity.get(id)!; break; }
+  }
+  if (!best) return null;
+  return { fid: best.id as number, id: best.properties!.id, lngLat: (best.geometry as GeoJSON.Point).coordinates as [number, number], label: best.properties!.label };
+}
+
 function cityFeature(c: City, props: Record<string, unknown>, i: number): GeoJSON.Feature {
   return {
     type: 'Feature',
@@ -494,6 +523,8 @@ function cityFeature(c: City, props: Record<string, unknown>, i: number): GeoJSO
 }
 
 function setMapData(cityFeatures: GeoJSON.Feature[], routeFeatures: GeoJSON.Feature[]) {
+  featureByCity.clear();
+  for (const f of cityFeatures) featureByCity.set(f.properties!.id, f);
   const apply = () => {
     (map.getSource('cities') as GeoJSONSource).setData({ type: 'FeatureCollection', features: cityFeatures });
     (map.getSource('routes') as GeoJSONSource).setData({ type: 'FeatureCollection', features: routeFeatures });
@@ -522,6 +553,8 @@ type Label = { id: string; prio: number; kind: 'stop' | 'main' | 'hub' | 'minor'
 let labels: Label[] = [];
 const labelEls = new Map<string, HTMLElement>();
 const labelShown = new Set<string>();
+// where each shown name is drawn (map pixels), so a click on the name picks the city
+const labelBoxes = new Map<string, [number, number, number, number]>();
 let labelFrame = 0;
 
 function setLabels(list: Label[]) {
@@ -552,6 +585,7 @@ function placeLabels() {
   const boxes: [number, number, number, number][] = [];
   const used = new Set<string>();
   labelShown.clear();
+  labelBoxes.clear();
   for (const l of all) {
     const c = cityById.get(l.id);
     if (!c) continue;
@@ -581,6 +615,7 @@ function placeLabels() {
     el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
     used.add(l.id);
     labelShown.add(l.id);
+    labelBoxes.set(l.id, [x - 3, y - 2, x + w + 3, y + h + 2]);
   }
   // numbered pins for trip stops
   for (const l of labels)
