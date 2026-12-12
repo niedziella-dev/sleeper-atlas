@@ -29,6 +29,8 @@ jobs:
           key: feeds-${{ github.run_id }}
           restore-keys: feeds-
       - run: npm run daytrains
+        env:
+          TRAFIKLAB_KEY: ${{ secrets.TRAFIKLAB_KEY }}
       - name: Summary
         run: |
           node -e '
