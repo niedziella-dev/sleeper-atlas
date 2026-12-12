@@ -1,0 +1,44 @@
+name: Load-time test
+
+# Builds the site with full data (night trains + day-train feeds) and opens real views in Chromium on a
+# throttled mobile connection with an empty cache. Results: the job summary, and one notice per view.
+on:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'scripts/**'
+      - 'public/**'
+      - 'tests/perf.mjs'
+      - 'astro.config.mjs'
+      - 'package*.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  perf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run data
+      - uses: actions/cache/restore@v4
+        with:
+          path: .cache/feeds
+          key: feeds-${{ github.run_id }}
+          restore-keys: feeds-
+      - run: npm run daytrains
+      - run: npm run build
+        env:
+          SITE_BASE: /sleeper-atlas
+      - name: Install Chromium for the test
+        run: npm i --no-save playwright && npx playwright install --with-deps chromium
+      - name: Slow 4G, 4x slower CPU (a mid-range phone)
+        run: node tests/perf.mjs --net=slow4g --cpu=4 --runs=3
+      - name: Fast connection (desktop)
+        run: node tests/perf.mjs --net=4g --cpu=1 --runs=3
