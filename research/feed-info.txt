@@ -1,0 +1,63 @@
+== be-sncb.zip
+feed_id,default_lang,feed_contact_email,feed_contact_url,feed_end_date,feed_lang,feed_publisher_name,feed_publisher_url,feed_start_date,feed_version
+nmbssncb,"","",http://www.belgiantrain.be/, 20270930,fr,nmbssncb,http://www.belgiantrain.be/, 20261210,2026-12-12
+== bg-bdz.zip
+"feed_publisher_name","feed_publisher_url","feed_contact_email","feed_lang","feed_start_date","feed_end_date","feed_version"
+"livetransport.eu","https://livetransport.eu","contact@livetransport.eu","bg","20261212","20270111","20261213"== ch-sbb-2026.zip
+﻿feed_publisher_name,feed_publisher_url,feed_lang,feed_start_date,feed_end_date,feed_version
+"SBB","https://sbb.ch","DE","20251214","20261217","20261210"
+== ch-sbb-2027.zip
+﻿feed_publisher_name,feed_publisher_url,feed_lang,feed_start_date,feed_end_date,feed_version
+"SBB","https://sbb.ch","DE","20261213","20271211","20261210"
+== de-fv.zip
+feed_publisher_name,feed_publisher_url,feed_lang,feed_version,feed_contact_email,feed_contact_url
+"gtfs.de - GTFS für Deutschland, Daten bereitgestellt von DELFI e.V.",http://gtfs.de,de,latest-fv-free,info@gtfs.de,https://gtfs.de
+== eurostar.zip
+== fi-digitraffic.zip
+feed_publisher_name,feed_publisher_url,feed_lang,feed_start_date,feed_end_date,feed_version
+Fintraffic,https://www.digitraffic.fi/rautatieliikenne/,fi,20261208,20271231,2026-12-13T01:30:28.754Z
+== fr-sncf.zip
+feed_id,feed_publisher_name,feed_publisher_url,feed_lang,feed_start_date,feed_end_date,feed_version,conv_rev,plan_rev
+0,SNCF,http://www.sncf.com,fr,20261212,20270531,2026-12-12,1.179,1797108108
+== hr-hzpp.zip
+== nl-openov.zip
+feed_publisher_name,feed_id,feed_publisher_url,feed_lang,feed_start_date,feed_end_date,feed_version
+OVapi,NL,http://www.ovapi.nl,nl,20261213,20271211,gtransit_chb:1.0.3:9765
+== no-goahead.zip
+feed_id,feed_publisher_name,feed_publisher_url,feed_lang
+ENTUR,Entur,https://www.entur.org,no
+== no-sj.zip
+feed_id,feed_publisher_name,feed_publisher_url,feed_lang
+ENTUR,Entur,https://www.entur.org,no
+== no-vy.zip
+feed_id,feed_publisher_name,feed_publisher_url,feed_lang
+ENTUR,Entur,https://www.entur.org,no
+== pl-trains.zip
+feed_publisher_name,feed_publisher_url,feed_lang,feed_version,feed_start_date,feed_end_date
+Mikołaj Kuranowski,https://mkuran.pl/gtfs,pl,2026-12-13T04:04:46.403982+01:00,20261213,20270112
+== ro-railway.zip
+feed_publisher_name,feed_publisher_url,feed_lang,feed_start_date,feed_end_date,feed_version,feed_contact_email,feed_contact_url,default_lang
+Jonah Brüchert,https://gitlab.spline.de/spline/transitous/gov-ro-gtfs/,ro,20251214,20271211,,,,
+== se-trafiklab.zip
+feed_id,feed_publisher_name,feed_publisher_url,feed_lang,feed_version
+SE-sweden,Samtrafiken i Sverige AB,https://www.samtrafiken.se,sv,2026-12-12
+== si-nap.zip
+feed_publisher_name,feed_publisher_url,feed_lang,feed_start_date,feed_end_date,feed_version,feed_contact_url
+Družba za upravljanje javnega potniškega prometa,https://dujpp.si/,sl,20251229,20280102,261213.2532540,https://dujpp.si/#stik
+== sk-zssk.zip
+feed_publisher_name,feed_publisher_url,feed_lang,feed_start_date,feed_end_date,feed_version,feed_contact_email,feed_contact_url
+"iTranSys, s.r.o.","https://itransys.eu",slk,20261213,20271211,20261211,,
+== cz-czptt.zip
+"feed_publisher_name","feed_publisher_url","feed_lang","feed_start_date","feed_end_date","feed_version","feed_contact_email"
+"Oběhy project (via jrutil-rs)","https://obehy.cz","cs","20251214","20261220","czptt:20261212T102357","admin@obehy.cz"
+== de-delfi.zip
+"feed_publisher_name","feed_publisher_url","feed_lang","feed_start_date","feed_end_date","feed_version","feed_contact_email","feed_contact_url"
+"DELFI e.V.","https://www.delfi.de","de",20261128,20270331,"2026-12-12T16:20:50","Delfi-Fahrplandaten@rms-consult.de","https://www.delfi.de"
+== hu-mav-jbb.zip
+== it-trenitalia.zip
+feed_publisher_name,feed_publisher_url,feed_lang,feed_start_date,feed_end_date,feed_version,feed_license_url,feed_contact_url,feed_contact_email
+Clément Desouche (@deryclem) (via data from Trenitalia / CCISS MMTIS),https://github.com/deryclem/trenitalia-gtfs,it,20261128,20270612,2026-11-30T09:23:53Z,https://creativecommons.org/licenses/by/4.0/,https://github.com/deryclem/trenitalia-gtfs,cdesouche28@gmail.com
+== tr-tcdd.zip
+== ua-uz.zip
+feed_publisher_name,feed_publisher_url,feed_lang,feed_start_date,feed_end_date
+Unknown,"data:text/plain,",uk,20261002,20271211
