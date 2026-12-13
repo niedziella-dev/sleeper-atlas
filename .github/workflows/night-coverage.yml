@@ -46,21 +46,25 @@ jobs:
           get hu-mav-jbb 'https://jbb.ghsq.de/gtfs/hu-m%C3%A1v_szem%C3%A9lysz%C3%A1ll%C3%ADt%C3%A1si_zrt..gtfs.zip'
           get hu-mav-own https://www.mavcsoport.hu/gtfs/gtfsMavMenetrend.zip
           get tr-tcdd https://github.com/yasinkaraaslan/tcdd-gtfs/raw/main/output/tcdd.zip
+          get eu-es https://jbb.ghsq.de/gtfs/eu-es.gtfs.zip
           get de-delfi 'https://www.opendata-oepnv.de/ht/de/datensaetze/sharing?tx_vrrkit_view%5Bsharing%5D=eyJkYXRhc2V0IjoiZGV1dHNjaGxhbmR3ZWl0ZS1zb2xsZmFocnBsYW5kYXRlbi1ndGZzIn0'
           if [ -n "$MVO_USERNAME" ]; then
             TOKEN=$(curl -sS --fail -d grant_type=password -d client_id=dbp-public-ui -d scope=openid --data-urlencode "username=$MVO_USERNAME" --data-urlencode "password=$MVO_PASSWORD" https://user.mobilitaetsverbuende.at/auth/realms/dbp-public/protocol/openid-connect/token | python3 -c 'import json,sys;print(json.load(sys.stdin)["access_token"])') || TOKEN=
             for y in 2026 2027; do curl -sSL --fail -H "Authorization: Bearer $TOKEN" -o /tmp/extra/at-mvo-$y.zip https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/66/$y/file && echo "at-mvo-$y ok" || { echo "at-mvo-$y FAILED"; rm -f /tmp/extra/at-mvo-$y.zip; }; done
           else echo "at-mvo: no MVO secrets"; fi
+          ls /tmp/extra > /tmp/extra-list.txt
           for f in trips stops trip_stop agencies; do curl -sS -o ontd/$f.json https://raw.githubusercontent.com/Back-on-Track-eu/night-train-data/main/data/latest/$f.json; done
           ls -la .cache/feeds /tmp/extra
       - name: Measure
+        env:
+          MVO: ${{ secrets.MVO_USERNAME }}
         run: |
           args=""
           for z in .cache/feeds/*.zip /tmp/extra/*.zip; do [ -s "$z" ] && args="$args $(basename $z .zip)=$z"; done
           mkdir -p research
           python3 -I tools/measure_night.py ontd research/night-coverage.json $args
           for z in .cache/feeds/*.zip /tmp/extra/*.zip; do echo "== $(basename $z)"; unzip -p "$z" feed_info.txt 2>/dev/null | head -3; done > research/feed-info.txt
-          cp public/data/feeds.json research/feeds-status.json 2>/dev/null || true
+          cp /tmp/extra-list.txt research/extra-list.txt; [ -n "$MVO" ] && echo has-mvo-secret >> research/extra-list.txt; cp public/data/feeds.json research/feeds-status.json 2>/dev/null || true
       - name: Commit results
         run: |
           git config user.name github-actions; git config user.email github-actions@users.noreply.github.com

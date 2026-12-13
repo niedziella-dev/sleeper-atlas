@@ -93,6 +93,17 @@ for fid, path in feeds:
         d = ymd(c['date'])
         (days[c['service_id']].add if c['exception_type'] == '1' else days[c['service_id']].discard)(d)
     fres = {'agencies': sorted(set(agencies.values()))[:50], 'matches': {}}
+    if not cand or fid.startswith(('se-', 'ua-', 'tr-', 'eu-', 'at-')):
+        NIGHTRX = re.compile(r'natt|night|nacht|nuit|notte|ночн|нічн|EN\b|NJ\b|yatakl|sleeper|snäll|vagon|express|ekspres', re.I)
+        smp, n = [], 0
+        rr = {k: v for k, v in routes.items()}
+        for t in rows(z, 'trips.txt'):
+            n += 1
+            r = rr.get(t.get('route_id'), {})
+            txt = ' '.join([t.get('trip_short_name', ''), t.get('trip_headsign', ''), r.get('route_short_name', ''), r.get('route_long_name', ''), agencies.get(r.get('agency_id', ''), '')])
+            if (n <= 3 or NIGHTRX.search(txt)) and len(smp) < 40:
+                smp.append({k: t.get(k) for k in ('trip_id', 'trip_short_name', 'trip_headsign', 'route_id', 'service_id')} | {'route': r.get('route_short_name'), 'route_long': r.get('route_long_name'), 'type': r.get('route_type'), 'agency': agencies.get(r.get('agency_id', ''), '')})
+        fres['debug'] = {'trips': n, 'sample': smp}
     for gid, (t, hit) in cand.items():
         seq = sorted(st.get(gid, []))
         pts = [(gst[s], tm) for _, s, tm in seq if s in gst]
