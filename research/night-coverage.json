@@ -10,6 +10,7 @@
    ],
    "matches": {
     "ÖBB NJ 469": {
+     "numberOnly": false,
      "trips": 7,
      "matched": 14,
      "sample": {
@@ -30,6 +31,7 @@
      "ontdStops": 14
     },
     "ÖBB NJ 468": {
+     "numberOnly": false,
      "trips": 7,
      "matched": 14,
      "sample": {
@@ -60,6 +62,7 @@
    ],
    "matches": {
     "BDŽ ICF 2626": {
+     "numberOnly": false,
      "trips": 3,
      "matched": 17,
      "sample": {
@@ -80,6 +83,7 @@
      "ontdStops": 17
     },
     "BDŽ ICF 2627": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 19,
      "sample": {
@@ -100,6 +104,7 @@
      "ontdStops": 21
     },
     "BDŽ ICF 2636": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 7,
      "sample": {
@@ -120,6 +125,7 @@
      "ontdStops": 16
     },
     "BDŽ ICF 2637": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 7,
      "sample": {
@@ -139,7 +145,50 @@
      "medDiffMin": 25,
      "ontdStops": 23
     },
+    "TCDD/BDŽ 12503/492": {
+     "numberOnly": true,
+     "trips": 2,
+     "matched": 0,
+     "sample": {
+      "trip_id": "492-MBV-20261130",
+      "short": "492",
+      "headsign": "Пловдив",
+      "route": "МБВ",
+      "agency": "БДЖ – Пътнически превози",
+      "first": "Капъкуле",
+      "last": "Пловдив"
+     },
+     "lastAny": "2027-01-11",
+     "n2027": 30,
+     "first2027": "2026-12-13",
+     "last2027": "2027-01-11",
+     "maxDiffMin": null,
+     "medDiffMin": null,
+     "ontdStops": 0
+    },
+    "TCDD/BDŽ 493/12504": {
+     "numberOnly": true,
+     "trips": 2,
+     "matched": 0,
+     "sample": {
+      "trip_id": "493-MBV-20261202",
+      "short": "493",
+      "headsign": "Капъкуле",
+      "route": "МБВ",
+      "agency": "БДЖ – Пътнически превози",
+      "first": "София",
+      "last": "Капъкуле"
+     },
+     "lastAny": "2027-01-11",
+     "n2027": 30,
+     "first2027": "2026-12-13",
+     "last2027": "2027-01-11",
+     "maxDiffMin": null,
+     "medDiffMin": null,
+     "ontdStops": 0
+    },
     "BDŽ ICF 8626": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 12,
      "sample": {
@@ -160,6 +209,7 @@
      "ontdStops": 14
     },
     "BDŽ ICF 8627": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 17,
      "sample": {
@@ -180,6 +230,7 @@
      "ontdStops": 19
     },
     "BDŽ ICF 8656": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 27,
      "sample": {
@@ -200,6 +251,7 @@
      "ontdStops": 29
     },
     "BDŽ ICF 8657": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 19,
      "sample": {
@@ -220,6 +272,7 @@
      "ontdStops": 20
     },
     "BDŽ ICF 9646": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 18,
      "sample": {
@@ -240,6 +293,7 @@
      "ontdStops": 26
     },
     "BDŽ ICF 9647": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 26,
      "sample": {
@@ -260,8 +314,8 @@
      "ontdStops": 27
     }
    },
-   "n": 10,
-   "n2027": 10
+   "n": 12,
+   "n2027": 12
   },
   "ch-sbb-2026": {
    "agencies": [
@@ -318,6 +372,7 @@
    ],
    "matches": {
     "ÖBB NJ 464": {
+     "numberOnly": false,
      "trips": 22,
      "matched": 4,
      "sample": {
@@ -338,6 +393,7 @@
      "ontdStops": 22
     },
     "ÖBB NJ 465": {
+     "numberOnly": false,
      "trips": 17,
      "matched": 4,
      "sample": {
@@ -358,6 +414,7 @@
      "ontdStops": 23
     },
     "ÖBB NJ 402": {
+     "numberOnly": false,
      "trips": 83,
      "matched": 3,
      "sample": {
@@ -378,6 +435,7 @@
      "ontdStops": 13
     },
     "ÖBB NJ 470": {
+     "numberOnly": false,
      "trips": 62,
      "matched": 3,
      "sample": {
@@ -398,6 +456,7 @@
      "ontdStops": 17
     },
     "ÖBB NJ 471": {
+     "numberOnly": false,
      "trips": 42,
      "matched": 3,
      "sample": {
@@ -418,6 +477,7 @@
      "ontdStops": 13
     },
     "ÖBB NJ 403": {
+     "numberOnly": false,
      "trips": 43,
      "matched": 3,
      "sample": {
@@ -438,6 +498,7 @@
      "ontdStops": 13
     },
     "SNCF IC Nuit 3790": {
+     "numberOnly": false,
      "trips": 15,
      "matched": 5,
      "sample": {
@@ -458,6 +519,7 @@
      "ontdStops": 5
     },
     "SNCF IC Nuit 3789": {
+     "numberOnly": false,
      "trips": 9,
      "matched": 5,
      "sample": {
@@ -478,6 +540,7 @@
      "ontdStops": 5
     },
     "SNCF IC Nuit 5790": {
+     "numberOnly": false,
      "trips": 19,
      "matched": 4,
      "sample": {
@@ -498,6 +561,7 @@
      "ontdStops": 4
     },
     "SNCF IC Nuit 5789": {
+     "numberOnly": false,
      "trips": 9,
      "matched": 4,
      "sample": {
@@ -518,6 +582,7 @@
      "ontdStops": 4
     },
     "UEX 1858": {
+     "numberOnly": false,
      "trips": 1,
      "matched": 2,
      "sample": {
@@ -596,6 +661,7 @@
    ],
    "matches": {
     "ÖBB NJ 470": {
+     "numberOnly": false,
      "trips": 20,
      "matched": 3,
      "sample": {
@@ -616,6 +682,7 @@
      "ontdStops": 17
     },
     "ÖBB NJ 408": {
+     "numberOnly": false,
      "trips": 3,
      "matched": 2,
      "sample": {
@@ -636,6 +703,7 @@
      "ontdStops": 14
     },
     "ÖBB NJ 402": {
+     "numberOnly": false,
      "trips": 23,
      "matched": 3,
      "sample": {
@@ -656,6 +724,7 @@
      "ontdStops": 13
     },
     "ÖBB NJ 464": {
+     "numberOnly": false,
      "trips": 5,
      "matched": 4,
      "sample": {
@@ -676,6 +745,7 @@
      "ontdStops": 22
     },
     "ÖBB NJ 465": {
+     "numberOnly": false,
      "trips": 5,
      "matched": 4,
      "sample": {
@@ -696,6 +766,7 @@
      "ontdStops": 23
     },
     "ÖBB NJ 403": {
+     "numberOnly": false,
      "trips": 12,
      "matched": 3,
      "sample": {
@@ -716,6 +787,7 @@
      "ontdStops": 13
     },
     "ÖBB NJ 471": {
+     "numberOnly": false,
      "trips": 10,
      "matched": 3,
      "sample": {
@@ -736,6 +808,7 @@
      "ontdStops": 13
     },
     "SNCF IC Nuit 3790": {
+     "numberOnly": false,
      "trips": 4,
      "matched": 5,
      "sample": {
@@ -756,6 +829,7 @@
      "ontdStops": 5
     },
     "SNCF IC Nuit 3789": {
+     "numberOnly": false,
      "trips": 6,
      "matched": 5,
      "sample": {
@@ -776,6 +850,7 @@
      "ontdStops": 5
     },
     "SNCF IC Nuit 5790": {
+     "numberOnly": false,
      "trips": 4,
      "matched": 4,
      "sample": {
@@ -796,6 +871,7 @@
      "ontdStops": 4
     },
     "SNCF IC Nuit 5789": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 4,
      "sample": {
@@ -896,6 +972,7 @@
    ],
    "matches": {
     "VR IC 264": {
+     "numberOnly": false,
      "trips": 1,
      "matched": 9,
      "sample": {
@@ -916,6 +993,7 @@
      "ontdStops": 9
     },
     "VR IC 265": {
+     "numberOnly": false,
      "trips": 1,
      "matched": 8,
      "sample": {
@@ -935,27 +1013,8 @@
      "medDiffMin": 0,
      "ontdStops": 8
     },
-    "VR IC 266 (H)": {
-     "trips": 1,
-     "matched": 9,
-     "sample": {
-      "trip_id": "266_20271211",
-      "short": "PYO 266",
-      "headsign": "Helsinki",
-      "route": "PYO 266",
-      "agency": "VR",
-      "first": "Rovaniemi",
-      "last": "Helsinki"
-     },
-     "lastAny": "2027-12-11",
-     "n2027": 363,
-     "first2027": "2026-12-13",
-     "last2027": "2027-12-11",
-     "maxDiffMin": 3,
-     "medDiffMin": 0,
-     "ontdStops": 9
-    },
     "VR IC 266 (T)": {
+     "numberOnly": false,
      "trips": 1,
      "matched": 6,
      "sample": {
@@ -975,7 +1034,29 @@
      "medDiffMin": 0,
      "ontdStops": 8
     },
+    "VR IC 266 (H)": {
+     "numberOnly": false,
+     "trips": 1,
+     "matched": 9,
+     "sample": {
+      "trip_id": "266_20271211",
+      "short": "PYO 266",
+      "headsign": "Helsinki",
+      "route": "PYO 266",
+      "agency": "VR",
+      "first": "Rovaniemi",
+      "last": "Helsinki"
+     },
+     "lastAny": "2027-12-11",
+     "n2027": 363,
+     "first2027": "2026-12-13",
+     "last2027": "2027-12-11",
+     "maxDiffMin": 3,
+     "medDiffMin": 0,
+     "ontdStops": 9
+    },
     "VR IC 267": {
+     "numberOnly": false,
      "trips": 3,
      "matched": 9,
      "sample": {
@@ -996,6 +1077,7 @@
      "ontdStops": 9
     },
     "VR P 269": {
+     "numberOnly": false,
      "trips": 1,
      "matched": 6,
      "sample": {
@@ -1016,6 +1098,7 @@
      "ontdStops": 6
     },
     "VR IC 273": {
+     "numberOnly": false,
      "trips": 1,
      "matched": 8,
      "sample": {
@@ -1036,6 +1119,7 @@
      "ontdStops": 8
     },
     "VR IC 274": {
+     "numberOnly": false,
      "trips": 3,
      "matched": 9,
      "sample": {
@@ -1056,6 +1140,7 @@
      "ontdStops": 9
     },
     "VR P 276": {
+     "numberOnly": false,
      "trips": 3,
      "matched": 6,
      "sample": {
@@ -1076,6 +1161,7 @@
      "ontdStops": 6
     },
     "VR IC 933": {
+     "numberOnly": false,
      "trips": 3,
      "matched": 4,
      "sample": {
@@ -1113,6 +1199,7 @@
    ],
    "matches": {
     "SNCF IC Nuit 3731": {
+     "numberOnly": false,
      "trips": 26,
      "matched": 6,
      "sample": {
@@ -1133,6 +1220,7 @@
      "ontdStops": 6
     },
     "SNCF IC Nuit 3740": {
+     "numberOnly": false,
      "trips": 21,
      "matched": 6,
      "sample": {
@@ -1153,6 +1241,7 @@
      "ontdStops": 6
     },
     "SNCF IC Nuit 3750": {
+     "numberOnly": false,
      "trips": 9,
      "matched": 4,
      "sample": {
@@ -1173,6 +1262,7 @@
      "ontdStops": 4
     },
     "SNCF IC Nuit 3751": {
+     "numberOnly": false,
      "trips": 11,
      "matched": 4,
      "sample": {
@@ -1193,6 +1283,7 @@
      "ontdStops": 4
     },
     "SNCF IC Nuit 3754": {
+     "numberOnly": false,
      "trips": 13,
      "matched": 4,
      "sample": {
@@ -1213,6 +1304,7 @@
      "ontdStops": 4
     },
     "SNCF IC Nuit 3754 (Sun)": {
+     "numberOnly": false,
      "trips": 13,
      "matched": 5,
      "sample": {
@@ -1232,27 +1324,8 @@
      "medDiffMin": 16,
      "ontdStops": 5
     },
-    "SNCF IC Nuit 3755 (Sun)": {
-     "trips": 15,
-     "matched": 5,
-     "sample": {
-      "trip_id": "OCESN3755F1187_F:ICN:FR:Line::2a6a381b-90fe-4ec1-8d71-4fd7f347e38f::87547000:87615005:22:3258:20270205",
-      "short": null,
-      "headsign": "3755",
-      "route": "555B",
-      "agency": "SNCF VOYAGEURS",
-      "first": "Paris Austerlitz",
-      "last": "Albi Ville"
-     },
-     "lastAny": "2027-03-21",
-     "n2027": 81,
-     "first2027": "2026-12-13",
-     "last2027": "2027-03-21",
-     "maxDiffMin": 37,
-     "medDiffMin": 3,
-     "ontdStops": 5
-    },
     "SNCF IC Nuit 3755": {
+     "numberOnly": false,
      "trips": 15,
      "matched": 4,
      "sample": {
@@ -1272,7 +1345,29 @@
      "medDiffMin": 3,
      "ontdStops": 4
     },
+    "SNCF IC Nuit 3755 (Sun)": {
+     "numberOnly": false,
+     "trips": 15,
+     "matched": 5,
+     "sample": {
+      "trip_id": "OCESN3755F1187_F:ICN:FR:Line::2a6a381b-90fe-4ec1-8d71-4fd7f347e38f::87547000:87615005:22:3258:20270205",
+      "short": null,
+      "headsign": "3755",
+      "route": "555B",
+      "agency": "SNCF VOYAGEURS",
+      "first": "Paris Austerlitz",
+      "last": "Albi Ville"
+     },
+     "lastAny": "2027-03-21",
+     "n2027": 81,
+     "first2027": "2026-12-13",
+     "last2027": "2027-03-21",
+     "maxDiffMin": 37,
+     "medDiffMin": 3,
+     "ontdStops": 5
+    },
     "SNCF IC Nuit 3789": {
+     "numberOnly": false,
      "trips": 15,
      "matched": 5,
      "sample": {
@@ -1293,6 +1388,7 @@
      "ontdStops": 5
     },
     "SNCF IC Nuit 3790": {
+     "numberOnly": false,
      "trips": 9,
      "matched": 5,
      "sample": {
@@ -1313,6 +1409,7 @@
      "ontdStops": 5
     },
     "SNCF IC Nuit 3970": {
+     "numberOnly": false,
      "trips": 5,
      "matched": 4,
      "sample": {
@@ -1333,6 +1430,7 @@
      "ontdStops": 4
     },
     "SNCF IC Nuit 3971": {
+     "numberOnly": false,
      "trips": 7,
      "matched": 4,
      "sample": {
@@ -1353,6 +1451,7 @@
      "ontdStops": 4
     },
     "SNCF IC Nuit 5737": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 7,
      "sample": {
@@ -1373,6 +1472,7 @@
      "ontdStops": 7
     },
     "SNCF IC Nuit 5738": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 7,
      "sample": {
@@ -1393,6 +1493,7 @@
      "ontdStops": 7
     },
     "SNCF IC Nuit 5772": {
+     "numberOnly": false,
      "trips": 17,
      "matched": 5,
      "sample": {
@@ -1413,6 +1514,7 @@
      "ontdStops": 5
     },
     "SNCF IC Nuit 5781": {
+     "numberOnly": false,
      "trips": 19,
      "matched": 5,
      "sample": {
@@ -1433,6 +1535,7 @@
      "ontdStops": 5
     },
     "SNCF IC Nuit 5789": {
+     "numberOnly": false,
      "trips": 12,
      "matched": 4,
      "sample": {
@@ -1453,6 +1556,7 @@
      "ontdStops": 4
     },
     "SNCF IC Nuit 5790": {
+     "numberOnly": false,
      "trips": 18,
      "matched": 4,
      "sample": {
@@ -1482,6 +1586,7 @@
    ],
    "matches": {
     "HŽPP 1880": {
+     "numberOnly": false,
      "trips": 10,
      "matched": 6,
      "sample": {
@@ -1502,6 +1607,7 @@
      "ontdStops": 6
     },
     "HŽPP 1881": {
+     "numberOnly": false,
      "trips": 10,
      "matched": 6,
      "sample": {
@@ -1522,6 +1628,7 @@
      "ontdStops": 6
     },
     "MÁV 480 / 1247": {
+     "numberOnly": false,
      "trips": 53,
      "matched": 2,
      "sample": {
@@ -1542,6 +1649,7 @@
      "ontdStops": 7
     },
     "MÁV 1246 / 481": {
+     "numberOnly": false,
      "trips": 53,
      "matched": 2,
      "sample": {
@@ -1562,6 +1670,7 @@
      "ontdStops": 7
     },
     "HŽPP 1820": {
+     "numberOnly": false,
      "trips": 33,
      "matched": 5,
      "sample": {
@@ -1582,6 +1691,7 @@
      "ontdStops": 5
     },
     "HŽPP 1821": {
+     "numberOnly": false,
      "trips": 35,
      "matched": 5,
      "sample": {
@@ -1645,6 +1755,7 @@
    ],
    "matches": {
     "ÖBB NJ 421": {
+     "numberOnly": false,
      "trips": 13,
      "matched": 9,
      "sample": {
@@ -1665,6 +1776,7 @@
      "ontdStops": 15
     },
     "ÖBB NJ 403": {
+     "numberOnly": false,
      "trips": 72,
      "matched": 13,
      "sample": {
@@ -1685,6 +1797,7 @@
      "ontdStops": 13
     },
     "ÖBB NJ 402": {
+     "numberOnly": false,
      "trips": 43,
      "matched": 8,
      "sample": {
@@ -1705,6 +1818,7 @@
      "ontdStops": 13
     },
     "ÖBB NJ 420": {
+     "numberOnly": false,
      "trips": 6,
      "matched": 7,
      "sample": {
@@ -1725,6 +1839,7 @@
      "ontdStops": 15
     },
     "ÖBB NJ 40421": {
+     "numberOnly": false,
      "trips": 17,
      "matched": 10,
      "sample": {
@@ -1754,6 +1869,7 @@
    ],
    "matches": {
     "GA F5 725": {
+     "numberOnly": false,
      "trips": 4,
      "matched": 5,
      "sample": {
@@ -1774,6 +1890,7 @@
      "ontdStops": 5
     },
     "GA F5 726": {
+     "numberOnly": false,
      "trips": 5,
      "matched": 5,
      "sample": {
@@ -1803,6 +1920,7 @@
    ],
    "matches": {
     "SJN 405": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 4,
      "sample": {
@@ -1823,6 +1941,7 @@
      "ontdStops": 4
     },
     "SJN 406": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 4,
      "sample": {
@@ -1843,6 +1962,7 @@
      "ontdStops": 4
     },
     "SJN 475": {
+     "numberOnly": false,
      "trips": 4,
      "matched": 5,
      "sample": {
@@ -1863,6 +1983,7 @@
      "ontdStops": 5
     },
     "SJN 476": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 5,
      "sample": {
@@ -1893,6 +2014,7 @@
    ],
    "matches": {
     "VY 605": {
+     "numberOnly": false,
      "trips": 6,
      "matched": 7,
      "sample": {
@@ -1913,6 +2035,7 @@
      "ontdStops": 8
     },
     "VY 606": {
+     "numberOnly": false,
      "trips": 4,
      "matched": 7,
      "sample": {
@@ -1954,6 +2077,7 @@
    ],
    "matches": {
     "PKP/ČD EC 460": {
+     "numberOnly": false,
      "trips": 4,
      "matched": 9,
      "sample": {
@@ -1974,6 +2098,7 @@
      "ontdStops": 9
     },
     "PKP/ČD EC 461": {
+     "numberOnly": false,
      "trips": 5,
      "matched": 9,
      "sample": {
@@ -1994,6 +2119,7 @@
      "ontdStops": 9
     },
     "PKP TLK 53170": {
+     "numberOnly": false,
      "trips": 5,
      "matched": 7,
      "sample": {
@@ -2014,6 +2140,7 @@
      "ontdStops": 7
     },
     "PKP/ČD IC 407 / EN 442": {
+     "numberOnly": false,
      "trips": 3,
      "matched": 6,
      "sample": {
@@ -2034,6 +2161,7 @@
      "ontdStops": 9
     },
     "MÁV/PKP IC 407 / EN 477": {
+     "numberOnly": false,
      "trips": 3,
      "matched": 6,
      "sample": {
@@ -2054,6 +2182,7 @@
      "ontdStops": 10
     },
     "PKP TLK 35170": {
+     "numberOnly": false,
      "trips": 4,
      "matched": 8,
      "sample": {
@@ -2074,6 +2203,7 @@
      "ontdStops": 8
     },
     "UZ 093": {
+     "numberOnly": false,
      "trips": 9,
      "matched": 7,
      "sample": {
@@ -2094,6 +2224,7 @@
      "ontdStops": 8
     },
     "UZ 024": {
+     "numberOnly": false,
      "trips": 4,
      "matched": 3,
      "sample": {
@@ -2114,6 +2245,7 @@
      "ontdStops": 3
     },
     "UZ 032": {
+     "numberOnly": false,
      "trips": 4,
      "matched": 7,
      "sample": {
@@ -2134,6 +2266,7 @@
      "ontdStops": 7
     },
     "UZ 052 K": {
+     "numberOnly": false,
      "trips": 4,
      "matched": 3,
      "sample": {
@@ -2154,6 +2287,7 @@
      "ontdStops": 3
     },
     "PKP IC 38172": {
+     "numberOnly": false,
      "trips": 1,
      "matched": 4,
      "sample": {
@@ -2174,6 +2308,7 @@
      "ontdStops": 5
     },
     "PKP IC 83172": {
+     "numberOnly": false,
      "trips": 1,
      "matched": 5,
      "sample": {
@@ -2194,6 +2329,7 @@
      "ontdStops": 5
     },
     "UZ 064": {
+     "numberOnly": false,
      "trips": 4,
      "matched": 6,
      "sample": {
@@ -2214,6 +2350,7 @@
      "ontdStops": 7
     },
     "PKP IC 82170 / EC 431": {
+     "numberOnly": false,
      "trips": 19,
      "matched": 9,
      "sample": {
@@ -2234,6 +2371,7 @@
      "ontdStops": 12
     },
     "PKP IC 82170": {
+     "numberOnly": false,
      "trips": 5,
      "matched": 6,
      "sample": {
@@ -2254,6 +2392,7 @@
      "ontdStops": 6
     },
     "PKP IC 16170": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 6,
      "sample": {
@@ -2274,6 +2413,7 @@
      "ontdStops": 6
     },
     "UZ 067": {
+     "numberOnly": false,
      "trips": 4,
      "matched": 7,
      "sample": {
@@ -2294,6 +2434,7 @@
      "ontdStops": 7
     },
     "PKP IC 28170": {
+     "numberOnly": false,
      "trips": 5,
      "matched": 6,
      "sample": {
@@ -2314,6 +2455,7 @@
      "ontdStops": 6
     },
     "PKP EN 430 / IC 28170": {
+     "numberOnly": false,
      "trips": 10,
      "matched": 9,
      "sample": {
@@ -2334,6 +2476,7 @@
      "ontdStops": 12
     },
     "UZ 094": {
+     "numberOnly": false,
      "trips": 7,
      "matched": 7,
      "sample": {
@@ -2354,6 +2497,7 @@
      "ontdStops": 8
     },
     "PKP TLK 38170": {
+     "numberOnly": false,
      "trips": 8,
      "matched": 8,
      "sample": {
@@ -2374,6 +2518,7 @@
      "ontdStops": 8
     },
     "UZ 020": {
+     "numberOnly": false,
      "trips": 4,
      "matched": 3,
      "sample": {
@@ -2394,6 +2539,7 @@
      "ontdStops": 3
     },
     "PKP IC 61170": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 6,
      "sample": {
@@ -2414,6 +2560,7 @@
      "ontdStops": 6
     },
     "PKP TLK 83170": {
+     "numberOnly": false,
      "trips": 8,
      "matched": 8,
      "sample": {
@@ -2434,6 +2581,7 @@
      "ontdStops": 8
     },
     "UZ 023": {
+     "numberOnly": false,
      "trips": 4,
      "matched": 3,
      "sample": {
@@ -2454,6 +2602,7 @@
      "ontdStops": 3
     },
     "UZ 019": {
+     "numberOnly": false,
      "trips": 4,
      "matched": 3,
      "sample": {
@@ -2474,6 +2623,7 @@
      "ontdStops": 3
     },
     "PKP/ČD IC 417/EN 442": {
+     "numberOnly": false,
      "trips": 5,
      "matched": 13,
      "sample": {
@@ -2494,6 +2644,7 @@
      "ontdStops": 17
     },
     "UZ 068": {
+     "numberOnly": false,
      "trips": 4,
      "matched": 7,
      "sample": {
@@ -2514,6 +2665,7 @@
      "ontdStops": 7
     },
     "UZ 063": {
+     "numberOnly": false,
      "trips": 3,
      "matched": 6,
      "sample": {
@@ -2534,6 +2686,7 @@
      "ontdStops": 7
     },
     "UZ 031": {
+     "numberOnly": false,
      "trips": 4,
      "matched": 7,
      "sample": {
@@ -2554,6 +2707,7 @@
      "ontdStops": 7
     },
     "UZ 051": {
+     "numberOnly": false,
      "trips": 4,
      "matched": 3,
      "sample": {
@@ -2574,6 +2728,7 @@
      "ontdStops": 3
     },
     "MÁV/PKP EN 476 / IC 406": {
+     "numberOnly": false,
      "trips": 4,
      "matched": 6,
      "sample": {
@@ -2594,6 +2749,7 @@
      "ontdStops": 10
     },
     "PKP/ČD EN 443 / IC 406": {
+     "numberOnly": false,
      "trips": 4,
      "matched": 5,
      "sample": {
@@ -2614,6 +2770,7 @@
      "ontdStops": 8
     },
     "UZ 079": {
+     "numberOnly": false,
      "trips": 3,
      "matched": 3,
      "sample": {
@@ -2633,27 +2790,8 @@
      "medDiffMin": 227,
      "ontdStops": 4
     },
-    "UZ 036 Š": {
-     "trips": 6,
-     "matched": 8,
-     "sample": {
-      "trip_id": "PLK_IC_2027_212160123",
-      "short": "36 Ua02",
-      "headsign": "Одеса-Головна",
-      "route": "MP",
-      "agency": "PKP Intercity",
-      "first": "Przemyśl Główny",
-      "last": "Одеса-Головна"
-     },
-     "lastAny": "2027-01-12",
-     "n2027": 31,
-     "first2027": "2026-12-13",
-     "last2027": "2027-01-12",
-     "maxDiffMin": 673,
-     "medDiffMin": 445,
-     "ontdStops": 9
-    },
     "UZ 036 L": {
+     "numberOnly": false,
      "trips": 6,
      "matched": 9,
      "sample": {
@@ -2673,7 +2811,29 @@
      "medDiffMin": 60,
      "ontdStops": 9
     },
+    "UZ 036 Š": {
+     "numberOnly": false,
+     "trips": 6,
+     "matched": 8,
+     "sample": {
+      "trip_id": "PLK_IC_2027_212160123",
+      "short": "36 Ua02",
+      "headsign": "Одеса-Головна",
+      "route": "MP",
+      "agency": "PKP Intercity",
+      "first": "Przemyśl Główny",
+      "last": "Одеса-Головна"
+     },
+     "lastAny": "2027-01-12",
+     "n2027": 31,
+     "first2027": "2026-12-13",
+     "last2027": "2027-01-12",
+     "maxDiffMin": 673,
+     "medDiffMin": 445,
+     "ontdStops": 9
+    },
     "UZ 080": {
+     "numberOnly": false,
      "trips": 3,
      "matched": 3,
      "sample": {
@@ -2694,6 +2854,7 @@
      "ontdStops": 4
     },
     "RJ 1023": {
+     "numberOnly": false,
      "trips": 12,
      "matched": 7,
      "sample": {
@@ -2714,6 +2875,7 @@
      "ontdStops": 7
     },
     "RJ 1022": {
+     "numberOnly": false,
      "trips": 9,
      "matched": 7,
      "sample": {
@@ -2749,6 +2911,7 @@
    ],
    "matches": {
     "ATC IR 11500": {
+     "numberOnly": false,
      "trips": 3,
      "matched": 9,
      "sample": {
@@ -2769,6 +2932,7 @@
      "ontdStops": 9
     },
     "ATC IR 11501": {
+     "numberOnly": false,
      "trips": 3,
      "matched": 9,
      "sample": {
@@ -2789,6 +2953,7 @@
      "ontdStops": 9
     },
     "CFR IRN 12641/IRN 1643": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 3,
      "sample": {
@@ -2809,6 +2974,7 @@
      "ontdStops": 5
     },
     "CFR IRN 1644/IRN 12642": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 3,
      "sample": {
@@ -2829,6 +2995,7 @@
      "ontdStops": 6
     },
     "CFR IRN 1658": {
+     "numberOnly": false,
      "trips": 1,
      "matched": 6,
      "sample": {
@@ -2849,6 +3016,7 @@
      "ontdStops": 6
     },
     "CFR IRN 1659": {
+     "numberOnly": false,
      "trips": 1,
      "matched": 6,
      "sample": {
@@ -2869,6 +3037,7 @@
      "ontdStops": 6
     },
     "CFR IRN 1668": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 3,
      "sample": {
@@ -2889,6 +3058,7 @@
      "ontdStops": 4
     },
     "CFR IRN 1669": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 4,
      "sample": {
@@ -2909,6 +3079,7 @@
      "ontdStops": 4
     },
     "CFR IRN 472/IRN 1743": {
+     "numberOnly": false,
      "trips": 4,
      "matched": 4,
      "sample": {
@@ -2929,6 +3100,7 @@
      "ontdStops": 5
     },
     "CFR IRN 1744/IRN 79": {
+     "numberOnly": false,
      "trips": 5,
      "matched": 4,
      "sample": {
@@ -2949,6 +3121,7 @@
      "ontdStops": 5
     },
     "CFR IRN 1763": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 10,
      "sample": {
@@ -2969,6 +3142,7 @@
      "ontdStops": 10
     },
     "CFR IRN 1765": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 10,
      "sample": {
@@ -2989,6 +3163,7 @@
      "ontdStops": 10
     },
     "CFR IRN 1821": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 5,
      "sample": {
@@ -3009,6 +3184,7 @@
      "ontdStops": 5
     },
     "CFR IRN 1822": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 5,
      "sample": {
@@ -3029,6 +3205,7 @@
      "ontdStops": 5
     },
     "CFR IRN 1837": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 4,
      "sample": {
@@ -3049,6 +3226,7 @@
      "ontdStops": 4
     },
     "CFR IRN 1838": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 4,
      "sample": {
@@ -3069,6 +3247,7 @@
      "ontdStops": 4
     },
     "CFR IRN 1920": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 16,
      "sample": {
@@ -3089,6 +3268,7 @@
      "ontdStops": 16
     },
     "CFR IRN 1922": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 17,
      "sample": {
@@ -3109,6 +3289,7 @@
      "ontdStops": 17
     },
     "CFR IRN 1952": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 6,
      "sample": {
@@ -3129,6 +3310,7 @@
      "ontdStops": 6
     },
     "CFR IRN 1954/R 8824": {
+     "numberOnly": false,
      "trips": 3,
      "matched": 7,
      "sample": {
@@ -3149,6 +3331,7 @@
      "ontdStops": 7
     },
     "CFR/MÁV/ÖBB D 346": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 5,
      "sample": {
@@ -3169,6 +3352,7 @@
      "ontdStops": 9
     },
     "CFR/MÁV/ÖBB D 347": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 6,
      "sample": {
@@ -3189,6 +3373,7 @@
      "ontdStops": 10
     },
     "CFR R-E 4007/IRN 12642": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 2,
      "sample": {
@@ -3209,6 +3394,7 @@
      "ontdStops": 7
     },
     "CFR IRN 12641/R-E 4008": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 2,
      "sample": {
@@ -3229,6 +3415,7 @@
      "ontdStops": 6
     },
     "CFM/CFR 401": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 9,
      "sample": {
@@ -3249,6 +3436,7 @@
      "ontdStops": 11
     },
     "CFM/CFR 402": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 12,
      "sample": {
@@ -3269,6 +3457,7 @@
      "ontdStops": 14
     },
     "CFR/MÁV IC 406": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 5,
      "sample": {
@@ -3289,6 +3478,7 @@
      "ontdStops": 8
     },
     "CFR/MÁV IC 407": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 5,
      "sample": {
@@ -3308,7 +3498,50 @@
      "medDiffMin": 2,
      "ontdStops": 7
     },
+    "TCDD/BDŽ/CFR 12503/460": {
+     "numberOnly": true,
+     "trips": 1,
+     "matched": 0,
+     "sample": {
+      "trip_id": "2025-460",
+      "short": "",
+      "headsign": "",
+      "route": "IR-N 460",
+      "agency": "CFR Călători",
+      "first": "Ruse",
+      "last": "București Nord Gr.A"
+     },
+     "lastAny": "2026-10-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": null,
+     "medDiffMin": null,
+     "ontdStops": 0
+    },
+    "TCDD/BDŽ/CFR 461/12504": {
+     "numberOnly": true,
+     "trips": 1,
+     "matched": 0,
+     "sample": {
+      "trip_id": "2025-461",
+      "short": "",
+      "headsign": "",
+      "route": "IR-N 461",
+      "agency": "CFR Călători",
+      "first": "București Nord Gr.A",
+      "last": "Ruse"
+     },
+     "lastAny": "2026-10-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": null,
+     "medDiffMin": null,
+     "ontdStops": 0
+    },
     "CFR IC 472": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 6,
      "sample": {
@@ -3329,6 +3562,7 @@
      "ontdStops": 8
     },
     "CFR IC 473": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 15,
      "sample": {
@@ -3349,6 +3583,7 @@
      "ontdStops": 24
     },
     "CFR/MÁV IRN / IC 78": {
+     "numberOnly": false,
      "trips": 3,
      "matched": 6,
      "sample": {
@@ -3369,6 +3604,7 @@
      "ontdStops": 8
     },
     "CFR/MÁV IRN / IC 79": {
+     "numberOnly": false,
      "trips": 3,
      "matched": 6,
      "sample": {
@@ -3389,6 +3625,7 @@
      "ontdStops": 8
     },
     "CFR IRN 12942/R 8810": {
+     "numberOnly": false,
      "trips": 1,
      "matched": 2,
      "sample": {
@@ -3409,7 +3646,7 @@
      "ontdStops": 10
     }
    },
-   "n": 33,
+   "n": 35,
    "n2027": 30
   },
   "se-trafiklab": {
@@ -3465,7 +3702,260 @@
     "Hallandstrafiken",
     "Haparanda Stadstrafik"
    ],
-   "matches": {},
+   "matches": {
+    "SJ 1": {
+     "numberOnly": false,
+     "trips": 402,
+     "matched": 6,
+     "sample": {
+      "trip_id": "121120000372448638",
+      "short": "",
+      "headsign": "",
+      "route": "1",
+      "agency": "Skånetrafiken",
+      "first": "Kristianstad Centralstation",
+      "last": "Malmö Centralstation"
+     },
+     "lastAny": "2027-06-13",
+     "n2027": 183,
+     "first2027": "2026-12-13",
+     "last2027": "2027-06-13",
+     "maxDiffMin": 719,
+     "medDiffMin": 228,
+     "ontdStops": 6
+    },
+    "SJ 2": {
+     "numberOnly": false,
+     "trips": 58,
+     "matched": 5,
+     "sample": {
+      "trip_id": "740002005522000001",
+      "short": "",
+      "headsign": "",
+      "route": "2",
+      "agency": "SJ AB",
+      "first": "Malmö Centralstation",
+      "last": "Stockholm Centralstation"
+     },
+     "lastAny": "2027-06-13",
+     "n2027": 140,
+     "first2027": "2026-12-13",
+     "last2027": "2027-06-13",
+     "maxDiffMin": 116,
+     "medDiffMin": 0,
+     "ontdStops": 5
+    },
+    "SJ 70": {
+     "numberOnly": false,
+     "trips": 46,
+     "matched": 9,
+     "sample": {
+      "trip_id": "740070000424000001",
+      "short": "",
+      "headsign": "",
+      "route": "70",
+      "agency": "SJ AB",
+      "first": "Stockholm Centralstation",
+      "last": "Duved"
+     },
+     "lastAny": "2027-06-13",
+     "n2027": 180,
+     "first2027": "2026-12-13",
+     "last2027": "2027-06-13",
+     "maxDiffMin": 29,
+     "medDiffMin": 1,
+     "ontdStops": 9
+    },
+    "SJ 71": {
+     "numberOnly": false,
+     "trips": 22,
+     "matched": 9,
+     "sample": {
+      "trip_id": "740071013279000001",
+      "short": "",
+      "headsign": "",
+      "route": "71",
+      "agency": "SJ AB",
+      "first": "Duved",
+      "last": "Stockholm Centralstation"
+     },
+     "lastAny": "2027-06-13",
+     "n2027": 180,
+     "first2027": "2026-12-13",
+     "last2027": "2027-06-13",
+     "maxDiffMin": 85,
+     "medDiffMin": 0,
+     "ontdStops": 9
+    },
+    "SJ 91": {
+     "numberOnly": false,
+     "trips": 24,
+     "matched": 5,
+     "sample": {
+      "trip_id": "740091000088000001",
+      "short": "",
+      "headsign": "",
+      "route": "91",
+      "agency": "SJ AB",
+      "first": "Umeå Centralstation",
+      "last": "Stockholm Centralstation"
+     },
+     "lastAny": "2027-06-13",
+     "n2027": 178,
+     "first2027": "2026-12-13",
+     "last2027": "2027-06-13",
+     "maxDiffMin": 331,
+     "medDiffMin": 232,
+     "ontdStops": 7
+    },
+    "SJ 92": {
+     "numberOnly": false,
+     "trips": 39,
+     "matched": 5,
+     "sample": {
+      "trip_id": "740092005496000001",
+      "short": "",
+      "headsign": "",
+      "route": "92",
+      "agency": "SJ AB",
+      "first": "Stockholm Centralstation",
+      "last": "Umeå Centralstation"
+     },
+     "lastAny": "2027-06-13",
+     "n2027": 178,
+     "first2027": "2026-12-13",
+     "last2027": "2027-06-13",
+     "maxDiffMin": 71,
+     "medDiffMin": 2,
+     "ontdStops": 7
+    },
+    "ST 300": {
+     "numberOnly": false,
+     "trips": 14,
+     "matched": 4,
+     "sample": {
+      "trip_id": "780300000300000001",
+      "short": "",
+      "headsign": "",
+      "route": "300",
+      "agency": "Snälltåget",
+      "first": "Berlin Hbf (Tief)",
+      "last": "Malmö Centralstation"
+     },
+     "lastAny": "2027-09-26",
+     "n2027": 162,
+     "first2027": "2026-12-13",
+     "last2027": "2027-09-26",
+     "maxDiffMin": 705,
+     "medDiffMin": 515,
+     "ontdStops": 11
+    },
+    "ST 301": {
+     "numberOnly": false,
+     "trips": 16,
+     "matched": 4,
+     "sample": {
+      "trip_id": "780301000301000001",
+      "short": "",
+      "headsign": "",
+      "route": "301",
+      "agency": "Snälltåget",
+      "first": "Malmö Centralstation",
+      "last": "Berlin Hbf (Tief)"
+     },
+     "lastAny": "2027-09-26",
+     "n2027": 162,
+     "first2027": "2026-12-13",
+     "last2027": "2027-09-26",
+     "maxDiffMin": 691,
+     "medDiffMin": 515,
+     "ontdStops": 12
+    },
+    "ST 304": {
+     "numberOnly": false,
+     "trips": 4,
+     "matched": 9,
+     "sample": {
+      "trip_id": "780304000304000003",
+      "short": "",
+      "headsign": "",
+      "route": "304",
+      "agency": "Snälltåget",
+      "first": "Innsbruck Hbf",
+      "last": "Malmö Centralstation"
+     },
+     "lastAny": "2027-03-13",
+     "n2027": 13,
+     "first2027": "2026-12-19",
+     "last2027": "2027-03-13",
+     "maxDiffMin": 169,
+     "medDiffMin": 49,
+     "ontdStops": 11
+    },
+    "ST 305": {
+     "numberOnly": false,
+     "trips": 4,
+     "matched": 9,
+     "sample": {
+      "trip_id": "780305000305000001",
+      "short": "",
+      "headsign": "",
+      "route": "305",
+      "agency": "Snälltåget",
+      "first": "Malmö Centralstation",
+      "last": "Innsbruck Hbf"
+     },
+     "lastAny": "2027-03-12",
+     "n2027": 13,
+     "first2027": "2026-12-18",
+     "last2027": "2027-03-12",
+     "maxDiffMin": 93,
+     "medDiffMin": 36,
+     "ontdStops": 11
+    },
+    "ST 3904": {
+     "numberOnly": false,
+     "trips": 8,
+     "matched": 7,
+     "sample": {
+      "trip_id": "783904003904000007",
+      "short": "",
+      "headsign": "",
+      "route": "3904",
+      "agency": "Snälltåget",
+      "first": "Malmö Centralstation",
+      "last": "Duved järnvägsstation"
+     },
+     "lastAny": "2027-04-02",
+     "n2027": 14,
+     "first2027": "2026-12-18",
+     "last2027": "2027-04-02",
+     "maxDiffMin": 45,
+     "medDiffMin": 20,
+     "ontdStops": 8
+    },
+    "ST 3905": {
+     "numberOnly": false,
+     "trips": 5,
+     "matched": 7,
+     "sample": {
+      "trip_id": "783905003905000002",
+      "short": "",
+      "headsign": "",
+      "route": "3905",
+      "agency": "Snälltåget",
+      "first": "Duved järnvägsstation",
+      "last": "Malmö Centralstation"
+     },
+     "lastAny": "2027-04-03",
+     "n2027": 15,
+     "first2027": "2026-12-19",
+     "last2027": "2027-04-03",
+     "maxDiffMin": 85,
+     "medDiffMin": 35,
+     "ontdStops": 8
+    }
+   },
    "debug": {
     "trips": 469927,
     "sample": [
@@ -3503,416 +3993,416 @@
       "agency": "AB Storstockholms Lokaltrafik"
      },
      {
-      "trip_id": "14010000702565713",
+      "trip_id": "740001000209000001",
       "trip_short_name": "",
       "trip_headsign": "",
-      "route_id": "9011001001000000",
-      "service_id": "2",
-      "route": "10",
-      "route_long": "Blå linjen",
-      "type": "401",
-      "agency": "AB Storstockholms Lokaltrafik"
+      "route_id": "9011100000100000",
+      "service_id": "2380",
+      "route": "1",
+      "route_long": "",
+      "type": "105",
+      "agency": "SJ AB"
      },
      {
-      "trip_id": "14010000702569018",
+      "trip_id": "740001001233000001",
       "trip_short_name": "",
       "trip_headsign": "",
-      "route_id": "9011001001000000",
-      "service_id": "55",
-      "route": "10",
-      "route_long": "Blå linjen",
-      "type": "401",
-      "agency": "AB Storstockholms Lokaltrafik"
+      "route_id": "9011100000100000",
+      "service_id": "1341",
+      "route": "1",
+      "route_long": "",
+      "type": "105",
+      "agency": "SJ AB"
      },
      {
-      "trip_id": "14010000702569130",
+      "trip_id": "740001004305000001",
       "trip_short_name": "",
       "trip_headsign": "",
-      "route_id": "9011001001000000",
-      "service_id": "55",
-      "route": "10",
-      "route_long": "Blå linjen",
-      "type": "401",
-      "agency": "AB Storstockholms Lokaltrafik"
+      "route_id": "9011100000100000",
+      "service_id": "1212",
+      "route": "1",
+      "route_long": "",
+      "type": "105",
+      "agency": "SJ AB"
      },
      {
-      "trip_id": "14010000702569603",
+      "trip_id": "740001011985000001",
       "trip_short_name": "",
       "trip_headsign": "",
-      "route_id": "9011001001000000",
-      "service_id": "55",
-      "route": "10",
-      "route_long": "Blå linjen",
-      "type": "401",
-      "agency": "AB Storstockholms Lokaltrafik"
+      "route_id": "9011100000100000",
+      "service_id": "1223",
+      "route": "1",
+      "route_long": "",
+      "type": "105",
+      "agency": "SJ AB"
      },
      {
-      "trip_id": "14010000702569783",
+      "trip_id": "740001022993000001",
       "trip_short_name": "",
       "trip_headsign": "",
-      "route_id": "9011001001000000",
-      "service_id": "55",
-      "route": "10",
-      "route_long": "Blå linjen",
-      "type": "401",
-      "agency": "AB Storstockholms Lokaltrafik"
+      "route_id": "9011100000100000",
+      "service_id": "1209",
+      "route": "1",
+      "route_long": "",
+      "type": "105",
+      "agency": "SJ AB"
      },
      {
-      "trip_id": "14010000702570593",
+      "trip_id": "740001001432000001",
       "trip_short_name": "",
       "trip_headsign": "",
-      "route_id": "9011001001000000",
-      "service_id": "55",
-      "route": "10",
-      "route_long": "Blå linjen",
-      "type": "401",
-      "agency": "AB Storstockholms Lokaltrafik"
+      "route_id": "9011100000100000",
+      "service_id": "2381",
+      "route": "1",
+      "route_long": "",
+      "type": "105",
+      "agency": "SJ AB"
      },
      {
-      "trip_id": "14010000702571043",
+      "trip_id": "740001001489000001",
       "trip_short_name": "",
       "trip_headsign": "",
-      "route_id": "9011001001000000",
-      "service_id": "55",
-      "route": "10",
-      "route_long": "Blå linjen",
-      "type": "401",
-      "agency": "AB Storstockholms Lokaltrafik"
+      "route_id": "9011100000100000",
+      "service_id": "2382",
+      "route": "1",
+      "route_long": "",
+      "type": "105",
+      "agency": "SJ AB"
      },
      {
-      "trip_id": "14010000702571403",
+      "trip_id": "740001005585000001",
       "trip_short_name": "",
       "trip_headsign": "",
-      "route_id": "9011001001000000",
-      "service_id": "55",
-      "route": "10",
-      "route_long": "Blå linjen",
-      "type": "401",
-      "agency": "AB Storstockholms Lokaltrafik"
+      "route_id": "9011100000100000",
+      "service_id": "2383",
+      "route": "1",
+      "route_long": "",
+      "type": "105",
+      "agency": "SJ AB"
      },
      {
-      "trip_id": "14010000702572005",
+      "trip_id": "740001013777000001",
       "trip_short_name": "",
       "trip_headsign": "",
-      "route_id": "9011001001000000",
-      "service_id": "55",
-      "route": "10",
-      "route_long": "Blå linjen",
-      "type": "401",
-      "agency": "AB Storstockholms Lokaltrafik"
+      "route_id": "9011100000100000",
+      "service_id": "2384",
+      "route": "1",
+      "route_long": "",
+      "type": "105",
+      "agency": "SJ AB"
      },
      {
-      "trip_id": "14010000702572502",
+      "trip_id": "740001014033000001",
       "trip_short_name": "",
       "trip_headsign": "",
-      "route_id": "9011001001000000",
-      "service_id": "55",
-      "route": "10",
-      "route_long": "Blå linjen",
-      "type": "401",
-      "agency": "AB Storstockholms Lokaltrafik"
+      "route_id": "9011100000100000",
+      "service_id": "1228",
+      "route": "1",
+      "route_long": "",
+      "type": "105",
+      "agency": "SJ AB"
      },
      {
-      "trip_id": "14010000702572846",
+      "trip_id": "740001016081000001",
       "trip_short_name": "",
       "trip_headsign": "",
-      "route_id": "9011001001000000",
-      "service_id": "55",
-      "route": "10",
-      "route_long": "Blå linjen",
-      "type": "401",
-      "agency": "AB Storstockholms Lokaltrafik"
+      "route_id": "9011100000100000",
+      "service_id": "2385",
+      "route": "1",
+      "route_long": "",
+      "type": "105",
+      "agency": "SJ AB"
      },
      {
-      "trip_id": "14010000702573190",
+      "trip_id": "740001025297000001",
       "trip_short_name": "",
       "trip_headsign": "",
-      "route_id": "9011001001000000",
-      "service_id": "55",
-      "route": "10",
-      "route_long": "Blå linjen",
-      "type": "401",
-      "agency": "AB Storstockholms Lokaltrafik"
+      "route_id": "9011100000100000",
+      "service_id": "862",
+      "route": "1",
+      "route_long": "",
+      "type": "105",
+      "agency": "SJ AB"
      },
      {
-      "trip_id": "14010000702573276",
+      "trip_id": "740001027345000001",
       "trip_short_name": "",
       "trip_headsign": "",
-      "route_id": "9011001001000000",
-      "service_id": "55",
-      "route": "10",
-      "route_long": "Blå linjen",
-      "type": "401",
-      "agency": "AB Storstockholms Lokaltrafik"
+      "route_id": "9011100000100000",
+      "service_id": "1296",
+      "route": "1",
+      "route_long": "",
+      "type": "105",
+      "agency": "SJ AB"
      },
      {
-      "trip_id": "14010000702573362",
+      "trip_id": "740001033233000001",
       "trip_short_name": "",
       "trip_headsign": "",
-      "route_id": "9011001001000000",
-      "service_id": "55",
-      "route": "10",
-      "route_long": "Blå linjen",
-      "type": "401",
-      "agency": "AB Storstockholms Lokaltrafik"
+      "route_id": "9011100000100000",
+      "service_id": "2386",
+      "route": "1",
+      "route_long": "",
+      "type": "105",
+      "agency": "SJ AB"
      },
      {
-      "trip_id": "14010000702573448",
+      "trip_id": "740001036305000001",
       "trip_short_name": "",
       "trip_headsign": "",
-      "route_id": "9011001001000000",
-      "service_id": "55",
-      "route": "10",
-      "route_long": "Blå linjen",
-      "type": "401",
-      "agency": "AB Storstockholms Lokaltrafik"
+      "route_id": "9011100000100000",
+      "service_id": "1257",
+      "route": "1",
+      "route_long": "",
+      "type": "105",
+      "agency": "SJ AB"
      },
      {
-      "trip_id": "14010000702573706",
+      "trip_id": "740001057809000001",
       "trip_short_name": "",
       "trip_headsign": "",
-      "route_id": "9011001001000000",
-      "service_id": "55",
-      "route": "10",
-      "route_long": "Blå linjen",
-      "type": "401",
-      "agency": "AB Storstockholms Lokaltrafik"
+      "route_id": "9011100000100000",
+      "service_id": "1222",
+      "route": "1",
+      "route_long": "",
+      "type": "105",
+      "agency": "SJ AB"
      },
      {
-      "trip_id": "14010000702574394",
+      "trip_id": "740001059585000001",
       "trip_short_name": "",
       "trip_headsign": "",
-      "route_id": "9011001001000000",
-      "service_id": "55",
-      "route": "10",
-      "route_long": "Blå linjen",
-      "type": "401",
-      "agency": "AB Storstockholms Lokaltrafik"
+      "route_id": "9011100000100000",
+      "service_id": "7",
+      "route": "1",
+      "route_long": "",
+      "type": "105",
+      "agency": "SJ AB"
      },
      {
-      "trip_id": "14010000702574590",
+      "trip_id": "740001008401000001",
       "trip_short_name": "",
       "trip_headsign": "",
-      "route_id": "9011001001000000",
-      "service_id": "55",
-      "route": "10",
-      "route_long": "Blå linjen",
-      "type": "401",
-      "agency": "AB Storstockholms Lokaltrafik"
+      "route_id": "9011100000100000",
+      "service_id": "1301",
+      "route": "1",
+      "route_long": "",
+      "type": "105",
+      "agency": "SJ AB"
      },
      {
-      "trip_id": "14010000702574702",
+      "trip_id": "740001014801000001",
       "trip_short_name": "",
       "trip_headsign": "",
-      "route_id": "9011001001000000",
-      "service_id": "55",
-      "route": "10",
-      "route_long": "Blå linjen",
-      "type": "401",
-      "agency": "AB Storstockholms Lokaltrafik"
+      "route_id": "9011100000100000",
+      "service_id": "2387",
+      "route": "1",
+      "route_long": "",
+      "type": "105",
+      "agency": "SJ AB"
      },
      {
-      "trip_id": "14010000702575691",
+      "trip_id": "740001021192000001",
       "trip_short_name": "",
       "trip_headsign": "",
-      "route_id": "9011001001000000",
-      "service_id": "55",
-      "route": "10",
-      "route_long": "Blå linjen",
-      "type": "401",
-      "agency": "AB Storstockholms Lokaltrafik"
+      "route_id": "9011100000100000",
+      "service_id": "2388",
+      "route": "1",
+      "route_long": "",
+      "type": "105",
+      "agency": "SJ AB"
      },
      {
-      "trip_id": "14010000702575781",
+      "trip_id": "740001023249000001",
       "trip_short_name": "",
       "trip_headsign": "",
-      "route_id": "9011001001000000",
-      "service_id": "55",
-      "route": "10",
-      "route_long": "Blå linjen",
-      "type": "401",
-      "agency": "AB Storstockholms Lokaltrafik"
+      "route_id": "9011100000100000",
+      "service_id": "854",
+      "route": "1",
+      "route_long": "",
+      "type": "105",
+      "agency": "SJ AB"
      },
      {
-      "trip_id": "14010000702575871",
+      "trip_id": "740001024529000001",
       "trip_short_name": "",
       "trip_headsign": "",
-      "route_id": "9011001001000000",
-      "service_id": "55",
-      "route": "10",
-      "route_long": "Blå linjen",
-      "type": "401",
-      "agency": "AB Storstockholms Lokaltrafik"
+      "route_id": "9011100000100000",
+      "service_id": "2389",
+      "route": "1",
+      "route_long": "",
+      "type": "105",
+      "agency": "SJ AB"
      },
      {
-      "trip_id": "14010000702576411",
+      "trip_id": "740001025746000001",
       "trip_short_name": "",
       "trip_headsign": "",
-      "route_id": "9011001001000000",
-      "service_id": "55",
-      "route": "10",
-      "route_long": "Blå linjen",
-      "type": "401",
-      "agency": "AB Storstockholms Lokaltrafik"
+      "route_id": "9011100000100000",
+      "service_id": "2390",
+      "route": "1",
+      "route_long": "",
+      "type": "105",
+      "agency": "SJ AB"
      },
      {
-      "trip_id": "14010000702576771",
+      "trip_id": "740001031697000001",
       "trip_short_name": "",
       "trip_headsign": "",
-      "route_id": "9011001001000000",
-      "service_id": "55",
-      "route": "10",
-      "route_long": "Blå linjen",
-      "type": "401",
-      "agency": "AB Storstockholms Lokaltrafik"
+      "route_id": "9011100000100000",
+      "service_id": "2391",
+      "route": "1",
+      "route_long": "",
+      "type": "105",
+      "agency": "SJ AB"
      },
      {
-      "trip_id": "14010000702576861",
+      "trip_id": "740001034513000001",
       "trip_short_name": "",
       "trip_headsign": "",
-      "route_id": "9011001001000000",
-      "service_id": "55",
-      "route": "10",
-      "route_long": "Blå linjen",
-      "type": "401",
-      "agency": "AB Storstockholms Lokaltrafik"
+      "route_id": "9011100000100000",
+      "service_id": "2392",
+      "route": "1",
+      "route_long": "",
+      "type": "105",
+      "agency": "SJ AB"
      },
      {
-      "trip_id": "14010000702576951",
+      "trip_id": "740001035014000001",
       "trip_short_name": "",
       "trip_headsign": "",
-      "route_id": "9011001001000000",
-      "service_id": "55",
-      "route": "10",
-      "route_long": "Blå linjen",
-      "type": "401",
-      "agency": "AB Storstockholms Lokaltrafik"
+      "route_id": "9011100000100000",
+      "service_id": "2393",
+      "route": "1",
+      "route_long": "",
+      "type": "105",
+      "agency": "SJ AB"
      },
      {
-      "trip_id": "14010000702577378",
+      "trip_id": "740001045521000001",
       "trip_short_name": "",
       "trip_headsign": "",
-      "route_id": "9011001001000000",
-      "service_id": "55",
-      "route": "10",
-      "route_long": "Blå linjen",
-      "type": "401",
-      "agency": "AB Storstockholms Lokaltrafik"
+      "route_id": "9011100000100000",
+      "service_id": "1325",
+      "route": "1",
+      "route_long": "",
+      "type": "105",
+      "agency": "SJ AB"
      },
      {
-      "trip_id": "14010000702577966",
+      "trip_id": "740001046801000001",
       "trip_short_name": "",
       "trip_headsign": "",
-      "route_id": "9011001001000000",
-      "service_id": "55",
-      "route": "10",
-      "route_long": "Blå linjen",
-      "type": "401",
-      "agency": "AB Storstockholms Lokaltrafik"
+      "route_id": "9011100000100000",
+      "service_id": "2394",
+      "route": "1",
+      "route_long": "",
+      "type": "105",
+      "agency": "SJ AB"
      },
      {
-      "trip_id": "14010000702578396",
+      "trip_id": "740001054993000001",
       "trip_short_name": "",
       "trip_headsign": "",
-      "route_id": "9011001001000000",
-      "service_id": "56",
-      "route": "10",
-      "route_long": "Blå linjen",
-      "type": "401",
-      "agency": "AB Storstockholms Lokaltrafik"
+      "route_id": "9011100000100000",
+      "service_id": "2395",
+      "route": "1",
+      "route_long": "",
+      "type": "105",
+      "agency": "SJ AB"
      },
      {
-      "trip_id": "14010000702569693",
+      "trip_id": "740001029649000001",
       "trip_short_name": "",
       "trip_headsign": "",
-      "route_id": "9011001001000000",
-      "service_id": "55",
-      "route": "10",
-      "route_long": "Blå linjen",
-      "type": "401",
-      "agency": "AB Storstockholms Lokaltrafik"
+      "route_id": "9011100000100000",
+      "service_id": "2396",
+      "route": "1",
+      "route_long": "",
+      "type": "105",
+      "agency": "SJ AB"
      },
      {
-      "trip_id": "14010000702570233",
+      "trip_id": "740001031378000001",
       "trip_short_name": "",
       "trip_headsign": "",
-      "route_id": "9011001001000000",
-      "service_id": "55",
-      "route": "10",
-      "route_long": "Blå linjen",
-      "type": "401",
-      "agency": "AB Storstockholms Lokaltrafik"
+      "route_id": "9011100000100000",
+      "service_id": "1320",
+      "route": "1",
+      "route_long": "",
+      "type": "105",
+      "agency": "SJ AB"
      },
      {
-      "trip_id": "14010000702570323",
+      "trip_id": "740001039831000001",
       "trip_short_name": "",
       "trip_headsign": "",
-      "route_id": "9011001001000000",
-      "service_id": "55",
-      "route": "10",
-      "route_long": "Blå linjen",
-      "type": "401",
-      "agency": "AB Storstockholms Lokaltrafik"
+      "route_id": "9011100000100000",
+      "service_id": "2397",
+      "route": "1",
+      "route_long": "",
+      "type": "105",
+      "agency": "SJ AB"
      },
      {
-      "trip_id": "14010000702571582",
+      "trip_id": "740001046033000001",
       "trip_short_name": "",
       "trip_headsign": "",
-      "route_id": "9011001001000000",
-      "service_id": "55",
-      "route": "10",
-      "route_long": "Blå linjen",
-      "type": "401",
-      "agency": "AB Storstockholms Lokaltrafik"
+      "route_id": "9011100000100000",
+      "service_id": "2398",
+      "route": "1",
+      "route_long": "",
+      "type": "105",
+      "agency": "SJ AB"
      },
      {
-      "trip_id": "14010000702571851",
+      "trip_id": "740001046545000001",
       "trip_short_name": "",
       "trip_headsign": "",
-      "route_id": "9011001001000000",
-      "service_id": "55",
-      "route": "10",
-      "route_long": "Blå linjen",
-      "type": "401",
-      "agency": "AB Storstockholms Lokaltrafik"
+      "route_id": "9011100000100000",
+      "service_id": "2399",
+      "route": "1",
+      "route_long": "",
+      "type": "105",
+      "agency": "SJ AB"
      },
      {
-      "trip_id": "14010000702572158",
+      "trip_id": "740001047812000001",
       "trip_short_name": "",
       "trip_headsign": "",
-      "route_id": "9011001001000000",
-      "service_id": "55",
-      "route": "10",
-      "route_long": "Blå linjen",
-      "type": "401",
-      "agency": "AB Storstockholms Lokaltrafik"
+      "route_id": "9011100000100000",
+      "service_id": "2400",
+      "route": "1",
+      "route_long": "",
+      "type": "105",
+      "agency": "SJ AB"
      },
      {
-      "trip_id": "14010000702572674",
+      "trip_id": "740001055506000001",
       "trip_short_name": "",
       "trip_headsign": "",
-      "route_id": "9011001001000000",
-      "service_id": "55",
-      "route": "10",
-      "route_long": "Blå linjen",
-      "type": "401",
-      "agency": "AB Storstockholms Lokaltrafik"
+      "route_id": "9011100000100000",
+      "service_id": "2401",
+      "route": "1",
+      "route_long": "",
+      "type": "105",
+      "agency": "SJ AB"
      },
      {
-      "trip_id": "14010000702572760",
+      "trip_id": "740001000465000001",
       "trip_short_name": "",
       "trip_headsign": "",
-      "route_id": "9011001001000000",
-      "service_id": "55",
-      "route": "10",
-      "route_long": "Blå linjen",
-      "type": "401",
-      "agency": "AB Storstockholms Lokaltrafik"
+      "route_id": "9011100000100000",
+      "service_id": "2402",
+      "route": "1",
+      "route_long": "",
+      "type": "105",
+      "agency": "SJ AB"
      }
     ]
    },
-   "n": 0,
-   "n2027": 0
+   "n": 12,
+   "n2027": 12
   },
   "si-nap": {
    "agencies": [
@@ -3928,7 +4418,50 @@
     "ÖBB"
    ],
    "matches": {
+    "MÁV 1604 / 1247": {
+     "numberOnly": false,
+     "trips": 2,
+     "matched": 2,
+     "sample": {
+      "trip_id": "496566",
+      "short": "",
+      "headsign": "Koper - Maribor",
+      "route": "1604",
+      "agency": "SŽ - Potniški promet, d.o.o.",
+      "first": "Koper",
+      "last": "Maribor"
+     },
+     "lastAny": "2027-09-26",
+     "n2027": 156,
+     "first2027": "2027-04-24",
+     "last2027": "2027-09-26",
+     "maxDiffMin": 53,
+     "medDiffMin": 45,
+     "ontdStops": 6
+    },
+    "MÁV 1246 / 1605": {
+     "numberOnly": false,
+     "trips": 2,
+     "matched": 2,
+     "sample": {
+      "trip_id": "496564",
+      "short": "",
+      "headsign": "Maribor - Koper",
+      "route": "1605",
+      "agency": "SŽ - Potniški promet, d.o.o.",
+      "first": "Maribor",
+      "last": "Koper"
+     },
+     "lastAny": "2027-09-26",
+     "n2027": 156,
+     "first2027": "2027-04-24",
+     "last2027": "2027-09-26",
+     "maxDiffMin": 65,
+     "medDiffMin": 52,
+     "ontdStops": 6
+    },
     "HŽPP/ÖBB EN 40465": {
+     "numberOnly": false,
      "trips": 3,
      "matched": 7,
      "sample": {
@@ -3949,6 +4482,7 @@
      "ontdStops": 9
     },
     "HŽPP/ÖBB EN 40414": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 6,
      "sample": {
@@ -3969,6 +4503,7 @@
      "ontdStops": 8
     },
     "HŽPP/ÖBB EN 40237": {
+     "numberOnly": false,
      "trips": 9,
      "matched": 6,
      "sample": {
@@ -3989,6 +4524,7 @@
      "ontdStops": 8
     },
     "HŽPP/ÖBB EN 414": {
+     "numberOnly": false,
      "trips": 4,
      "matched": 6,
      "sample": {
@@ -4009,6 +4545,7 @@
      "ontdStops": 8
     },
     "MÁV 480 / 1247": {
+     "numberOnly": false,
      "trips": 1,
      "matched": 2,
      "sample": {
@@ -4029,6 +4566,7 @@
      "ontdStops": 7
     },
     "MÁV 1246 / 481": {
+     "numberOnly": false,
      "trips": 1,
      "matched": 2,
      "sample": {
@@ -4049,8 +4587,8 @@
      "ontdStops": 7
     }
    },
-   "n": 6,
-   "n2027": 6
+   "n": 8,
+   "n2027": 8
   },
   "sk-zssk": {
    "agencies": [
@@ -4060,7 +4598,29 @@
     "Železničná spoločnosť Slovensko, a.s."
    ],
    "matches": {
+    "PKP/ČD IC 417/EN 442": {
+     "numberOnly": false,
+     "trips": 2,
+     "matched": 4,
+     "sample": {
+      "trip_id": "126",
+      "short": "442",
+      "headsign": "Praha-Michle autovlak",
+      "route": "EN 442",
+      "agency": "Železničná spoločnosť Slovensko, a.s.",
+      "first": "Humenné",
+      "last": "Praha-Michle autovlak"
+     },
+     "lastAny": "2027-12-10",
+     "n2027": 361,
+     "first2027": "2026-12-13",
+     "last2027": "2027-12-10",
+     "maxDiffMin": 18,
+     "medDiffMin": 13,
+     "ontdStops": 17
+    },
     "PKP/ČD IC 407 / EN 442": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 3,
      "sample": {
@@ -4081,6 +4641,7 @@
      "ontdStops": 9
     },
     "ČD EN 442": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 16,
      "sample": {
@@ -4100,47 +4661,8 @@
      "medDiffMin": 2,
      "ontdStops": 17
     },
-    "PKP/ČD IC 417/EN 442": {
-     "trips": 2,
-     "matched": 4,
-     "sample": {
-      "trip_id": "126",
-      "short": "442",
-      "headsign": "Praha-Michle autovlak",
-      "route": "EN 442",
-      "agency": "Železničná spoločnosť Slovensko, a.s.",
-      "first": "Humenné",
-      "last": "Praha-Michle autovlak"
-     },
-     "lastAny": "2027-12-10",
-     "n2027": 361,
-     "first2027": "2026-12-13",
-     "last2027": "2027-12-10",
-     "maxDiffMin": 18,
-     "medDiffMin": 13,
-     "ontdStops": 17
-    },
-    "PKP/ČD EN 443 / IC 406": {
-     "trips": 2,
-     "matched": 3,
-     "sample": {
-      "trip_id": "128",
-      "short": "443",
-      "headsign": "Humenné",
-      "route": "EN 443",
-      "agency": "Železničná spoločnosť Slovensko, a.s.",
-      "first": "Praha-Michle autovlak",
-      "last": "Humenné"
-     },
-     "lastAny": "2027-12-11",
-     "n2027": 362,
-     "first2027": "2026-12-13",
-     "last2027": "2027-12-11",
-     "maxDiffMin": 8,
-     "medDiffMin": 4,
-     "ontdStops": 8
-    },
     "ČD EN 443": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 19,
      "sample": {
@@ -4160,7 +4682,29 @@
      "medDiffMin": 36,
      "ontdStops": 19
     },
+    "PKP/ČD EN 443 / IC 406": {
+     "numberOnly": false,
+     "trips": 2,
+     "matched": 3,
+     "sample": {
+      "trip_id": "128",
+      "short": "443",
+      "headsign": "Humenné",
+      "route": "EN 443",
+      "agency": "Železničná spoločnosť Slovensko, a.s.",
+      "first": "Praha-Michle autovlak",
+      "last": "Humenné"
+     },
+     "lastAny": "2027-12-11",
+     "n2027": 362,
+     "first2027": "2026-12-13",
+     "last2027": "2027-12-11",
+     "maxDiffMin": 8,
+     "medDiffMin": 4,
+     "ontdStops": 8
+    },
     "MÁV/PKP EN 476 / IC 406": {
+     "numberOnly": false,
      "trips": 1,
      "matched": 5,
      "sample": {
@@ -4181,6 +4725,7 @@
      "ontdStops": 10
     },
     "MÁV/PKP IC 407 / EN 477": {
+     "numberOnly": false,
      "trips": 1,
      "matched": 4,
      "sample": {
@@ -4201,6 +4746,7 @@
      "ontdStops": 10
     },
     "ZSSK R 680": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 12,
      "sample": {
@@ -4221,6 +4767,7 @@
      "ontdStops": 13
     },
     "ZSSK R 681": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 14,
      "sample": {
@@ -4241,6 +4788,7 @@
      "ontdStops": 15
     },
     "RJ 1020": {
+     "numberOnly": false,
      "trips": 1,
      "matched": 4,
      "sample": {
@@ -4261,6 +4809,7 @@
      "ontdStops": 5
     },
     "RJ 1021": {
+     "numberOnly": false,
      "trips": 1,
      "matched": 5,
      "sample": {
@@ -4331,7 +4880,29 @@
     "Železničná spoločnosť Slovensko, a.s."
    ],
    "matches": {
+    "PKP/ČD IC 417/EN 442": {
+     "numberOnly": false,
+     "trips": 7,
+     "matched": 4,
+     "sample": {
+      "trip_id": "czptt:trip:Pa%3A0054%3A--KADR062976%3A01%3A2027:2",
+      "short": "EN 442",
+      "headsign": "Praha-Michle autovlak",
+      "route": "EN 442",
+      "agency": "České dráhy, a.s.",
+      "first": "Bohumín",
+      "last": "Praha-Michle autovlak"
+     },
+     "lastAny": "2026-12-20",
+     "n2027": 8,
+     "first2027": "2026-12-13",
+     "last2027": "2026-12-20",
+     "maxDiffMin": 25,
+     "medDiffMin": 3,
+     "ontdStops": 17
+    },
     "PKP/ČD IC 407 / EN 442": {
+     "numberOnly": false,
      "trips": 7,
      "matched": 3,
      "sample": {
@@ -4352,6 +4923,7 @@
      "ontdStops": 9
     },
     "ČD EN 442": {
+     "numberOnly": false,
      "trips": 7,
      "matched": 4,
      "sample": {
@@ -4371,27 +4943,8 @@
      "medDiffMin": 0,
      "ontdStops": 17
     },
-    "PKP/ČD IC 417/EN 442": {
-     "trips": 7,
-     "matched": 4,
-     "sample": {
-      "trip_id": "czptt:trip:Pa%3A0054%3A--KADR062976%3A01%3A2027:2",
-      "short": "EN 442",
-      "headsign": "Praha-Michle autovlak",
-      "route": "EN 442",
-      "agency": "České dráhy, a.s.",
-      "first": "Bohumín",
-      "last": "Praha-Michle autovlak"
-     },
-     "lastAny": "2026-12-20",
-     "n2027": 8,
-     "first2027": "2026-12-13",
-     "last2027": "2026-12-20",
-     "maxDiffMin": 25,
-     "medDiffMin": 3,
-     "ontdStops": 17
-    },
     "RJ 1020": {
+     "numberOnly": false,
      "trips": 8,
      "matched": 2,
      "sample": {
@@ -4412,6 +4965,7 @@
      "ontdStops": 5
     },
     "ÖBB NJ 456": {
+     "numberOnly": false,
      "trips": 10,
      "matched": 8,
      "sample": {
@@ -4432,6 +4986,7 @@
      "ontdStops": 18
     },
     "ÖBB NJ 457": {
+     "numberOnly": false,
      "trips": 49,
      "matched": 7,
      "sample": {
@@ -4452,6 +5007,7 @@
      "ontdStops": 16
     },
     "RJ 1023": {
+     "numberOnly": false,
      "trips": 7,
      "matched": 4,
      "sample": {
@@ -4472,6 +5028,7 @@
      "ontdStops": 7
     },
     "ČD EN 443": {
+     "numberOnly": false,
      "trips": 7,
      "matched": 5,
      "sample": {
@@ -4492,6 +5049,7 @@
      "ontdStops": 19
     },
     "PKP/ČD EN 443 / IC 406": {
+     "numberOnly": false,
      "trips": 6,
      "matched": 3,
      "sample": {
@@ -4512,6 +5070,7 @@
      "ontdStops": 8
     },
     "RJ 1021": {
+     "numberOnly": false,
      "trips": 11,
      "matched": 3,
      "sample": {
@@ -4532,6 +5091,7 @@
      "ontdStops": 6
     },
     "PKP/ČD EC 460": {
+     "numberOnly": false,
      "trips": 6,
      "matched": 3,
      "sample": {
@@ -4552,6 +5112,7 @@
      "ontdStops": 9
     },
     "ES 453": {
+     "numberOnly": false,
      "trips": 5,
      "matched": 4,
      "sample": {
@@ -4572,6 +5133,7 @@
      "ontdStops": 15
     },
     "ES 452": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 4,
      "sample": {
@@ -4592,6 +5154,7 @@
      "ontdStops": 13
     },
     "PKP/ČD EC 461": {
+     "numberOnly": false,
      "trips": 6,
      "matched": 3,
      "sample": {
@@ -4612,6 +5175,7 @@
      "ontdStops": 9
     },
     "RJ 1022": {
+     "numberOnly": false,
      "trips": 4,
      "matched": 4,
      "sample": {
@@ -4690,6 +5254,7 @@
    ],
    "matches": {
     "ÖBB NJ 409": {
+     "numberOnly": false,
      "trips": 68,
      "matched": 9,
      "sample": {
@@ -4710,6 +5275,7 @@
      "ontdStops": 10
     },
     "ÖBB NJ 408": {
+     "numberOnly": false,
      "trips": 75,
      "matched": 14,
      "sample": {
@@ -4730,6 +5296,7 @@
      "ontdStops": 14
     },
     "ČD EN 40459": {
+     "numberOnly": false,
      "trips": 80,
      "matched": 15,
      "sample": {
@@ -4750,6 +5317,7 @@
      "ontdStops": 17
     },
     "ČD EN 40458": {
+     "numberOnly": false,
      "trips": 122,
      "matched": 12,
      "sample": {
@@ -4770,6 +5338,7 @@
      "ontdStops": 16
     },
     "RDC/SJ EN 345": {
+     "numberOnly": false,
      "trips": 5,
      "matched": 11,
      "sample": {
@@ -4790,6 +5359,7 @@
      "ontdStops": 11
     },
     "RDC/SJ EN 344": {
+     "numberOnly": false,
      "trips": 3,
      "matched": 11,
      "sample": {
@@ -4810,6 +5380,7 @@
      "ontdStops": 11
     },
     "ES 453": {
+     "numberOnly": false,
      "trips": 7,
      "matched": 14,
      "sample": {
@@ -4830,6 +5401,7 @@
      "ontdStops": 15
     },
     "ES 475": {
+     "numberOnly": false,
      "trips": 28,
      "matched": 7,
      "sample": {
@@ -4850,6 +5422,7 @@
      "ontdStops": 7
     },
     "ES 452": {
+     "numberOnly": false,
      "trips": 5,
      "matched": 13,
      "sample": {
@@ -4870,6 +5443,7 @@
      "ontdStops": 13
     },
     "ES 474": {
+     "numberOnly": false,
      "trips": 6,
      "matched": 6,
      "sample": {
@@ -4890,6 +5464,7 @@
      "ontdStops": 7
     },
     "MÁV/PKP EN 476 / IC 406": {
+     "numberOnly": false,
      "trips": 10,
      "matched": 5,
      "sample": {
@@ -4910,6 +5485,7 @@
      "ontdStops": 10
     },
     "MÁV/PKP IC 407 / EN 477": {
+     "numberOnly": false,
      "trips": 6,
      "matched": 6,
      "sample": {
@@ -4930,6 +5506,7 @@
      "ontdStops": 10
     },
     "ÖBB NJ 469": {
+     "numberOnly": false,
      "trips": 26,
      "matched": 11,
      "sample": {
@@ -4950,6 +5527,7 @@
      "ontdStops": 14
     },
     "ÖBB NJ 468": {
+     "numberOnly": false,
      "trips": 39,
      "matched": 7,
      "sample": {
@@ -4970,6 +5548,7 @@
      "ontdStops": 14
     },
     "UEX 333/1373": {
+     "numberOnly": false,
      "trips": 1,
      "matched": 2,
      "sample": {
@@ -4990,6 +5569,7 @@
      "ontdStops": 7
     },
     "UEX 332/1372": {
+     "numberOnly": false,
      "trips": 1,
      "matched": 2,
      "sample": {
@@ -5010,6 +5590,7 @@
      "ontdStops": 7
     },
     "ÖBB NJ 421": {
+     "numberOnly": false,
      "trips": 57,
      "matched": 8,
      "sample": {
@@ -5030,6 +5611,7 @@
      "ontdStops": 15
     },
     "ÖBB NJ 493": {
+     "numberOnly": false,
      "trips": 6,
      "matched": 13,
      "sample": {
@@ -5050,6 +5632,7 @@
      "ontdStops": 14
     },
     "ÖBB NJ 40421": {
+     "numberOnly": false,
      "trips": 92,
      "matched": 13,
      "sample": {
@@ -5070,6 +5653,7 @@
      "ontdStops": 14
     },
     "ÖBB NJ 40491": {
+     "numberOnly": false,
      "trips": 37,
      "matched": 11,
      "sample": {
@@ -5090,6 +5674,7 @@
      "ontdStops": 14
     },
     "ÖBB NJ 420": {
+     "numberOnly": false,
      "trips": 102,
      "matched": 10,
      "sample": {
@@ -5110,6 +5695,7 @@
      "ontdStops": 15
     },
     "ÖBB NJ 40490": {
+     "numberOnly": false,
      "trips": 109,
      "matched": 9,
      "sample": {
@@ -5130,6 +5716,7 @@
      "ontdStops": 12
     },
     "ÖBB NJ 40420": {
+     "numberOnly": false,
      "trips": 41,
      "matched": 11,
      "sample": {
@@ -5150,6 +5737,7 @@
      "ontdStops": 14
     },
     "ÖBB NJ 492": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 13,
      "sample": {
@@ -5170,6 +5758,7 @@
      "ontdStops": 14
     },
     "MÁV/ÖBB EN 50462": {
+     "numberOnly": false,
      "trips": 45,
      "matched": 8,
      "sample": {
@@ -5190,6 +5779,7 @@
      "ontdStops": 12
     },
     "ÖBB NJ 294": {
+     "numberOnly": false,
      "trips": 7,
      "matched": 7,
      "sample": {
@@ -5210,6 +5800,7 @@
      "ontdStops": 9
     },
     "ÖBB NJ 236": {
+     "numberOnly": false,
      "trips": 30,
      "matched": 9,
      "sample": {
@@ -5230,6 +5821,7 @@
      "ontdStops": 15
     },
     "ÖBB NJ 295": {
+     "numberOnly": false,
      "trips": 7,
      "matched": 8,
      "sample": {
@@ -5250,6 +5842,7 @@
      "ontdStops": 10
     },
     "ÖBB NJ 237": {
+     "numberOnly": false,
      "trips": 36,
      "matched": 9,
      "sample": {
@@ -5270,6 +5863,7 @@
      "ontdStops": 15
     },
     "MÁV/ÖBB EN 50237": {
+     "numberOnly": false,
      "trips": 55,
      "matched": 7,
      "sample": {
@@ -5290,6 +5884,7 @@
      "ontdStops": 12
     },
     "ÖBB NJ 402": {
+     "numberOnly": false,
      "trips": 149,
      "matched": 13,
      "sample": {
@@ -5310,6 +5905,7 @@
      "ontdStops": 13
     },
     "ÖBB NJ 403": {
+     "numberOnly": false,
      "trips": 141,
      "matched": 13,
      "sample": {
@@ -5330,6 +5926,7 @@
      "ontdStops": 13
     },
     "PKP/ČD EN 40416": {
+     "numberOnly": false,
      "trips": 20,
      "matched": 16,
      "sample": {
@@ -5350,6 +5947,7 @@
      "ontdStops": 24
     },
     "PKP/ČD EN 40406": {
+     "numberOnly": false,
      "trips": 30,
      "matched": 9,
      "sample": {
@@ -5370,6 +5968,7 @@
      "ontdStops": 17
     },
     "ÖBB NJ 456": {
+     "numberOnly": false,
      "trips": 14,
      "matched": 8,
      "sample": {
@@ -5390,6 +5989,7 @@
      "ontdStops": 18
     },
     "ÖBB NJ 457": {
+     "numberOnly": false,
      "trips": 29,
      "matched": 8,
      "sample": {
@@ -5410,6 +6010,7 @@
      "ontdStops": 16
     },
     "PKP/ČD EN 40407": {
+     "numberOnly": false,
      "trips": 20,
      "matched": 9,
      "sample": {
@@ -5430,6 +6031,7 @@
      "ontdStops": 17
     },
     "PKP/ČD EN 40417": {
+     "numberOnly": false,
      "trips": 16,
      "matched": 15,
      "sample": {
@@ -5450,6 +6052,7 @@
      "ontdStops": 23
     },
     "ÖBB NJ 470": {
+     "numberOnly": false,
      "trips": 95,
      "matched": 16,
      "sample": {
@@ -5470,6 +6073,7 @@
      "ontdStops": 17
     },
     "ÖBB NJ 471": {
+     "numberOnly": false,
      "trips": 59,
      "matched": 12,
      "sample": {
@@ -5490,6 +6094,7 @@
      "ontdStops": 13
     },
     "MÁV EN 40476": {
+     "numberOnly": false,
      "trips": 13,
      "matched": 5,
      "sample": {
@@ -5510,6 +6115,7 @@
      "ontdStops": 9
     },
     "MÁV EN 40457": {
+     "numberOnly": false,
      "trips": 18,
      "matched": 6,
      "sample": {
@@ -5530,6 +6136,7 @@
      "ontdStops": 10
     },
     "HŽPP/ÖBB EN 414": {
+     "numberOnly": false,
      "trips": 33,
      "matched": 6,
      "sample": {
@@ -5550,6 +6157,7 @@
      "ontdStops": 8
     },
     "HŽPP/ÖBB EN 40237": {
+     "numberOnly": false,
      "trips": 37,
      "matched": 5,
      "sample": {
@@ -5570,6 +6178,7 @@
      "ontdStops": 8
     },
     "PKP/ČD EN 443 / IC 406": {
+     "numberOnly": false,
      "trips": 8,
      "matched": 5,
      "sample": {
@@ -5590,6 +6199,7 @@
      "ontdStops": 8
     },
     "PKP/ČD IC 417/EN 442": {
+     "numberOnly": false,
      "trips": 5,
      "matched": 12,
      "sample": {
@@ -5610,6 +6220,7 @@
      "ontdStops": 17
     },
     "PKP/ČD IC 407 / EN 442": {
+     "numberOnly": false,
      "trips": 4,
      "matched": 6,
      "sample": {
@@ -5630,6 +6241,7 @@
      "ontdStops": 9
     },
     "PKP IC 82170 / EC 431": {
+     "numberOnly": false,
      "trips": 29,
      "matched": 9,
      "sample": {
@@ -5650,6 +6262,7 @@
      "ontdStops": 12
     },
     "PKP IC 82170": {
+     "numberOnly": false,
      "trips": 10,
      "matched": 6,
      "sample": {
@@ -5670,6 +6283,7 @@
      "ontdStops": 6
     },
     "PKP EN 430 / IC 28170": {
+     "numberOnly": false,
      "trips": 8,
      "matched": 9,
      "sample": {
@@ -5688,10 +6302,31 @@
      "maxDiffMin": 65,
      "medDiffMin": 10,
      "ontdStops": 12
+    },
+    "ES 456": {
+     "numberOnly": false,
+     "trips": 5,
+     "matched": 2,
+     "sample": {
+      "trip_id": "3496939184",
+      "short": "",
+      "headsign": "Turin (Vittorio Emanuele)",
+      "route": "456",
+      "agency": "FlixBus-de",
+      "first": "ZOB",
+      "last": "Turin (Vittorio Emanuele)"
+     },
+     "lastAny": "2027-03-31",
+     "n2027": 108,
+     "first2027": "2026-12-13",
+     "last2027": "2027-03-31",
+     "maxDiffMin": 710,
+     "medDiffMin": 166,
+     "ontdStops": 12
     }
    },
-   "n": 50,
-   "n2027": 45
+   "n": 51,
+   "n2027": 46
   },
   "eu-es": {
    "agencies": [
@@ -5699,6 +6334,7 @@
    ],
    "matches": {
     "ES 452": {
+     "numberOnly": false,
      "trips": 115,
      "matched": 13,
      "sample": {
@@ -5719,6 +6355,7 @@
      "ontdStops": 13
     },
     "ES 453": {
+     "numberOnly": false,
      "trips": 114,
      "matched": 14,
      "sample": {
@@ -5739,6 +6376,7 @@
      "ontdStops": 15
     },
     "ES 475": {
+     "numberOnly": false,
      "trips": 115,
      "matched": 7,
      "sample": {
@@ -6213,6 +6851,7 @@
    ],
    "matches": {
     "CFR/MÁV IRN / IC 78": {
+     "numberOnly": false,
      "trips": 7,
      "matched": 8,
      "sample": {
@@ -6233,6 +6872,7 @@
      "ontdStops": 8
     },
     "CFR/MÁV IRN / IC 79": {
+     "numberOnly": false,
      "trips": 8,
      "matched": 8,
      "sample": {
@@ -6253,6 +6893,7 @@
      "ontdStops": 8
     },
     "MÁV/PKP IC 407 / EN 477": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 4,
      "sample": {
@@ -6273,6 +6914,7 @@
      "ontdStops": 10
     },
     "MÁV EN 40457": {
+     "numberOnly": false,
      "trips": 6,
      "matched": 10,
      "sample": {
@@ -6293,6 +6935,7 @@
      "ontdStops": 10
     },
     "CFR/MÁV/ÖBB D 346": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 9,
      "sample": {
@@ -6313,6 +6956,7 @@
      "ontdStops": 9
     },
     "CFR IRN 1744/IRN 79": {
+     "numberOnly": false,
      "trips": 4,
      "matched": 4,
      "sample": {
@@ -6333,6 +6977,7 @@
      "ontdStops": 5
     },
     "MÁV/ÖBB EN 40462": {
+     "numberOnly": false,
      "trips": 5,
      "matched": 11,
      "sample": {
@@ -6353,6 +6998,7 @@
      "ontdStops": 11
     },
     "CFR/MÁV/ÖBB D 347": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 10,
      "sample": {
@@ -6373,6 +7019,7 @@
      "ontdStops": 10
     },
     "MÁV/ÖBB EN 50462": {
+     "numberOnly": false,
      "trips": 4,
      "matched": 12,
      "sample": {
@@ -6393,6 +7040,7 @@
      "ontdStops": 12
     },
     "UZ 010": {
+     "numberOnly": false,
      "trips": 3,
      "matched": 7,
      "sample": {
@@ -6413,6 +7061,7 @@
      "ontdStops": 7
     },
     "CFR IC 472": {
+     "numberOnly": false,
      "trips": 4,
      "matched": 8,
      "sample": {
@@ -6433,6 +7082,7 @@
      "ontdStops": 8
     },
     "CFR IRN 472/IRN 1743": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 4,
      "sample": {
@@ -6453,6 +7103,7 @@
      "ontdStops": 5
     },
     "MÁV/ÖBB EN 50237": {
+     "numberOnly": false,
      "trips": 6,
      "matched": 12,
      "sample": {
@@ -6473,6 +7124,7 @@
      "ontdStops": 12
     },
     "MÁV/ÖBB EN 40467": {
+     "numberOnly": false,
      "trips": 5,
      "matched": 11,
      "sample": {
@@ -6493,6 +7145,7 @@
      "ontdStops": 11
     },
     "CFR/MÁV IC 407": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 6,
      "sample": {
@@ -6513,6 +7166,7 @@
      "ontdStops": 7
     },
     "CFR/MÁV IC 406": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 7,
      "sample": {
@@ -6533,6 +7187,7 @@
      "ontdStops": 8
     },
     "MÁV/PKP EN 476 / IC 406": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 5,
      "sample": {
@@ -6552,7 +7207,29 @@
      "medDiffMin": 0,
      "ontdStops": 10
     },
+    "UZ 009": {
+     "numberOnly": false,
+     "trips": 2,
+     "matched": 7,
+     "sample": {
+      "trip_id": "1:36390426",
+      "short": "gyorsvonat 9",
+      "headsign": "Budapest-Keleti",
+      "route": "Gy TRANSCARPATHIA",
+      "agency": "MÁV Személyszállítási Zrt.",
+      "first": "Kyiv-Pas.",
+      "last": "Budapest-Keleti"
+     },
+     "lastAny": "2027-06-06",
+     "n2027": 176,
+     "first2027": "2026-12-13",
+     "last2027": "2027-06-06",
+     "maxDiffMin": 126,
+     "medDiffMin": 60,
+     "ontdStops": 7
+    },
     "MÁV EN 40476": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 9,
      "sample": {
@@ -6573,6 +7250,7 @@
      "ontdStops": 9
     },
     "CFR IC 473": {
+     "numberOnly": false,
      "trips": 4,
      "matched": 24,
      "sample": {
@@ -6593,8 +7271,8 @@
      "ontdStops": 24
     }
    },
-   "n": 19,
-   "n2027": 19
+   "n": 20,
+   "n2027": 20
   },
   "it-trenitalia": {
    "agencies": [
@@ -6602,6 +7280,7 @@
    ],
    "matches": {
     "FS IC Notte 754": {
+     "numberOnly": false,
      "trips": 13,
      "matched": 6,
      "sample": {
@@ -6622,6 +7301,7 @@
      "ontdStops": 6
     },
     "FS IC Notte 796": {
+     "numberOnly": false,
      "trips": 17,
      "matched": 7,
      "sample": {
@@ -6642,6 +7322,7 @@
      "ontdStops": 7
     },
     "FS IC Notte 1964": {
+     "numberOnly": false,
      "trips": 29,
      "matched": 9,
      "sample": {
@@ -6662,6 +7343,7 @@
      "ontdStops": 9
     },
     "FS IC Notte 797": {
+     "numberOnly": false,
      "trips": 11,
      "matched": 5,
      "sample": {
@@ -6682,6 +7364,7 @@
      "ontdStops": 5
     },
     "ÖBB NJ 294": {
+     "numberOnly": false,
      "trips": 18,
      "matched": 8,
      "sample": {
@@ -6702,6 +7385,7 @@
      "ontdStops": 9
     },
     "FS IC Notte 1960": {
+     "numberOnly": false,
      "trips": 6,
      "matched": 7,
      "sample": {
@@ -6722,6 +7406,7 @@
      "ontdStops": 7
     },
     "FS IC Notte 794": {
+     "numberOnly": false,
      "trips": 7,
      "matched": 11,
      "sample": {
@@ -6742,6 +7427,7 @@
      "ontdStops": 11
     },
     "FS IC Notte 1958": {
+     "numberOnly": false,
      "trips": 10,
      "matched": 7,
      "sample": {
@@ -6762,6 +7448,7 @@
      "ontdStops": 7
     },
     "FS IC Notte 1963": {
+     "numberOnly": false,
      "trips": 39,
      "matched": 9,
      "sample": {
@@ -6782,6 +7469,7 @@
      "ontdStops": 9
     },
     "FS IC Notte 757": {
+     "numberOnly": false,
      "trips": 12,
      "matched": 6,
      "sample": {
@@ -6802,6 +7490,7 @@
      "ontdStops": 6
     },
     "FS IC Notte 1954": {
+     "numberOnly": false,
      "trips": 5,
      "matched": 6,
      "sample": {
@@ -6822,6 +7511,7 @@
      "ontdStops": 6
     },
     "FS IC Notte 1962": {
+     "numberOnly": false,
      "trips": 25,
      "matched": 9,
      "sample": {
@@ -6842,6 +7532,7 @@
      "ontdStops": 9
     },
     "FS IC Notte 764": {
+     "numberOnly": false,
      "trips": 4,
      "matched": 4,
      "sample": {
@@ -6862,6 +7553,7 @@
      "ontdStops": 4
     },
     "ÖBB NJ 295": {
+     "numberOnly": false,
      "trips": 8,
      "matched": 9,
      "sample": {
@@ -6882,6 +7574,7 @@
      "ontdStops": 10
     },
     "FS IC Notte 1959 (S)": {
+     "numberOnly": false,
      "trips": 22,
      "matched": 6,
      "sample": {
@@ -6902,6 +7595,7 @@
      "ontdStops": 6
     },
     "FS IC Notte 1959 (P)": {
+     "numberOnly": false,
      "trips": 22,
      "matched": 6,
      "sample": {
@@ -6922,6 +7616,7 @@
      "ontdStops": 6
     },
     "FS IC Notte 774": {
+     "numberOnly": false,
      "trips": 7,
      "matched": 4,
      "sample": {
@@ -6941,27 +7636,8 @@
      "medDiffMin": 9,
      "ontdStops": 4
     },
-    "FS IC Notte 1955 (S)": {
-     "trips": 23,
-     "matched": 7,
-     "sample": {
-      "trip_id": "IT::VehicleJourney:railTRENITALIA:0083_340083_0_v_34-1955-4516-0083_v_34-1955-4516-0083",
-      "short": "1955",
-      "headsign": "",
-      "route": "0083_ICN",
-      "agency": "TRENITALIA",
-      "first": "ROMA TERMINI",
-      "last": "CATANIA CENTRALE"
-     },
-     "lastAny": "2027-06-12",
-     "n2027": 181,
-     "first2027": "2026-12-13",
-     "last2027": "2027-06-12",
-     "maxDiffMin": 55,
-     "medDiffMin": 7,
-     "ontdStops": 7
-    },
     "FS IC Notte 1955 (P)": {
+     "numberOnly": false,
      "trips": 23,
      "matched": 7,
      "sample": {
@@ -6981,7 +7657,29 @@
      "medDiffMin": 15,
      "ontdStops": 7
     },
+    "FS IC Notte 1955 (S)": {
+     "numberOnly": false,
+     "trips": 23,
+     "matched": 7,
+     "sample": {
+      "trip_id": "IT::VehicleJourney:railTRENITALIA:0083_340083_0_v_34-1955-4516-0083_v_34-1955-4516-0083",
+      "short": "1955",
+      "headsign": "",
+      "route": "0083_ICN",
+      "agency": "TRENITALIA",
+      "first": "ROMA TERMINI",
+      "last": "CATANIA CENTRALE"
+     },
+     "lastAny": "2027-06-12",
+     "n2027": 181,
+     "first2027": "2026-12-13",
+     "last2027": "2027-06-12",
+     "maxDiffMin": 55,
+     "medDiffMin": 7,
+     "ontdStops": 7
+    },
     "FS IC Notte 752": {
+     "numberOnly": false,
      "trips": 6,
      "matched": 6,
      "sample": {
@@ -7002,6 +7700,7 @@
      "ontdStops": 6
     },
     "FS IC Notte 795": {
+     "numberOnly": false,
      "trips": 23,
      "matched": 11,
      "sample": {
@@ -7022,6 +7721,7 @@
      "ontdStops": 11
     },
     "FS IC Notte 798": {
+     "numberOnly": false,
      "trips": 11,
      "matched": 6,
      "sample": {
@@ -7042,6 +7742,7 @@
      "ontdStops": 6
     },
     "FS IC Notte 770": {
+     "numberOnly": false,
      "trips": 5,
      "matched": 5,
      "sample": {
@@ -7062,6 +7763,7 @@
      "ontdStops": 5
     },
     "FS IC Notte 763": {
+     "numberOnly": false,
      "trips": 3,
      "matched": 4,
      "sample": {
@@ -7082,6 +7784,7 @@
      "ontdStops": 4
     },
     "FS IC Notte 758": {
+     "numberOnly": false,
      "trips": 13,
      "matched": 7,
      "sample": {
@@ -7102,6 +7805,7 @@
      "ontdStops": 7
     },
     "FS IC Notte 1956": {
+     "numberOnly": false,
      "trips": 6,
      "matched": 6,
      "sample": {
@@ -7122,6 +7826,7 @@
      "ontdStops": 6
     },
     "FS IC Notte 765": {
+     "numberOnly": false,
      "trips": 10,
      "matched": 4,
      "sample": {
@@ -7142,6 +7847,7 @@
      "ontdStops": 4
     },
     "FS IC Notte 755": {
+     "numberOnly": false,
      "trips": 7,
      "matched": 6,
      "sample": {
@@ -7162,6 +7868,7 @@
      "ontdStops": 6
     },
     "FS IC Notte 789": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 4,
      "sample": {
@@ -7182,6 +7889,7 @@
      "ontdStops": 4
     },
     "FS IC Notte 788": {
+     "numberOnly": false,
      "trips": 2,
      "matched": 4,
      "sample": {
@@ -7209,7 +7917,365 @@
    "agencies": [
     "TCDD Taşımacılık A.Ş."
    ],
-   "matches": {},
+   "matches": {
+    "TCDD 22014": {
+     "numberOnly": true,
+     "trips": 1,
+     "matched": 0,
+     "sample": {
+      "trip_id": "185566",
+      "short": "22014",
+      "headsign": "22014 GÜNEY EKSPRESİ",
+      "route": "ANKARA GAR - KURTALAN (ANAHAT)",
+      "agency": "",
+      "first": "ANKARA GAR",
+      "last": "KURTALAN"
+     },
+     "lastAny": "2026-12-31",
+     "n2027": 13,
+     "first2027": "2026-12-14",
+     "last2027": "2026-12-31",
+     "maxDiffMin": null,
+     "medDiffMin": null,
+     "ontdStops": 0
+    },
+    "TCDD 52013": {
+     "numberOnly": true,
+     "trips": 1,
+     "matched": 0,
+     "sample": {
+      "trip_id": "186754",
+      "short": "52013",
+      "headsign": "52013 GÜNEY EKSPRESİ",
+      "route": "KURTALAN - ANKARA GAR (ANAHAT)",
+      "agency": "",
+      "first": "KURTALAN",
+      "last": "ANKARA GAR"
+     },
+     "lastAny": "2026-12-30",
+     "n2027": 13,
+     "first2027": "2026-12-13",
+     "last2027": "2026-12-30",
+     "maxDiffMin": null,
+     "medDiffMin": null,
+     "ontdStops": 0
+    },
+    "TCDD 22018": {
+     "numberOnly": true,
+     "trips": 1,
+     "matched": 0,
+     "sample": {
+      "trip_id": "185817",
+      "short": "22018",
+      "headsign": "22018 4 EYLÜL MAVİ",
+      "route": "ANKARA GAR - MALATYA (ANAHAT)",
+      "agency": "",
+      "first": "ANKARA GAR",
+      "last": "MALATYA"
+     },
+     "lastAny": "2026-12-31",
+     "n2027": 5,
+     "first2027": "2026-12-17",
+     "last2027": "2026-12-31",
+     "maxDiffMin": null,
+     "medDiffMin": null,
+     "ontdStops": 0
+    },
+    "TCDD 22010": {
+     "numberOnly": true,
+     "trips": 1,
+     "matched": 0,
+     "sample": {
+      "trip_id": "185906",
+      "short": "22010",
+      "headsign": "22010 DOĞU EKSPRESİ",
+      "route": "ANKARA GAR - KARS (ANAHAT)",
+      "agency": "",
+      "first": "ANKARA GAR",
+      "last": "KARS"
+     },
+     "lastAny": "2026-12-31",
+     "n2027": 19,
+     "first2027": "2026-12-13",
+     "last2027": "2026-12-31",
+     "maxDiffMin": null,
+     "medDiffMin": null,
+     "ontdStops": 0
+    },
+    "TCDD 22012": {
+     "numberOnly": true,
+     "trips": 1,
+     "matched": 0,
+     "sample": {
+      "trip_id": "186753",
+      "short": "22012",
+      "headsign": "22012 VANGÖLÜ EKSPRESİ",
+      "route": "ANKARA GAR - TATVAN GAR (ANAHAT)",
+      "agency": "",
+      "first": "ANKARA GAR",
+      "last": "TATVAN GAR"
+     },
+     "lastAny": "2026-12-29",
+     "n2027": 6,
+     "first2027": "2026-12-13",
+     "last2027": "2026-12-29",
+     "maxDiffMin": null,
+     "medDiffMin": null,
+     "ontdStops": 0
+    },
+    "TCDD 52019": {
+     "numberOnly": true,
+     "trips": 1,
+     "matched": 0,
+     "sample": {
+      "trip_id": "186763",
+      "short": "52019",
+      "headsign": "52019 4 EYLÜL MAVİ",
+      "route": "MALATYA - ANKARA GAR (ANAHAT)",
+      "agency": "",
+      "first": "MALATYA",
+      "last": "ANKARA GAR"
+     },
+     "lastAny": "2026-12-27",
+     "n2027": 5,
+     "first2027": "2026-12-13",
+     "last2027": "2026-12-27",
+     "maxDiffMin": null,
+     "medDiffMin": null,
+     "ontdStops": 0
+    },
+    "TCDD 22006": {
+     "numberOnly": true,
+     "trips": 1,
+     "matched": 0,
+     "sample": {
+      "trip_id": "185569",
+      "short": "22006",
+      "headsign": "22006 İZMİR MAVİ",
+      "route": "ANKARA GAR - İZMİR (BASMANE (ANAHAT))",
+      "agency": "",
+      "first": "ANKARA GAR",
+      "last": "İZMİR (BASMANE)"
+     },
+     "lastAny": "2026-12-31",
+     "n2027": 19,
+     "first2027": "2026-12-13",
+     "last2027": "2026-12-31",
+     "maxDiffMin": null,
+     "medDiffMin": null,
+     "ontdStops": 0
+    },
+    "TCDD 32005": {
+     "numberOnly": true,
+     "trips": 1,
+     "matched": 0,
+     "sample": {
+      "trip_id": "185912",
+      "short": "32005",
+      "headsign": "32005 İZMİR MAVİ",
+      "route": "İZMİR (BASMANE) - ANKARA GAR (ANAHAT)",
+      "agency": "",
+      "first": "İZMİR (BASMANE)",
+      "last": "ANKARA GAR"
+     },
+     "lastAny": "2026-12-31",
+     "n2027": 19,
+     "first2027": "2026-12-13",
+     "last2027": "2026-12-31",
+     "maxDiffMin": null,
+     "medDiffMin": null,
+     "ontdStops": 0
+    },
+    "TCDD 32007": {
+     "numberOnly": true,
+     "trips": 1,
+     "matched": 0,
+     "sample": {
+      "trip_id": "185819",
+      "short": "32007",
+      "headsign": "32007 KONYA MAVİ",
+      "route": "İZMİR (BASMANE)-KONYA",
+      "agency": "",
+      "first": "İZMİR (BASMANE)",
+      "last": "KONYA"
+     },
+     "lastAny": "2026-12-31",
+     "n2027": 19,
+     "first2027": "2026-12-13",
+     "last2027": "2026-12-31",
+     "maxDiffMin": null,
+     "medDiffMin": null,
+     "ontdStops": 0
+    },
+    "TCDD 72008": {
+     "numberOnly": true,
+     "trips": 1,
+     "matched": 0,
+     "sample": {
+      "trip_id": "185820",
+      "short": "72008",
+      "headsign": "72008 KONYA MAVİ",
+      "route": "KONYA-İZMİR (BASMANE)",
+      "agency": "",
+      "first": "KONYA",
+      "last": "İZMİR (BASMANE)"
+     },
+     "lastAny": "2026-12-31",
+     "n2027": 19,
+     "first2027": "2026-12-13",
+     "last2027": "2026-12-31",
+     "maxDiffMin": null,
+     "medDiffMin": null,
+     "ontdStops": 0
+    },
+    "TCDD 52011": {
+     "numberOnly": true,
+     "trips": 1,
+     "matched": 0,
+     "sample": {
+      "trip_id": "185815",
+      "short": "52011",
+      "headsign": "52011 VANGÖLÜ EKSPRESİ",
+      "route": "TATVAN GAR - ANKARA GAR (ANAHAT)",
+      "agency": "",
+      "first": "TATVAN GAR",
+      "last": "ANKARA GAR"
+     },
+     "lastAny": "2026-12-31",
+     "n2027": 6,
+     "first2027": "2026-12-15",
+     "last2027": "2026-12-31",
+     "maxDiffMin": null,
+     "medDiffMin": null,
+     "ontdStops": 0
+    },
+    "TCDD 22001": {
+     "numberOnly": true,
+     "trips": 1,
+     "matched": 0,
+     "sample": {
+      "trip_id": "185914",
+      "short": "22001",
+      "headsign": "22001 ANKARA EKSPRESİ",
+      "route": "ANKARA GAR - İSTANBUL(HALKALI) (ANAHAT)",
+      "agency": "",
+      "first": "ANKARA GAR",
+      "last": "İSTANBUL(HALKALI)"
+     },
+     "lastAny": "2026-12-31",
+     "n2027": 19,
+     "first2027": "2026-12-13",
+     "last2027": "2026-12-31",
+     "maxDiffMin": null,
+     "medDiffMin": null,
+     "ontdStops": 0
+    },
+    "TCDD 12002": {
+     "numberOnly": true,
+     "trips": 1,
+     "matched": 0,
+     "sample": {
+      "trip_id": "185916",
+      "short": "12002",
+      "headsign": "12002 ANKARA EKSPRESİ",
+      "route": "İSTANBUL(HALKALI) - ANKARA GAR (ANAHAT)",
+      "agency": "",
+      "first": "İSTANBUL(HALKALI)",
+      "last": "ANKARA GAR"
+     },
+     "lastAny": "2026-12-31",
+     "n2027": 19,
+     "first2027": "2026-12-13",
+     "last2027": "2026-12-31",
+     "maxDiffMin": null,
+     "medDiffMin": null,
+     "ontdStops": 0
+    },
+    "TCDD/BDŽ 493/12504": {
+     "numberOnly": true,
+     "trips": 1,
+     "matched": 0,
+     "sample": {
+      "trip_id": "185786",
+      "short": "12504",
+      "headsign": "12504 SOFIA - İSTANBUL(HALKALI)",
+      "route": "SOFIA - HALKALI",
+      "agency": "",
+      "first": "SOFYA(SOFIA)",
+      "last": "İSTANBUL(HALKALI)"
+     },
+     "lastAny": "2026-12-31",
+     "n2027": 19,
+     "first2027": "2026-12-13",
+     "last2027": "2026-12-31",
+     "maxDiffMin": null,
+     "medDiffMin": null,
+     "ontdStops": 0
+    },
+    "TCDD/BDŽ/CFR 461/12504": {
+     "numberOnly": true,
+     "trips": 1,
+     "matched": 0,
+     "sample": {
+      "trip_id": "185786",
+      "short": "12504",
+      "headsign": "12504 SOFIA - İSTANBUL(HALKALI)",
+      "route": "SOFIA - HALKALI",
+      "agency": "",
+      "first": "SOFYA(SOFIA)",
+      "last": "İSTANBUL(HALKALI)"
+     },
+     "lastAny": "2026-12-31",
+     "n2027": 19,
+     "first2027": "2026-12-13",
+     "last2027": "2026-12-31",
+     "maxDiffMin": null,
+     "medDiffMin": null,
+     "ontdStops": 0
+    },
+    "TCDD/BDŽ 12503/492": {
+     "numberOnly": true,
+     "trips": 1,
+     "matched": 0,
+     "sample": {
+      "trip_id": "186125",
+      "short": "12503",
+      "headsign": "12503 İSTANBUL(HALKALI-SOFYA)",
+      "route": "HALKALI - SOFIA",
+      "agency": "",
+      "first": "İSTANBUL(HALKALI)",
+      "last": "SOFYA(SOFIA)"
+     },
+     "lastAny": "2026-12-31",
+     "n2027": 19,
+     "first2027": "2026-12-13",
+     "last2027": "2026-12-31",
+     "maxDiffMin": null,
+     "medDiffMin": null,
+     "ontdStops": 0
+    },
+    "TCDD/BDŽ/CFR 12503/460": {
+     "numberOnly": true,
+     "trips": 1,
+     "matched": 0,
+     "sample": {
+      "trip_id": "186125",
+      "short": "12503",
+      "headsign": "12503 İSTANBUL(HALKALI-SOFYA)",
+      "route": "HALKALI - SOFIA",
+      "agency": "",
+      "first": "İSTANBUL(HALKALI)",
+      "last": "SOFYA(SOFIA)"
+     },
+     "lastAny": "2026-12-31",
+     "n2027": 19,
+     "first2027": "2026-12-13",
+     "last2027": "2026-12-31",
+     "maxDiffMin": null,
+     "medDiffMin": null,
+     "ontdStops": 0
+    }
+   },
    "debug": {
     "trips": 233,
     "sample": [
@@ -7245,209 +8311,11 @@
       "route_long": "İZMİR (BASMANE) - ÖDEMİŞ ŞEHİR (BÖLGESEL)",
       "type": "106",
       "agency": ""
-     },
-     {
-      "trip_id": "185775",
-      "trip_short_name": "92009",
-      "trip_headsign": "92009 DOĞU EKSPRESİ",
-      "route_id": "19",
-      "service_id": "DAILY",
-      "route": null,
-      "route_long": "KARS - ANKARA GAR (ANAHAT)",
-      "type": "102",
-      "agency": ""
-     },
-     {
-      "trip_id": "185906",
-      "trip_short_name": "22010",
-      "trip_headsign": "22010 DOĞU EKSPRESİ",
-      "route_id": "17",
-      "service_id": "DAILY",
-      "route": null,
-      "route_long": "ANKARA GAR - KARS (ANAHAT)",
-      "type": "102",
-      "agency": ""
-     },
-     {
-      "trip_id": "186753",
-      "trip_short_name": "22012",
-      "trip_headsign": "22012 VANGÖLÜ EKSPRESİ",
-      "route_id": "22",
-      "service_id": "VANGOLU_ANK_TTV",
-      "route": null,
-      "route_long": "ANKARA GAR - TATVAN GAR (ANAHAT)",
-      "type": "102",
-      "agency": ""
-     },
-     {
-      "trip_id": "185827",
-      "trip_short_name": "32003",
-      "trip_headsign": "32003 17 EYLÜL EKSPRESİ",
-      "route_id": "37",
-      "service_id": "DAILY",
-      "route": null,
-      "route_long": "İZMİR (BASMANE) - BANDIRMA ŞEHİR (ANAHAT)",
-      "type": "102",
-      "agency": ""
-     },
-     {
-      "trip_id": "185829",
-      "trip_short_name": "32004",
-      "trip_headsign": "32004 17 EYLÜL EKSPRESİ",
-      "route_id": "38",
-      "service_id": "DAILY",
-      "route": null,
-      "route_long": "BANDIRMA ŞEHİR - İZMİR (BASMANE) (ANAHAT)",
-      "type": "102",
-      "agency": ""
-     },
-     {
-      "trip_id": "185919",
-      "trip_short_name": "32011",
-      "trip_headsign": "32011 EGE EKSPRESİ",
-      "route_id": "35",
-      "service_id": "DAILY",
-      "route": null,
-      "route_long": "İZMİR (BASMANE) - ESKİŞEHİR (ANAHAT)",
-      "type": "102",
-      "agency": ""
-     },
-     {
-      "trip_id": "185921",
-      "trip_short_name": "72018",
-      "trip_headsign": "72018 EGE EKSPRESİ",
-      "route_id": "36",
-      "service_id": "DAILY",
-      "route": null,
-      "route_long": "ESKİŞEHİR - İZMİR (BASMANE) (ANAHAT)",
-      "type": "102",
-      "agency": ""
-     },
-     {
-      "trip_id": "185931",
-      "trip_short_name": "32001",
-      "trip_headsign": "32001 6 EYLÜL EKSPRESİ",
-      "route_id": "37",
-      "service_id": "DAILY",
-      "route": null,
-      "route_long": "İZMİR (BASMANE) - BANDIRMA ŞEHİR (ANAHAT)",
-      "type": "102",
-      "agency": ""
-     },
-     {
-      "trip_id": "185933",
-      "trip_short_name": "32002",
-      "trip_headsign": "32002 6 EYLÜL EKSPRESİ",
-      "route_id": "38",
-      "service_id": "DAILY",
-      "route": null,
-      "route_long": "BANDIRMA ŞEHİR - İZMİR (BASMANE) (ANAHAT)",
-      "type": "102",
-      "agency": ""
-     },
-     {
-      "trip_id": "185815",
-      "trip_short_name": "52011",
-      "trip_headsign": "52011 VANGÖLÜ EKSPRESİ",
-      "route_id": "23",
-      "service_id": "VANGOLU_TTV_ANK",
-      "route": null,
-      "route_long": "TATVAN GAR - ANKARA GAR (ANAHAT)",
-      "type": "102",
-      "agency": ""
-     },
-     {
-      "trip_id": "185583",
-      "trip_short_name": "72016",
-      "trip_headsign": "72016 GÖLLER EKSPRESİ",
-      "route_id": "1841",
-      "service_id": "DAILY",
-      "route": null,
-      "route_long": "ISPARTA - İZMİR (BASMANE)",
-      "type": "102",
-      "agency": ""
-     },
-     {
-      "trip_id": "185923",
-      "trip_short_name": "32015",
-      "trip_headsign": "32015 GÖLLER EKSPRESİ",
-      "route_id": "1842",
-      "service_id": "DAILY",
-      "route": null,
-      "route_long": "İZMİR (BASMANE) - ISPARTA",
-      "type": "102",
-      "agency": ""
-     },
-     {
-      "trip_id": "185927",
-      "trip_short_name": "72012",
-      "trip_headsign": "72012 GÜLLER EKSPRESİ",
-      "route_id": "1841",
-      "service_id": "DAILY",
-      "route": null,
-      "route_long": "ISPARTA - İZMİR (BASMANE)",
-      "type": "102",
-      "agency": ""
-     },
-     {
-      "trip_id": "185929",
-      "trip_short_name": "32013",
-      "trip_headsign": "32013 GÜLLER EKSPRESİ",
-      "route_id": "1842",
-      "service_id": "DAILY",
-      "route": null,
-      "route_long": "İZMİR (BASMANE) - ISPARTA",
-      "type": "102",
-      "agency": ""
-     },
-     {
-      "trip_id": "185914",
-      "trip_short_name": "22001",
-      "trip_headsign": "22001 ANKARA EKSPRESİ",
-      "route_id": "26",
-      "service_id": "DAILY",
-      "route": null,
-      "route_long": "ANKARA GAR - İSTANBUL(HALKALI) (ANAHAT)",
-      "type": "102",
-      "agency": ""
-     },
-     {
-      "trip_id": "185916",
-      "trip_short_name": "12002",
-      "trip_headsign": "12002 ANKARA EKSPRESİ",
-      "route_id": "27",
-      "service_id": "DAILY",
-      "route": null,
-      "route_long": "İSTANBUL(HALKALI) - ANKARA GAR (ANAHAT)",
-      "type": "102",
-      "agency": ""
-     },
-     {
-      "trip_id": "185823",
-      "trip_short_name": "72013",
-      "trip_headsign": "72013 PAMUKKALE EKSPRESİ",
-      "route_id": "12",
-      "service_id": "DAILY",
-      "route": null,
-      "route_long": "DENİZLİ - ESKİŞEHİR (ANAHAT)",
-      "type": "102",
-      "agency": ""
-     },
-     {
-      "trip_id": "185825",
-      "trip_short_name": "72014",
-      "trip_headsign": "72014 PAMUKKALE EKSPRESİ",
-      "route_id": "11",
-      "service_id": "DAILY",
-      "route": null,
-      "route_long": "ESKİŞEHİR - DENİZLİ (ANAHAT)",
-      "type": "102",
-      "agency": ""
      }
     ]
    },
-   "n": 0,
-   "n2027": 0
+   "n": 17,
+   "n2027": 17
   },
   "ua-uz": {
    "agencies": [
@@ -7457,7 +8325,1184 @@
     "ÖBB-Personenverkehr AG",
     "Укрзалізниця"
    ],
-   "matches": {},
+   "matches": {
+    "UZ 098": {
+     "numberOnly": false,
+     "trips": 1,
+     "matched": 3,
+     "sample": {
+      "trip_id": "/Rneo+9cQilY20CA4/bqUw",
+      "short": null,
+      "headsign": null,
+      "route": "98",
+      "agency": "Укрзалізниця",
+      "first": "Ковель-Пасажирський",
+      "last": "Київ-Пасажирський"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 0,
+     "medDiffMin": 0,
+     "ontdStops": 6
+    },
+    "UZ 029 K": {
+     "numberOnly": false,
+     "trips": 2,
+     "matched": 4,
+     "sample": {
+      "trip_id": "2AHWbHyO2dUZ6oY3YtQndg",
+      "short": null,
+      "headsign": null,
+      "route": "29",
+      "agency": "Укрзалізниця",
+      "first": "Ужгород",
+      "last": "Київ-Пасажирський"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 698,
+     "medDiffMin": 157,
+     "ontdStops": 4
+    },
+    "UZ 029 L": {
+     "numberOnly": false,
+     "trips": 2,
+     "matched": 4,
+     "sample": {
+      "trip_id": "2AHWbHyO2dUZ6oY3YtQndg",
+      "short": null,
+      "headsign": null,
+      "route": "29",
+      "agency": "Укрзалізниця",
+      "first": "Ужгород",
+      "last": "Київ-Пасажирський"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 686,
+     "medDiffMin": 158,
+     "ontdStops": 4
+    },
+    "UZ 015": {
+     "numberOnly": false,
+     "trips": 2,
+     "matched": 6,
+     "sample": {
+      "trip_id": "2c0b1Mn1yHVWK8Pdaorc1w",
+      "short": null,
+      "headsign": null,
+      "route": "15",
+      "agency": "Укрзалізниця",
+      "first": "Івано-Франківськ",
+      "last": "Харків-Пасажирський"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 679,
+     "medDiffMin": 21,
+     "ontdStops": 9
+    },
+    "UZ 064": {
+     "numberOnly": false,
+     "trips": 1,
+     "matched": 5,
+     "sample": {
+      "trip_id": "3ALykgfibVG4L1IkmdlLWw",
+      "short": null,
+      "headsign": null,
+      "route": "64",
+      "agency": "PKP Intercity",
+      "first": "Przemyśl Główny",
+      "last": "Харків-Пасажирський"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 60,
+     "medDiffMin": 0,
+     "ontdStops": 7
+    },
+    "UZ 043 Š": {
+     "numberOnly": false,
+     "trips": 2,
+     "matched": 5,
+     "sample": {
+      "trip_id": "3vRWe0kubz3+LpO9PYcfuA",
+      "short": null,
+      "headsign": null,
+      "route": "43",
+      "agency": "Укрзалізниця",
+      "first": "Дніпро-Головний",
+      "last": "Івано-Франківськ"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 699,
+     "medDiffMin": 360,
+     "ontdStops": 6
+    },
+    "UZ 043 L": {
+     "numberOnly": false,
+     "trips": 2,
+     "matched": 5,
+     "sample": {
+      "trip_id": "3vRWe0kubz3+LpO9PYcfuA",
+      "short": null,
+      "headsign": null,
+      "route": "43",
+      "agency": "Укрзалізниця",
+      "first": "Дніпро-Головний",
+      "last": "Івано-Франківськ"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 699,
+     "medDiffMin": 360,
+     "ontdStops": 6
+    },
+    "UZ 019": {
+     "numberOnly": false,
+     "trips": 1,
+     "matched": 3,
+     "sample": {
+      "trip_id": "4lcb1BmoMdh77ho2MEqu+A",
+      "short": null,
+      "headsign": null,
+      "route": "Ш 19",
+      "agency": "Укрзалізниця",
+      "first": "Київ-Пасажирський",
+      "last": "Chełm"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 60,
+     "medDiffMin": 56,
+     "ontdStops": 3
+    },
+    "UZ 068": {
+     "numberOnly": false,
+     "trips": 1,
+     "matched": 3,
+     "sample": {
+      "trip_id": "7m0NZl2+jDY1hYZO8WCwjQ",
+      "short": null,
+      "headsign": null,
+      "route": "Ш 68",
+      "agency": "Укрзалізниця",
+      "first": "Chełm",
+      "last": "Київ-Пасажирський"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 60,
+     "medDiffMin": 46,
+     "ontdStops": 7
+    },
+    "UZ 022": {
+     "numberOnly": false,
+     "trips": 1,
+     "matched": 9,
+     "sample": {
+      "trip_id": "9diZJvmlDoM5U9Biqo2aFg",
+      "short": null,
+      "headsign": null,
+      "route": "22",
+      "agency": "Укрзалізниця",
+      "first": "Львів-Головний",
+      "last": "Харків-Пасажирський"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 196,
+     "medDiffMin": 183,
+     "ontdStops": 10
+    },
+    "UZ 010": {
+     "numberOnly": false,
+     "trips": 1,
+     "matched": 7,
+     "sample": {
+      "trip_id": "A7T2cGifOyhT3UG7aDq3jg",
+      "short": null,
+      "headsign": null,
+      "route": "10",
+      "agency": "MAV",
+      "first": "Budapest-Keleti",
+      "last": "Київ-Пасажирський"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 165,
+     "medDiffMin": 60,
+     "ontdStops": 7
+    },
+    "UZ 031": {
+     "numberOnly": false,
+     "trips": 2,
+     "matched": 2,
+     "sample": {
+      "trip_id": "AOxnPLgIXNN925DhB9XBXg",
+      "short": null,
+      "headsign": null,
+      "route": "Ш 31",
+      "agency": "Укрзалізниця",
+      "first": "Запоріжжя 1",
+      "last": "Przemyśl Główny"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 60,
+     "medDiffMin": 60,
+     "ontdStops": 7
+    },
+    "UZ 106": {
+     "numberOnly": false,
+     "trips": 1,
+     "matched": 7,
+     "sample": {
+      "trip_id": "C7eD7U+wKaxnSMHOSSZ0PA",
+      "short": null,
+      "headsign": null,
+      "route": "106",
+      "agency": "Укрзалізниця",
+      "first": "Одеса-Головна",
+      "last": "Київ-Пасажирський"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 68,
+     "medDiffMin": 52,
+     "ontdStops": 7
+    },
+    "UZ 001 O": {
+     "numberOnly": false,
+     "trips": 1,
+     "matched": 7,
+     "sample": {
+      "trip_id": "CjsVVYEDPNzOeSB8DPNENQ",
+      "short": null,
+      "headsign": null,
+      "route": "1",
+      "agency": "Укрзалізниця",
+      "first": "Харків-Пасажирський",
+      "last": "Рахів"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 3,
+     "medDiffMin": 0,
+     "ontdStops": 8
+    },
+    "UZ 009": {
+     "numberOnly": false,
+     "trips": 2,
+     "matched": 7,
+     "sample": {
+      "trip_id": "FyU+Vjr9q+M35S0mfMq3ow",
+      "short": null,
+      "headsign": null,
+      "route": "9",
+      "agency": "MAV",
+      "first": "Київ-Пасажирський",
+      "last": "Budapest-Keleti"
+     },
+     "lastAny": "2027-12-11",
+     "n2027": 364,
+     "first2027": "2026-12-13",
+     "last2027": "2027-12-11",
+     "maxDiffMin": 82,
+     "medDiffMin": 48,
+     "ontdStops": 7
+    },
+    "UZ 050": {
+     "numberOnly": false,
+     "trips": 1,
+     "matched": 3,
+     "sample": {
+      "trip_id": "H8BPl2/ziPfaEkF1742uJA",
+      "short": null,
+      "headsign": null,
+      "route": "50",
+      "agency": "Укрзалізниця",
+      "first": "Трускавець",
+      "last": "Київ-Пасажирський"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 123,
+     "medDiffMin": 10,
+     "ontdStops": 3
+    },
+    "UZ 012 Š": {
+     "numberOnly": false,
+     "trips": 2,
+     "matched": 7,
+     "sample": {
+      "trip_id": "ILFTzhbhwxqJdUjcQ3WCDw",
+      "short": null,
+      "headsign": null,
+      "route": "12",
+      "agency": "Укрзалізниця",
+      "first": "Львів-Головний",
+      "last": "Одеса-Головна"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 689,
+     "medDiffMin": 63,
+     "ontdStops": 7
+    },
+    "UZ 012 L": {
+     "numberOnly": false,
+     "trips": 2,
+     "matched": 8,
+     "sample": {
+      "trip_id": "ILFTzhbhwxqJdUjcQ3WCDw",
+      "short": null,
+      "headsign": null,
+      "route": "12",
+      "agency": "Укрзалізниця",
+      "first": "Львів-Головний",
+      "last": "Одеса-Головна"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 633,
+     "medDiffMin": 12,
+     "ontdStops": 9
+    },
+    "UZ 007 O/059 O": {
+     "numberOnly": false,
+     "trips": 1,
+     "matched": 5,
+     "sample": {
+      "trip_id": "J3+lsPri+1wlcBbL52t9kA",
+      "short": null,
+      "headsign": null,
+      "route": "7",
+      "agency": "Укрзалізниця",
+      "first": "Харків-Пасажирський",
+      "last": "Одеса-Головна"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 167,
+     "medDiffMin": 0,
+     "ontdStops": 5
+    },
+    "UZ 080": {
+     "numberOnly": false,
+     "trips": 1,
+     "matched": 4,
+     "sample": {
+      "trip_id": "K9CXugbMgeE4dtwPFU3G7w",
+      "short": null,
+      "headsign": null,
+      "route": "80",
+      "agency": "Укрзалізниця",
+      "first": "Львів-Головний",
+      "last": "Дніпро-Головний"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 35,
+     "medDiffMin": 22,
+     "ontdStops": 4
+    },
+    "UZ 076 K": {
+     "numberOnly": false,
+     "trips": 2,
+     "matched": 2,
+     "sample": {
+      "trip_id": "KEXrTer2TBRbQVrpb4dRbg",
+      "short": null,
+      "headsign": null,
+      "route": "76",
+      "agency": "Укрзалізниця",
+      "first": "Кривий Ріг-Головний",
+      "last": "Київ-Пасажирський"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 392,
+     "medDiffMin": 89,
+     "ontdStops": 3
+    },
+    "UZ 076 P": {
+     "numberOnly": false,
+     "trips": 2,
+     "matched": 2,
+     "sample": {
+      "trip_id": "KEXrTer2TBRbQVrpb4dRbg",
+      "short": null,
+      "headsign": null,
+      "route": "76",
+      "agency": "Укрзалізниця",
+      "first": "Кривий Ріг-Головний",
+      "last": "Київ-Пасажирський"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 392,
+     "medDiffMin": 89,
+     "ontdStops": 3
+    },
+    "UZ 024": {
+     "numberOnly": false,
+     "trips": 1,
+     "matched": 3,
+     "sample": {
+      "trip_id": "KSqS3eh9t6O1Vo+ihzy6nA",
+      "short": null,
+      "headsign": null,
+      "route": "Ш 24",
+      "agency": "PKP Intercity",
+      "first": "Chełm",
+      "last": "Київ-Пасажирський"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 60,
+     "medDiffMin": 17,
+     "ontdStops": 3
+    },
+    "UZ 051": {
+     "numberOnly": false,
+     "trips": 2,
+     "matched": 3,
+     "sample": {
+      "trip_id": "M5mNIN05KOkw1H5tABDlxA",
+      "short": null,
+      "headsign": null,
+      "route": "51",
+      "agency": "Укрзалізниця",
+      "first": "Київ-Пасажирський",
+      "last": "Przemyśl Główny"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 60,
+     "medDiffMin": 28,
+     "ontdStops": 3
+    },
+    "UZ 020": {
+     "numberOnly": false,
+     "trips": 1,
+     "matched": 3,
+     "sample": {
+      "trip_id": "NjLuunHLs2ML9BRmabyX8Q",
+      "short": null,
+      "headsign": null,
+      "route": "Ш 20",
+      "agency": "PKP Intercity",
+      "first": "Chełm",
+      "last": "Київ-Пасажирський"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 60,
+     "medDiffMin": 46,
+     "ontdStops": 3
+    },
+    "UZ 017 L/045 L": {
+     "numberOnly": false,
+     "trips": 2,
+     "matched": 7,
+     "sample": {
+      "trip_id": "O7HPY3fe43mZS90f/xGiQw",
+      "short": null,
+      "headsign": null,
+      "route": "45",
+      "agency": "Укрзалізниця",
+      "first": "Харків-Пасажирський",
+      "last": "Ужгород"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 692,
+     "medDiffMin": 413,
+     "ontdStops": 8
+    },
+    "UZ 017 O/045 D": {
+     "numberOnly": false,
+     "trips": 2,
+     "matched": 7,
+     "sample": {
+      "trip_id": "O7HPY3fe43mZS90f/xGiQw",
+      "short": null,
+      "headsign": null,
+      "route": "45",
+      "agency": "Укрзалізниця",
+      "first": "Харків-Пасажирський",
+      "last": "Ужгород"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 492,
+     "medDiffMin": 0,
+     "ontdStops": 8
+    },
+    "UZ/ÖBB 40749": {
+     "numberOnly": false,
+     "trips": 2,
+     "matched": 16,
+     "sample": {
+      "trip_id": "PbAXsuZVzqju6tXc8mCBBA",
+      "short": null,
+      "headsign": null,
+      "route": "40749",
+      "agency": "ÖBB-Personenverkehr AG",
+      "first": "Київ-Пасажирський",
+      "last": "Wien Westbahnhof"
+     },
+     "lastAny": "2027-12-11",
+     "n2027": 364,
+     "first2027": "2026-12-13",
+     "last2027": "2027-12-11",
+     "maxDiffMin": 95,
+     "medDiffMin": 60,
+     "ontdStops": 16
+    },
+    "UZ 063": {
+     "numberOnly": false,
+     "trips": 2,
+     "matched": 5,
+     "sample": {
+      "trip_id": "S3qL2kTrQ+HGdtZraLgXYw",
+      "short": null,
+      "headsign": null,
+      "route": "63",
+      "agency": "Укрзалізниця",
+      "first": "Харків-Пасажирський",
+      "last": "Przemyśl Główny"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 60,
+     "medDiffMin": 0,
+     "ontdStops": 7
+    },
+    "UZ 003": {
+     "numberOnly": false,
+     "trips": 1,
+     "matched": 7,
+     "sample": {
+      "trip_id": "SWGv8hr31RK9qn0DPaO7Fw",
+      "short": null,
+      "headsign": null,
+      "route": "3",
+      "agency": "Укрзалізниця",
+      "first": "Дніпро-Головний",
+      "last": "Ужгород"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 711,
+     "medDiffMin": 222,
+     "ontdStops": 8
+    },
+    "UZ 013 K": {
+     "numberOnly": false,
+     "trips": 2,
+     "matched": 10,
+     "sample": {
+      "trip_id": "UQYyWbTZXhippA6+XSP01A",
+      "short": null,
+      "headsign": null,
+      "route": "13",
+      "agency": "Укрзалізниця",
+      "first": "Солотвино-1",
+      "last": "Київ-Пасажирський"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 697,
+     "medDiffMin": 8,
+     "ontdStops": 10
+    },
+    "UZ 013 L": {
+     "numberOnly": false,
+     "trips": 2,
+     "matched": 10,
+     "sample": {
+      "trip_id": "UQYyWbTZXhippA6+XSP01A",
+      "short": null,
+      "headsign": null,
+      "route": "13",
+      "agency": "Укрзалізниця",
+      "first": "Солотвино-1",
+      "last": "Київ-Пасажирський"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 705,
+     "medDiffMin": 90,
+     "ontdStops": 10
+    },
+    "UZ 052 K": {
+     "numberOnly": false,
+     "trips": 1,
+     "matched": 3,
+     "sample": {
+      "trip_id": "UkF+jOOF7ko+E7gsPhgqTQ",
+      "short": null,
+      "headsign": null,
+      "route": "52",
+      "agency": "PKP Intercity",
+      "first": "Przemyśl Główny",
+      "last": "Київ-Пасажирський"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 60,
+     "medDiffMin": 0,
+     "ontdStops": 3
+    },
+    "UZ 055": {
+     "numberOnly": false,
+     "trips": 1,
+     "matched": 11,
+     "sample": {
+      "trip_id": "UsfHl0Z7UycXmBmoFviGpQ",
+      "short": null,
+      "headsign": null,
+      "route": "55",
+      "agency": "Укрзалізниця",
+      "first": "Київ-Пасажирський",
+      "last": "Рахів"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 8,
+     "medDiffMin": 0,
+     "ontdStops": 11
+    },
+    "UZ 049": {
+     "numberOnly": false,
+     "trips": 1,
+     "matched": 3,
+     "sample": {
+      "trip_id": "WfQxwVssmG4/eP31Mx9deg",
+      "short": null,
+      "headsign": null,
+      "route": "49",
+      "agency": "Укрзалізниця",
+      "first": "Київ-Пасажирський",
+      "last": "Трускавець"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 137,
+     "medDiffMin": 131,
+     "ontdStops": 3
+    },
+    "UZ 032": {
+     "numberOnly": false,
+     "trips": 1,
+     "matched": 2,
+     "sample": {
+      "trip_id": "WpxCQWTuaYIddtiX9DYgaQ",
+      "short": null,
+      "headsign": null,
+      "route": "Ш 32",
+      "agency": "PKP Intercity",
+      "first": "Przemyśl Główny",
+      "last": "Запоріжжя 1"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 60,
+     "medDiffMin": 60,
+     "ontdStops": 7
+    },
+    "UZ 097": {
+     "numberOnly": false,
+     "trips": 1,
+     "matched": 3,
+     "sample": {
+      "trip_id": "Xmus1L9LhMTb3gXaMbsEIQ",
+      "short": null,
+      "headsign": null,
+      "route": "97",
+      "agency": "Укрзалізниця",
+      "first": "Київ-Пасажирський",
+      "last": "Ковель-Пасажирський"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 8,
+     "medDiffMin": 0,
+     "ontdStops": 6
+    },
+    "UZ 038 P": {
+     "numberOnly": false,
+     "trips": 2,
+     "matched": 3,
+     "sample": {
+      "trip_id": "Z13b1W2laCtQneAKC49AAg",
+      "short": null,
+      "headsign": null,
+      "route": "38",
+      "agency": "Укрзалізниця",
+      "first": "Запоріжжя 1",
+      "last": "Київ-Пасажирський"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 562,
+     "medDiffMin": 136,
+     "ontdStops": 4
+    },
+    "UZ 038 K": {
+     "numberOnly": false,
+     "trips": 2,
+     "matched": 3,
+     "sample": {
+      "trip_id": "Z13b1W2laCtQneAKC49AAg",
+      "short": null,
+      "headsign": null,
+      "route": "38",
+      "agency": "Укрзалізниця",
+      "first": "Запоріжжя 1",
+      "last": "Київ-Пасажирський"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 502,
+     "medDiffMin": 105,
+     "ontdStops": 4
+    },
+    "UZ 070": {
+     "numberOnly": false,
+     "trips": 1,
+     "matched": 8,
+     "sample": {
+      "trip_id": "d6j/QbYgTHAOgJvFjQle+A",
+      "short": null,
+      "headsign": null,
+      "route": "70",
+      "agency": "Укрзалізниця",
+      "first": "Кременчук",
+      "last": "Львів-Головний"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 57,
+     "medDiffMin": 0,
+     "ontdStops": 10
+    },
+    "UZ 067": {
+     "numberOnly": false,
+     "trips": 1,
+     "matched": 7,
+     "sample": {
+      "trip_id": "j7sdA3dQE6K/hd8Fp6r7Fg",
+      "short": null,
+      "headsign": null,
+      "route": "Ш 67",
+      "agency": "Укрзалізниця",
+      "first": "Київ-Пасажирський",
+      "last": "Warszawa Zachodnia"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 60,
+     "medDiffMin": 56,
+     "ontdStops": 7
+    },
+    "UZ 002 Š": {
+     "numberOnly": false,
+     "trips": 1,
+     "matched": 7,
+     "sample": {
+      "trip_id": "kIATMHqfBQus/DKNP4eUOQ",
+      "short": null,
+      "headsign": null,
+      "route": "2",
+      "agency": "Укрзалізниця",
+      "first": "Рахів",
+      "last": "Харків-Пасажирський"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 18,
+     "medDiffMin": 0,
+     "ontdStops": 8
+    },
+    "UZ 008 Š/060 Š": {
+     "numberOnly": false,
+     "trips": 1,
+     "matched": 5,
+     "sample": {
+      "trip_id": "kdIwqAHFzHe48Vv7J7d+PQ",
+      "short": null,
+      "headsign": null,
+      "route": "8",
+      "agency": "Укрзалізниця",
+      "first": "Одеса-Головна",
+      "last": "Харків-Пасажирський"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 258,
+     "medDiffMin": 9,
+     "ontdStops": 5
+    },
+    "UZ 056": {
+     "numberOnly": false,
+     "trips": 1,
+     "matched": 10,
+     "sample": {
+      "trip_id": "o25d+7Wge5KiyV87vtnV6w",
+      "short": null,
+      "headsign": null,
+      "route": "56",
+      "agency": "Укрзалізниця",
+      "first": "Рахів",
+      "last": "Київ-Пасажирський"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 0,
+     "medDiffMin": 0,
+     "ontdStops": 10
+    },
+    "UZ 006 P": {
+     "numberOnly": false,
+     "trips": 2,
+     "matched": 8,
+     "sample": {
+      "trip_id": "pykDFNlQiozSc8H22y3/QQ",
+      "short": null,
+      "headsign": null,
+      "route": "6",
+      "agency": "Укрзалізниця",
+      "first": "Ясіня",
+      "last": "Запоріжжя 1"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 701,
+     "medDiffMin": 117,
+     "ontdStops": 8
+    },
+    "UZ 006 L": {
+     "numberOnly": false,
+     "trips": 2,
+     "matched": 7,
+     "sample": {
+      "trip_id": "pykDFNlQiozSc8H22y3/QQ",
+      "short": null,
+      "headsign": null,
+      "route": "6",
+      "agency": "Укрзалізниця",
+      "first": "Ясіня",
+      "last": "Запоріжжя 1"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 714,
+     "medDiffMin": 117,
+     "ontdStops": 7
+    },
+    "UZ 093": {
+     "numberOnly": false,
+     "trips": 1,
+     "matched": 6,
+     "sample": {
+      "trip_id": "q5bxGv/ia+oZH4KhqnGtdw",
+      "short": null,
+      "headsign": null,
+      "route": "93",
+      "agency": "Укрзалізниця",
+      "first": "Харків-Пасажирський",
+      "last": "Chełm"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 54,
+     "medDiffMin": 0,
+     "ontdStops": 8
+    },
+    "UZ 037": {
+     "numberOnly": false,
+     "trips": 1,
+     "matched": 10,
+     "sample": {
+      "trip_id": "r8nbNsiap9FddGVABXRtOg",
+      "short": null,
+      "headsign": null,
+      "route": "37",
+      "agency": "Укрзалізниця",
+      "first": "Ужгород",
+      "last": "Одеса-Головна"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 19,
+     "medDiffMin": 0,
+     "ontdStops": 10
+    },
+    "UZ 036 L": {
+     "numberOnly": false,
+     "trips": 1,
+     "matched": 8,
+     "sample": {
+      "trip_id": "t4W8Dx0VGq2ySjMfY3EYOw",
+      "short": null,
+      "headsign": null,
+      "route": "Ш 36",
+      "agency": "PKP Intercity",
+      "first": "Przemyśl Główny",
+      "last": "Одеса-Головна"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 106,
+     "medDiffMin": 0,
+     "ontdStops": 9
+    },
+    "UZ 036 Š": {
+     "numberOnly": false,
+     "trips": 1,
+     "matched": 9,
+     "sample": {
+      "trip_id": "t4W8Dx0VGq2ySjMfY3EYOw",
+      "short": null,
+      "headsign": null,
+      "route": "Ш 36",
+      "agency": "PKP Intercity",
+      "first": "Przemyśl Główny",
+      "last": "Одеса-Головна"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 707,
+     "medDiffMin": 360,
+     "ontdStops": 9
+    },
+    "UZ 023": {
+     "numberOnly": false,
+     "trips": 1,
+     "matched": 2,
+     "sample": {
+      "trip_id": "tixiJFId+pTSBeCuyZgS1A",
+      "short": null,
+      "headsign": null,
+      "route": "Ш 23",
+      "agency": "Укрзалізниця",
+      "first": "Київ-Пасажирський",
+      "last": "Chełm"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 59,
+     "medDiffMin": 59,
+     "ontdStops": 3
+    },
+    "UZ 008 L": {
+     "numberOnly": false,
+     "trips": 1,
+     "matched": 4,
+     "sample": {
+      "trip_id": "uCAlG13o+i5EzEVcJLdwhA",
+      "short": null,
+      "headsign": null,
+      "route": "8",
+      "agency": "Укрзалізниця",
+      "first": "Чернівці",
+      "last": "Київ-Пасажирський"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 0,
+     "medDiffMin": 0,
+     "ontdStops": 4
+    },
+    "UZ 079": {
+     "numberOnly": false,
+     "trips": 1,
+     "matched": 4,
+     "sample": {
+      "trip_id": "uWhrA0QRS6BQkHIWshg2hg",
+      "short": null,
+      "headsign": null,
+      "route": "79",
+      "agency": "Укрзалізниця",
+      "first": "Дніпро-Головний",
+      "last": "Львів-Головний"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 82,
+     "medDiffMin": 40,
+     "ontdStops": 4
+    },
+    "UZ 021": {
+     "numberOnly": false,
+     "trips": 1,
+     "matched": 9,
+     "sample": {
+      "trip_id": "y5XHtmdHYoU+enUovMkGNQ",
+      "short": null,
+      "headsign": null,
+      "route": "21",
+      "agency": "Укрзалізниця",
+      "first": "Харків-Пасажирський",
+      "last": "Львів-Головний"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 0,
+     "medDiffMin": 0,
+     "ontdStops": 10
+    },
+    "UZ 007 K": {
+     "numberOnly": false,
+     "trips": 1,
+     "matched": 4,
+     "sample": {
+      "trip_id": "yCfBWw95ZVOZbFDj2mjS9g",
+      "short": null,
+      "headsign": null,
+      "route": "7",
+      "agency": "Укрзалізниця",
+      "first": "Київ-Пасажирський",
+      "last": "Чернівці"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 0,
+     "medDiffMin": 0,
+     "ontdStops": 4
+    },
+    "UZ 105": {
+     "numberOnly": false,
+     "trips": 1,
+     "matched": 7,
+     "sample": {
+      "trip_id": "yQ4pwHu4MjzBqwsfopPicQ",
+      "short": null,
+      "headsign": null,
+      "route": "105",
+      "agency": "Укрзалізниця",
+      "first": "Київ-Пасажирський",
+      "last": "Одеса-Головна"
+     },
+     "lastAny": "2026-12-12",
+     "n2027": 0,
+     "first2027": null,
+     "last2027": null,
+     "maxDiffMin": 19,
+     "medDiffMin": 0,
+     "ontdStops": 7
+    }
+   },
    "debug": {
     "trips": 119,
     "sample": [
@@ -7496,8 +9541,8 @@
      }
     ]
    },
-   "n": 0,
-   "n2027": 0
+   "n": 56,
+   "n2027": 2
   }
  },
  "trains": {
@@ -9953,7 +11998,9 @@
    "countries": "SE",
    "route": "Stockholm C - Malmö C",
    "service": "2026: Daily",
-   "nums": [],
+   "nums": [
+    1
+   ],
    "nstops": 6
   },
   "SJ 2": {
@@ -9963,7 +12010,9 @@
    "countries": "SE",
    "route": "Malmö C - Stockholm C",
    "service": "2026: Daily",
-   "nums": [],
+   "nums": [
+    2
+   ],
    "nstops": 5
   },
   "SJ 70": {
