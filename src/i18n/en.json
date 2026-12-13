@@ -304,5 +304,21 @@
   "strip.late": "arrives too late for the night train",
   "strip.legendOk": "at least {m} to change",
   "strip.legendTight": "shorter change (risky)",
-  "strip.tightGap": "Short change"
+  "strip.tightGap": "Short change",
+  "sales.head": "Ticket sales per operator",
+  "sales.rolling": "{operator} opens sales {days} days ahead",
+  "sales.rollingApprox": "{operator} opens sales about {days} days ahead",
+  "sales.batch": "{operator} sells in periods · open until {date}",
+  "sales.batchNoDate": "{operator} sells in periods",
+  "sales.season": "{operator} sells one season at a time",
+  "sales.batchWhat": "Selling in periods means that a whole travel period opens for booking at once, a few times a year. Dates after the last opened period can't be booked yet, even if the train runs.",
+  "sales.next": "The next period ({from} to {to}) opens on {opens}.",
+  "sales.nextOpens": "The next period opens on {opens}.",
+  "sales.nextGuess": "Next period: {text}.",
+  "sales.notOpen": "Not bookable yet.",
+  "sales.notOpen.batch": "{operator} has opened sales for departures until {date}.",
+  "sales.notOpen.rolling": "Sales with {operator} open on {date}.",
+  "sales.notOpen.rollingApprox": "Sales with {operator} open around {date}.",
+  "sales.maybe": "{operator}'s next sales period should have opened by now. Check with {operator} whether this date can be booked.",
+  "sales.checked": "checked {date}"
 }

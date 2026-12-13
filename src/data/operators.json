@@ -1,8 +1,175 @@
 {
-  "_comment": "Hand-maintained extras per operator (ONTD agency_id). bookingUrl overrides the ONTD website; trafficUrl is the operator's own page for construction works and disruptions. Only add URLs that have been checked by hand.",
+  "_comment": "Hand-maintained extras per operator (ONTD agency_id). bookingUrl overrides the ONTD website; trafficUrl is the operator's own page for construction works and disruptions. sales = how the operator opens ticket sales (kind rolling: a fixed number of days ahead; batch: whole travel periods at once, openTo = last bookable departure date when checked; season: one season at a time, no fixed date). next = the next batch (guess: true when estimated from earlier years). approx: true when the source gives only a rough horizon. Only add URLs and dates that have been checked by hand.",
   "ÖBB": {
     "bookingUrl": "https://www.nightjet.com/",
     "trafficUrl": "https://www.oebb.at/de/fahrplan/baustelleninformation",
-    "checked": "2026-12-08"
+    "checked": "2026-12-08",
+    "sales": {
+      "kind": "rolling",
+      "days": 360,
+      "en": "Nightjet trains can be booked up to 360 days ahead (since September 2026). EuroNight and partner trains open later, and Paris, Brussels and Amsterdam to Vienna usually only 2–4 months ahead.",
+      "da": "Nightjet kan bookes op til 360 dage frem (siden september 2026). EuroNight og partnertog åbner senere, og Paris, Bruxelles og Amsterdam til Wien typisk kun 2–4 måneder frem.",
+      "source": "https://nightride.com/en/blog/night-train-2027-timetable-changes",
+      "checked": "2026-12-13"
+    }
+  },
+  "SJ": {
+    "sales": {
+      "kind": "batch",
+      "openTo": "2027-04-04",
+      "next": {
+        "guess": true,
+        "en": "expected late January 2027 for spring and summer (SJ released summer tickets on 28 January in 2026)",
+        "da": "forventes sidst i januar 2027 for forår og sommer (SJ åbnede sommerens billetter 28. januar i 2026)"
+      },
+      "en": "SJ opens tickets for whole travel periods at once, a few times a year. Night trains sometimes open a few weeks after SJ's day trains. Hamburg–Stockholm is expected to go on sale from February 2027.",
+      "da": "SJ åbner billetter for hele rejseperioder ad gangen, et par gange om året. Nattogene åbner nogle gange et par uger efter SJ's dagtog. Hamborg–Stockholm forventes i salg fra februar 2027.",
+      "source": "https://hurbra.se/sj-vinterbiljetter-2027-sportlov-pask/",
+      "checked": "2026-12-13"
+    }
+  },
+  "ST": {
+    "sales": {
+      "kind": "season",
+      "en": "Snälltåget sells one season at a time and announces new seasons in its newsletter. Berlin–Stockholm is bookable until 7 January 2027, then pauses until after Easter.",
+      "da": "Snälltåget sælger én sæson ad gangen og melder nye sæsoner ud i sit nyhedsbrev. Berlin–Stockholm kan bookes til 7. januar 2027 og holder derefter pause til efter påske.",
+      "source": "https://boka.snalltaget.se/en/berlin",
+      "checked": "2026-12-13"
+    }
+  },
+  "VR": {
+    "sales": {
+      "kind": "batch",
+      "openTo": "2027-10-10",
+      "en": "VR opens night train tickets for whole periods a few times a year.",
+      "da": "VR åbner nattogsbilletter for hele perioder et par gange om året.",
+      "source": "https://www.vr.fi/en/night-trains/tickets-to-night-trains",
+      "checked": "2026-12-13"
+    }
+  },
+  "SNCF": {
+    "sales": {
+      "kind": "batch",
+      "openTo": "2027-03-31",
+      "next": {
+        "opens": "2027-01-27",
+        "from": "2027-04-01",
+        "to": "2027-07-02",
+        "guess": false
+      },
+      "en": "SNCF opens Intercités (day and night) for whole periods at once, normally about 4 months ahead, but often later.",
+      "da": "SNCF åbner Intercités (dag og nat) for hele perioder ad gangen, normalt ca. 4 måneder frem, men ofte senere.",
+      "source": "https://www.voyagerentrain.fr/?p=26662",
+      "checked": "2026-12-13"
+    }
+  },
+  "CS": {
+    "sales": {
+      "kind": "rolling",
+      "days": 365,
+      "en": "The Caledonian Sleeper can be booked 12 months ahead, but times are only final about 12 weeks before travel.",
+      "da": "Caledonian Sleeper kan bookes 12 måneder frem, men tiderne ligger først fast ca. 12 uger før.",
+      "source": "https://www.seat61.com/sleeper-to-scotland.htm",
+      "checked": "2026-12-13"
+    }
+  },
+  "ES": {
+    "sales": {
+      "kind": "rolling",
+      "days": 180,
+      "approx": true,
+      "en": "European Sleeper usually opens about 6 months ahead, but it varies.",
+      "da": "European Sleeper åbner typisk ca. 6 måneder frem, men det varierer.",
+      "source": "https://www.seat61.com/trains-and-routes/european-sleeper.htm",
+      "checked": "2026-12-13"
+    }
+  },
+  "PKP": {
+    "sales": {
+      "kind": "rolling",
+      "days": 180,
+      "approx": true,
+      "en": "International trains can be booked up to 6 months ahead online (60 days at ticket offices). Domestic trains open later, and sales stop at each timetable change until the next period is loaded.",
+      "da": "Internationale tog kan bookes op til 6 måneder frem online (60 dage i billetsalget). Indenrigstog åbner senere, og salget stopper ved hver køreplansændring, indtil næste periode er lagt ind.",
+      "source": "https://www.intercity.pl/pl/site/o-nas/dzial-prasowy/aktualnosci/planuj-podroz-zagraniczna-z-pkp-intercity-nawet-pol-roku-wczesniej!.html",
+      "checked": "2026-12-13"
+    }
+  },
+  "ČD": {
+    "sales": {
+      "kind": "rolling",
+      "days": 90,
+      "approx": true,
+      "en": "Key international trains open about 90 days ahead. Dates after the December timetable change usually open only in late November or early December.",
+      "da": "Vigtige internationale tog åbner ca. 90 dage frem. Datoer efter køreplansskiftet i december åbner typisk først sidst i november eller i starten af december.",
+      "source": "https://www.seat61.com/Europe-when-do-train-bookings-open.htm",
+      "checked": "2026-12-13"
+    }
+  },
+  "MÁV": {
+    "sales": {
+      "kind": "rolling",
+      "days": 180,
+      "approx": true,
+      "en": "Many trains open up to 6 months ahead, but international trains depend on the partner railway. Dates after the December timetable change usually open only in late November or early December.",
+      "da": "Mange tog åbner op til 6 måneder frem, men internationale tog afhænger af partnerbanen. Datoer efter køreplansskiftet i december åbner typisk først sidst i november eller i starten af december.",
+      "source": "https://www.seat61.com/Europe-when-do-train-bookings-open.htm",
+      "checked": "2026-12-13"
+    }
+  },
+  "FS": {
+    "sales": {
+      "kind": "rolling",
+      "days": 120,
+      "approx": true,
+      "en": "Intercity Notte trains are often loaded last, usually less than 4 months ahead, and the Milan–Sicily sleeper sometimes less than 2 months ahead.",
+      "da": "Intercity Notte lægges ofte ind sidst, typisk under 4 måneder frem, og Milano–Sicilien nogle gange under 2 måneder frem.",
+      "source": "https://www.seat61.com/Europe-when-do-train-bookings-open.htm",
+      "checked": "2026-12-13"
+    }
+  },
+  "CFR": {
+    "sales": {
+      "kind": "rolling",
+      "days": 60,
+      "approx": true,
+      "en": "Usually about 60 days ahead. Dates after the December timetable change usually open in late November or early December.",
+      "da": "Typisk ca. 60 dage frem. Datoer efter køreplansskiftet i december åbner typisk sidst i november eller i starten af december.",
+      "source": "https://www.seat61.com/Europe-when-do-train-bookings-open.htm",
+      "checked": "2026-12-13"
+    }
+  },
+  "BDŽ": {
+    "sales": {
+      "kind": "rolling",
+      "days": 60,
+      "approx": true,
+      "en": "International trains usually about 60 days ahead; domestic trains only 5 days ahead.",
+      "da": "Internationale tog typisk ca. 60 dage frem; indenrigstog kun 5 dage frem.",
+      "source": "https://www.seat61.com/Europe-when-do-train-bookings-open.htm",
+      "checked": "2026-12-13"
+    }
+  },
+  "HŽPP": {
+    "sales": {
+      "kind": "rolling",
+      "days": 60,
+      "approx": true,
+      "en": "Usually about 60 days ahead, but the timetable is sometimes loaded late.",
+      "da": "Typisk ca. 60 dage frem, men køreplanen lægges nogle gange sent ind.",
+      "source": "https://www.seat61.com/Europe-when-do-train-bookings-open.htm",
+      "checked": "2026-12-13"
+    }
+  },
+  "ŽS": {
+    "sales": {
+      "kind": "rolling",
+      "days": 60,
+      "approx": true,
+      "en": "Usually about 60 days ahead.",
+      "da": "Typisk ca. 60 dage frem.",
+      "source": "https://www.seat61.com/Europe-when-do-train-bookings-open.htm",
+      "checked": "2026-12-13"
+    }
   }
 }

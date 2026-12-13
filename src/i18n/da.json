@@ -304,5 +304,21 @@
   "strip.late": "for sent til nattoget",
   "strip.legendOk": "mindst {m} til skiftet",
   "strip.legendTight": "kortere skift (risikabelt)",
-  "strip.tightGap": "Kort skift"
+  "strip.tightGap": "Kort skift",
+  "sales.head": "Billetsalg pr. udbyder",
+  "sales.rolling": "{operator} åbner salget {days} dage frem",
+  "sales.rollingApprox": "{operator} åbner salget ca. {days} dage frem",
+  "sales.batch": "{operator} sælger i perioder · åbent til {date}",
+  "sales.batchNoDate": "{operator} sælger i perioder",
+  "sales.season": "{operator} sælger én sæson ad gangen",
+  "sales.batchWhat": "At sælge i perioder betyder, at en hel rejseperiode åbner for booking på én gang, et par gange om året. Datoer efter den sidst åbnede periode kan ikke bookes endnu, selv om toget kører.",
+  "sales.next": "Næste periode ({from} til {to}) åbner {opens}.",
+  "sales.nextOpens": "Næste periode åbner {opens}.",
+  "sales.nextGuess": "Næste periode: {text}.",
+  "sales.notOpen": "Kan ikke bookes endnu.",
+  "sales.notOpen.batch": "{operator} har åbnet salget for afgange til og med {date}.",
+  "sales.notOpen.rolling": "Salget hos {operator} åbner {date}.",
+  "sales.notOpen.rollingApprox": "Salget hos {operator} åbner omkring {date}.",
+  "sales.maybe": "{operator}s næste salgsperiode skulle være åbnet nu. Tjek hos {operator}, om denne dato kan bookes.",
+  "sales.checked": "tjekket {date}"
 }
