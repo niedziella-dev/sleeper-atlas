@@ -157,6 +157,8 @@ function isNightLeg(depAbs, arrAbs) {
 
 // ---------- main ----------
 const [trips, stops, tripStop, agencies] = await Promise.all(FILES.map(load));
+// Countries left out completely (src/data/hidden-countries.json): every train with a stop there is dropped.
+const HIDDEN = new Set(Object.keys(JSON.parse(await readFile(path.resolve('src/data/hidden-countries.json'), 'utf8')).countries));
 const startDate = day(START);
 
 // group trip_stop by trip
@@ -180,6 +182,7 @@ const cityFiles = new Map(); // id -> departures[]
 const arriveFiles = new Map(); // id -> arrivals[] (same shape as departures, one dest each)
 const tripsOut = {};
 const skipped = [];
+const hiddenTrips = []; // trips with a stop in a hidden country
 // For the service status page: how much of the window is a guess, and which trains are suspended
 const guessInfo = { trips: 0, undated: 0, active: 0, firstGuess: null, publishedCurrent: 0, publishedNext: 0 };
 const suspendedOut = [];
@@ -247,6 +250,7 @@ for (const trip of Object.values(trips)) {
   if (trip.is_active !== 'Y') continue;
   const seq = (stopsByTrip.get(trip.trip_id) ?? []).sort((a, b) => a.stop_sequence - b.stop_sequence);
   if (seq.length < 2) { skipped.push(trip.trip_id); continue; }
+  if (seq.some((ts) => HIDDEN.has(stops[ts.stop_id]?.stop_country))) { hiddenTrips.push(trip); continue; }
 
   // absolute times in minutes relative to midnight (UTC-normalised) of the origin departure day
   let lastUtc = null, dayAdd = 0;
@@ -397,8 +401,12 @@ for (const [id, arr] of arriveFiles) {
   await writeFile(path.join(OUT, 'to', `${id}.json`), JSON.stringify({ id, arrivals: arr }));
 }
 
+// Operators that only run trains in hidden countries are left out too
+const usedAgencies = new Set(Object.values(tripsOut).map((t) => t.agency));
+const hiddenAgencies = new Set(hiddenTrips.map((t) => t.agency_id).filter((a) => !usedAgencies.has(a)));
 const agOut = {};
 for (const a of Object.values(agencies)) {
+  if (hiddenAgencies.has(a.agency_id)) continue;
   agOut[a.agency_id] = {
     name: a.agency_name_romanized || a.agency_name,
     brand: a.agency_name_brand || a.agency_id,
@@ -471,4 +479,4 @@ await writeFile(
   }, null, 1)
 );
 
-console.log(`cities: ${cityIndex.length}, with departures: ${cityFiles.size}, trips: ${Object.keys(tripsOut).length}, skipped (no stops): ${skipped.length}`);
+console.log(`cities: ${cityIndex.length}, with departures: ${cityFiles.size}, trips: ${Object.keys(tripsOut).length}, skipped (no stops): ${skipped.length}, hidden (stop in ${[...HIDDEN].join(', ')}): ${hiddenTrips.length}`);
