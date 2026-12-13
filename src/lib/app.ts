@@ -27,7 +27,7 @@ type Config = {
   base: string;
   messages: Record<string, string>;
   cityNames: Record<string, { en?: string; da?: string }>;
-  operators: Record<string, { bookingUrl?: string; trafficUrl?: string }>;
+  operators: Record<string, { bookingUrl?: string; trafficUrl?: string; sales?: Sales }>;
   hubs: string[];
   stations: Record<string, Record<string, string>>;
   daylegs: DayLeg[];
@@ -54,6 +54,12 @@ type FeedStatus = {
   operators?: { name: string; trips: number }[];
 };
 type DayTime = [string, string, string, Runs?];
+// How an operator opens ticket sales (src/data/operators.json)
+type Sales = {
+  kind: 'rolling' | 'batch' | 'season'; days?: number; approx?: boolean; openTo?: string;
+  next?: { opens?: string; from?: string; to?: string; guess: boolean; en?: string; da?: string };
+  en: string; da?: string; source: string; checked: string;
+};
 type Category = 'before' | 'on' | 'after';
 type Mode = 'arr' | 'dep';
 type Option = { dep: Departure; dest: Dest; depDay: number; status: string; cat: Category };
@@ -166,6 +172,67 @@ function agenciesOf(trip: Trip) {
 const bookingOf = (trip: Trip) => agenciesOf(trip).map(({ a, extra }) => ({ brand: a.brand, url: extra.bookingUrl ?? a.url }));
 const bookLinks = (trip: Trip) =>
   bookingOf(trip).map((b) => `<a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(t('route.book', { operator: b.brand }))} ↗</a>`).join(' · ');
+
+// ---------- ticket sales per operator ----------
+const loc = (o: { en?: string; da?: string }) => (cfg.locale === 'da' && o.da) || o.en || '';
+// Is a departure date open for booking? open null = can't tell (e.g. a new batch may have opened since we checked)
+function salesState(s: Sales, depIso: string): { open: boolean | null; opensOn?: string } {
+  const today = isoOf(new Date());
+  if (s.kind === 'rolling' && s.days) {
+    const last = isoOf(new Date(toDate(today).getTime() + s.days * dayMs));
+    return depIso <= last ? { open: true } : { open: false, opensOn: isoOf(new Date(toDate(depIso).getTime() - s.days * dayMs)) };
+  }
+  if (s.kind === 'batch' && s.openTo) {
+    if (depIso <= s.openTo) return { open: true };
+    if (s.next?.opens && s.next.opens <= today && (!s.next.to || depIso <= s.next.to)) return { open: null };
+    return { open: false };
+  }
+  return { open: null };
+}
+const salesNext = (s: Sales) =>
+  !s.next
+    ? ''
+    : s.next.opens
+      ? t(s.next.from && s.next.to ? 'sales.next' : 'sales.nextOpens', { opens: longDate(s.next.opens), from: s.next.from ? longDate(s.next.from) : '', to: s.next.to ? longDate(s.next.to) : '' })
+      : t('sales.nextGuess', { text: loc(s.next) });
+const salesSummary = (s: Sales, op: string) =>
+  s.kind === 'rolling' ? t(s.approx ? 'sales.rollingApprox' : 'sales.rolling', { operator: op, days: s.days ?? '' })
+  : s.kind === 'batch' ? t(s.openTo ? 'sales.batch' : 'sales.batchNoDate', { operator: op, date: s.openTo ? longDate(s.openTo) : '' })
+  : t('sales.season', { operator: op });
+// Warning when the chosen departure can't be booked yet (empty when it can, or when we don't know)
+function salesWarn(trip: Trip, depDay: number) {
+  const depIso = isoOf(dateAt(depDay));
+  return agenciesOf(trip)
+    .filter(({ extra }) => extra.sales)
+    .map(({ a, extra }) => {
+      const s = extra.sales!;
+      const st = salesState(s, depIso);
+      if (st.open === true) return '';
+      if (st.open === null && s.kind === 'batch') return `<div class="warn">${esc(t('sales.maybe', { operator: a.brand }))}</div>`;
+      if (st.open !== false) return '';
+      const msg = s.kind === 'batch'
+        ? t('sales.notOpen.batch', { operator: a.brand, date: longDate(s.openTo!) })
+        : t(s.approx ? 'sales.notOpen.rollingApprox' : 'sales.notOpen.rolling', { operator: a.brand, date: longDate(st.opensOn!) });
+      const next = s.kind === 'batch' ? salesNext(s) : '';
+      return `<div class="warn"><strong>${esc(t('sales.notOpen'))}</strong> ${esc(msg)}${next ? ` ${esc(next)}` : ''}</div>`;
+    })
+    .join('');
+}
+// Full explanation of how each operator of a train sells tickets
+function salesInfo(trip: Trip) {
+  return agenciesOf(trip)
+    .filter(({ extra }) => extra.sales)
+    .map(({ a, extra }) => {
+      const s = extra.sales!;
+      const next = s.kind === 'batch' ? salesNext(s) : '';
+      return `<details class="sales"><summary>${esc(salesSummary(s, a.brand))}</summary>
+        ${s.kind === 'batch' || s.kind === 'season' ? `<p>${esc(t('sales.batchWhat'))}</p>` : ''}
+        <p>${esc(loc(s))}${next ? ` ${esc(next)}` : ''}</p>
+        <p class="muted">${statusLink(s.source)} · ${esc(t('sales.checked', { date: longDate(s.checked) }))}</p>
+      </details>`;
+    })
+    .join('');
+}
 
 async function getJSON<T>(path: string): Promise<T> {
   const r = await fetch(DATA + path);
@@ -1327,6 +1394,7 @@ function nightLegHtml(o: Option) {
       <div class="small">${esc(fmtDate(d0, { weekday: 'short', day: 'numeric', month: 'short' }))} <b>${esc(o.dep.time)}</b> ${esc(o.dep.station)} → <b>${esc(o.dest.time)}</b>${o.dest.plus ? `<span class="plus">${esc(t('plusDay', { n: o.dest.plus }))}</span>` : ''} ${esc(o.dest.station)}</div>
       <div class="small muted">${esc(fmtDuration(o.dest.min))}${esc(days)} · ${esc(fmtDate(d1, { weekday: 'short', day: 'numeric', month: 'short' }))}</div>
       ${stationFlags(o)}
+      ${salesWarn(trip, o.depDay)}
       <div class="small">${bookLinks(trip)}</div>
     </div>`;
 }
@@ -1491,12 +1559,14 @@ async function renderRoute(from: string, to: string) {
       <div class="small muted">${esc(t('route.duration'))}: ${esc(fmtDuration(o.dest.min))}${runs ? ` · <span class="dot ${o.cat}"></span> ${esc(catText(o.cat))}` : ''}</div>
       <div class="small runs">${stripe(pat.runs)}${pat.seasonal && pat.first >= 0 ? ` <span class="muted">${esc(t('caveat.season', { train: '', from: shortDate(pat.first), to: shortDate(pat.last) }).trim())}</span>` : ''}</div>
       ${statusWarn}
+      ${runs ? salesWarn(trip, o.depDay) : ''}
       ${stationNotes(o)}
       ${classes ? `<div class="chips">${classes}</div>` : ''}
       ${cfg.status[o.dep.trip] ? `<div class="warn">${longGapReason([o.dep], () => true)}</div>` : trip.note ? `<div class="warn"><strong>${esc(t('route.note'))}:</strong> ${esc(trip.note)}</div>` : ''}
       <h3>${esc(t('route.nights'))}</h3>
       <div class="nights">${Array.from({ length: 14 }, (_, k) => nightCell(o, k - 3)).join('')}</div>
       <div class="actions">${runs ? `<button class="btn add-trip" type="button" data-day="${o.depDay}" data-trip="${esc(o.dep.trip)}">${esc(t('route.continue', { city: cityName(to) }))} →</button><p class="small muted add-trip-hint">${esc(t('route.continueHint', { train: trip.train }))}</p>` : ''}${book}${traffic}</div>
+      ${salesInfo(trip)}
       <details class="stops"><summary>${esc(t('route.stops'))} (${trip.stops.length})</summary><ol>${stops}</ol></details>
     </article>`;
   };
@@ -1987,6 +2057,7 @@ async function renderTrip(stops: Stop[], refit = true) {
       <div class="small">${esc(shortDate(l.depDay))} ${esc(o.dep.time)} ${esc(o.dep.station)} → ${esc(o.dest.time)}${o.dest.plus ? `<span class="plus">+${o.dest.plus}</span>` : ''} ${esc(o.dest.station)}</div>
       <div class="small runs">${stripe(p.runs)} <span class="muted">${esc(fmtDuration(o.dest.min))}</span></div>
       ${stationNotes(o)}
+      ${RUNS.has(o.status) ? salesWarn(trip, l.depDay) : ''}
       <div class="small">${book}</div>
     </div>`;
   };
@@ -2516,6 +2587,18 @@ function renderStatus() {
     if (cfg.status[s.trip]) continue;
     items.push(`<li><span><b>${esc(trips[s.trip]?.train ?? s.train)}</b> <span class="muted">${esc(agenciesOf(trips[s.trip] ?? ({ agency: '' } as Trip)).map((x) => x.a.brand).join(' · '))}</span><br><span class="small">${esc(t('status.susp.note', { note: s.note }))}</span></span></li>`);
   }
+  const salesRows = Object.entries(cfg.operators)
+    .filter(([id, o]) => o.sales && agencies[id])
+    .map(([id, o]) => {
+      const s = o.sales!;
+      const next = s.kind === 'batch' ? salesNext(s) : '';
+      return `<li><span><b>${esc(agencies[id].brand)}</b> · ${esc(salesSummary(s, agencies[id].brand))}<br><span class="small">${esc(loc(s))}${next ? ` ${esc(next)}` : ''}</span><br><span class="small muted">${statusLink(s.source)} · ${esc(t('sales.checked', { date: longDate(s.checked) }))}</span></span></li>`;
+    });
+  if (salesRows.length)
+    parts.push(`<section class="status-sec"><h3>${esc(t('sales.head'))}</h3>
+    <p class="small muted">${esc(t('sales.batchWhat'))}</p>
+    <ul class="status-list">${salesRows.join('')}</ul>
+  </section>`);
   parts.push(`<section class="status-sec"><h3>${esc(t('status.dis.head'))}</h3>
     ${items.length ? `<ul class="status-list">${items.join('')}</ul>` : `<p class="small muted">${esc(t('status.dis.none'))}</p>`}
     <p class="small muted">${esc(t('status.realtime'))}</p>
