@@ -1,0 +1,68 @@
+name: Measure night-train coverage (research, temporary)
+
+# Research only (thread "Hent nattogenes 2027-tider fra udbyderne"): downloads the day-train feeds plus some
+# candidate feeds and measures how many Open Night Train Database trains each one has with dates in the 2027
+# timetable year. Results are committed to this branch as research/night-coverage.json. Not for main.
+on:
+  push:
+    branches: [claude/project-thread-l0sjcf]
+    paths: ['.github/workflows/night-coverage.yml', 'tools/measure_night.py']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run data
+      - uses: actions/cache/restore@v4
+        with:
+          path: .cache/feeds
+          key: feeds-${{ github.run_id }}
+          restore-keys: feeds-
+      - run: npm run daytrains
+        continue-on-error: true
+        env:
+          TRAFIKLAB_KEY: ${{ secrets.TRAFIKLAB_KEY }}
+      - name: Candidate feeds
+        env:
+          MVO_USERNAME: ${{ secrets.MVO_USERNAME }}
+          MVO_PASSWORD: ${{ secrets.MVO_PASSWORD }}
+        run: |
+          mkdir -p /tmp/extra ontd
+          get() { curl -sSL --fail --max-time 900 -A 'sleeper-atlas-research' -o "/tmp/extra/$1.zip" "$2" && echo "$1 ok $(stat -c %s /tmp/extra/$1.zip)" || { echo "$1 FAILED"; rm -f "/tmp/extra/$1.zip"; }; }
+          get it-trenitalia https://raw.githubusercontent.com/deryclem/trenitalia-gtfs/main/gtfs-trenitalia.zip
+          get cz-czptt https://motis.obehy.cz/get-feeds/cz-czptt-gtfs.zip
+          get ua-uz https://jbb.ghsq.de/gtfs/ua-ukrzaliznytsya.gtfs.zip
+          get hu-mav-jbb 'https://jbb.ghsq.de/gtfs/hu-m%C3%A1v_szem%C3%A9lysz%C3%A1ll%C3%ADt%C3%A1si_zrt..gtfs.zip'
+          get hu-mav-own https://www.mavcsoport.hu/gtfs/gtfsMavMenetrend.zip
+          get tr-tcdd https://github.com/yasinkaraaslan/tcdd-gtfs/raw/main/output/tcdd.zip
+          get de-delfi 'https://www.opendata-oepnv.de/ht/de/datensaetze/sharing?tx_vrrkit_view%5Bsharing%5D=eyJkYXRhc2V0IjoiZGV1dHNjaGxhbmR3ZWl0ZS1zb2xsZmFocnBsYW5kYXRlbi1ndGZzIn0'
+          if [ -n "$MVO_USERNAME" ]; then
+            TOKEN=$(curl -sS --fail -d grant_type=password -d client_id=dbp-public-ui -d scope=openid --data-urlencode "username=$MVO_USERNAME" --data-urlencode "password=$MVO_PASSWORD" https://user.mobilitaetsverbuende.at/auth/realms/dbp-public/protocol/openid-connect/token | python3 -c 'import json,sys;print(json.load(sys.stdin)["access_token"])') || TOKEN=
+            for y in 2026 2027; do curl -sSL --fail -H "Authorization: Bearer $TOKEN" -o /tmp/extra/at-mvo-$y.zip https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/66/$y/file && echo "at-mvo-$y ok" || { echo "at-mvo-$y FAILED"; rm -f /tmp/extra/at-mvo-$y.zip; }; done
+          else echo "at-mvo: no MVO secrets"; fi
+          for f in trips stops trip_stop agencies; do curl -sS -o ontd/$f.json https://raw.githubusercontent.com/Back-on-Track-eu/night-train-data/main/data/latest/$f.json; done
+          ls -la .cache/feeds /tmp/extra
+      - name: Measure
+        run: |
+          args=""
+          for z in .cache/feeds/*.zip /tmp/extra/*.zip; do [ -s "$z" ] && args="$args $(basename $z .zip)=$z"; done
+          mkdir -p research
+          python3 -I tools/measure_night.py ontd research/night-coverage.json $args
+          for z in .cache/feeds/*.zip /tmp/extra/*.zip; do echo "== $(basename $z)"; unzip -p "$z" feed_info.txt 2>/dev/null | head -3; done > research/feed-info.txt
+          cp public/data/feeds.json research/feeds-status.json 2>/dev/null || true
+      - name: Commit results
+        run: |
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git add research
+          git commit -m "Night-train coverage measurement [skip ci]" && git push
