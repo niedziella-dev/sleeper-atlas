@@ -354,5 +354,5 @@ button.btn.secondary { border: 1px solid var(--line); }
 
 /* trip builder: next-stop groups and the day-journey switch */
 .next-box h4.grp { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 16px 0 2px; font-weight: 600; }
-.next-box .daytog { margin-top: 14px; width: 100%; padding: 10px 12px; border: 1px dashed var(--line); border-radius: var(--radius); background: #fff; color: var(--accent); font: inherit; font-size: 14px; cursor: pointer; text-align: left; }
-.next-box .daytog[aria-pressed="true"] { border-style: solid; background: #F3F5F7; }
+.daytog { margin-top: 14px; width: 100%; padding: 10px 12px; border: 1px dashed var(--line); border-radius: var(--radius); background: #fff; color: var(--accent); font: inherit; font-size: 14px; cursor: pointer; text-align: left; }
+.daytog[aria-pressed="true"] { border-style: solid; background: #F3F5F7; }
