@@ -9,7 +9,7 @@ P0, P1 = dt.date(2026, 12, 13), dt.date(2027, 12, 11)
 trips = json.load(open(f'{ontd}/trips.json'))
 tstops = json.load(open(f'{ontd}/trip_stop.json'))
 stops = json.load(open(f'{ontd}/stops.json'))
-nums = lambda s: {int(x) for x in re.findall(r'(?<![A-Za-z])\d{2,6}', s or '')}
+nums = lambda s: {int(x) for x in re.findall(r'(?<![A-Za-z0-9])\d{1,6}(?![0-9])', s or '')}
 
 def hm(t):
     m = re.search(r'T(\d\d):(\d\d)', t or '')
@@ -66,7 +66,10 @@ for fid, path in feeds:
     for t in rows(z, 'trips.txt'):
         ns = nums(t.get('trip_short_name')) | (nums(t.get('trip_headsign')) if re.fullmatch(r'\D{0,8}\d{2,6}', t.get('trip_headsign') or '') else set())
         if not ns:
-            ns = nums(re.sub(r'\d{6,}', '', t.get('trip_id', '')))
+            rs = routes.get(t.get('route_id'), {}).get('route_short_name') or ''
+            ns = nums(rs) if re.fullmatch(r'\D{0,8}\d{1,6}\D{0,3}', rs) else set()
+        if not ns:
+            ns = nums(re.sub(r'\d{6,}|20\d\d-\d\d-\d\d', '', t.get('trip_id', '')))
         hit = {o['id'] for n in ns for o in by_num.get(n, [])}
         if hit:
             cand[t['trip_id']] = (t, hit)
@@ -94,7 +97,7 @@ for fid, path in feeds:
         (days[c['service_id']].add if c['exception_type'] == '1' else days[c['service_id']].discard)(d)
     fres = {'agencies': sorted(set(agencies.values()))[:50], 'matches': {}}
     if not cand or fid.startswith(('se-', 'ua-', 'tr-', 'eu-', 'at-')):
-        NIGHTRX = re.compile(r'natt|night|nacht|nuit|notte|ночн|нічн|EN\b|NJ\b|yatakl|sleeper|snäll|vagon|express|ekspres', re.I)
+        NIGHTRX = re.compile(r'\bSJ\b|SJ AB|Snälltåget|Vy Tåg|Tågab|night|sleeper', re.I)
         smp, n = [], 0
         rr = {k: v for k, v in routes.items()}
         for t in rows(z, 'trips.txt'):
@@ -116,11 +119,12 @@ for fid, path in feeds:
                     matched += 1
                     if tm is not None and best[1] is not None:
                         d = (best[1] - tm) % 1440; diffs.append(d if d <= 720 else d - 1440)
-            if matched < 2: continue
+            numonly = len(o['stops']) < 2 and fid[:2].upper() in o['countries'].upper()
+            if matched < 2 and not numonly: continue
             ds = days.get(t['service_id'], set())
             inp = sorted(d for d in ds if P0 <= d <= P1)
             r = routes.get(t.get('route_id'), {})
-            m = fres['matches'].setdefault(oid, {'trips': 0, 'days2027': set(), 'matched': 0, 'diffs': [], 'sample': None, 'lastAny': None})
+            m = fres['matches'].setdefault(oid, {'numberOnly': numonly, 'trips': 0, 'days2027': set(), 'matched': 0, 'diffs': [], 'sample': None, 'lastAny': None})
             m['trips'] += 1; m['days2027'] |= set(inp); m['matched'] = max(m['matched'], matched); m['diffs'] += diffs
             last = max(ds) if ds else None
             if last and (m['lastAny'] is None or last > m['lastAny']): m['lastAny'] = last
