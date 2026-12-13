@@ -99,7 +99,7 @@
   "trip.cancel": "Cancel",
   "trip.clear": "Start over",
   "trip.legend.leg": "Your trip",
-  "trip.legend.next": "Possible next stop",
+  "trip.legend.next": "Possible next stops (dashed = with day train)",
   "trip.legend.fits": "Also reaches the next stop",
   "trip.legend.other": "Other night trains from here",
   "caveat.expected": "{n} of {m} night trains are a guess: the {cur} timetable repeated, because the {next} timetable is not in the open data yet.",
@@ -320,5 +320,8 @@
   "sales.notOpen.rolling": "Sales with {operator} open on {date}.",
   "sales.notOpen.rollingApprox": "Sales with {operator} open around {date}.",
   "sales.maybe": "{operator}'s next sales period should have opened by now. Check with {operator} whether this date can be booked.",
-  "sales.checked": "checked {date}"
+  "sales.checked": "checked {date}",
+  "trip.smallShow": "＋ Also show smaller stations ({n})",
+  "trip.smallHide": "Hide smaller stations",
+  "trip.legend.smallN": "Smaller stations ({n})"
 }

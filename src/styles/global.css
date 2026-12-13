@@ -169,6 +169,7 @@ button.btn.secondary { border: 1px solid var(--line); }
 .lbl.k-hub { font-weight: 600; color: #3A4048; }
 .lbl.k-main { font-weight: 550; }
 .lbl.k-stop { font-weight: 700; font-size: 13px; color: var(--accent); }
+.lbl.k-bg { font-size: 11px; color: #A3A8AE; font-weight: 500; }
 .lbl.k-minor { font-size: 11px; color: var(--muted); }
 .pin-num {
   position: absolute; left: 0; top: 0; width: 18px; height: 18px; line-height: 18px; text-align: center;
@@ -185,12 +186,12 @@ button.btn.secondary { border: 1px solid var(--line); }
 /* ---------- trip ---------- */
 .trip-head { display: flex; justify-content: space-between; align-items: baseline; }
 .trip { list-style: none; padding: 0; margin: 10px 0 0; }
-.stop { border-left: 3px solid var(--accent); padding: 0 0 6px 14px; margin-left: 10px; position: relative; }
+.stop { border-left: 3px solid var(--leg, var(--accent)); padding: 0 0 6px 14px; margin-left: 10px; position: relative; }
 .stop:last-child { border-left-color: transparent; }
 .stop.swapping { background: #F2F6FA; border-radius: 0 8px 8px 0; }
 .stop-head { display: flex; align-items: center; gap: 8px; margin-left: -27px; }
 .stop-head .num {
-  width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 2.5px solid var(--accent); color: var(--accent);
+  width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 2.5px solid var(--leg-in, var(--accent)); color: var(--leg-in, var(--accent));
   font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex: none;
 }
 .stop-head .name { font-weight: 650; font-size: 16px; }
@@ -353,5 +354,5 @@ button.btn.secondary { border: 1px solid var(--line); }
 
 /* trip builder: next-stop groups and the day-journey switch */
 .next-box h4.grp { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 16px 0 2px; font-weight: 600; }
-.next-box .daytog { margin-top: 14px; width: 100%; padding: 10px 12px; border: 1px dashed var(--line); border-radius: var(--radius); background: #fff; color: var(--accent); font: inherit; font-size: 14px; cursor: pointer; text-align: left; }
-.next-box .daytog[aria-pressed="true"] { border-style: solid; background: #F3F5F7; }
+.daytog { margin-top: 14px; width: 100%; padding: 10px 12px; border: 1px dashed var(--line); border-radius: var(--radius); background: #fff; color: var(--accent); font: inherit; font-size: 14px; cursor: pointer; text-align: left; }
+.daytog[aria-pressed="true"] { border-style: solid; background: #F3F5F7; }

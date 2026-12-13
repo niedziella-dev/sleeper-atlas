@@ -99,7 +99,7 @@
   "trip.cancel": "Annullér",
   "trip.clear": "Start forfra",
   "trip.legend.leg": "Din rejse",
-  "trip.legend.next": "Muligt næste stop",
+  "trip.legend.next": "Mulige næste stop (stiplet = med dagtog)",
   "trip.legend.fits": "Når også videre til næste stop",
   "trip.legend.other": "Andre nattog herfra",
   "caveat.expected": "{n} af {m} nattog er et gæt: køreplanen for {cur} gentaget, fordi køreplanen for {next} ikke er i de åbne data endnu.",
@@ -320,5 +320,8 @@
   "sales.notOpen.rolling": "Salget hos {operator} åbner {date}.",
   "sales.notOpen.rollingApprox": "Salget hos {operator} åbner omkring {date}.",
   "sales.maybe": "{operator}s næste salgsperiode skulle være åbnet nu. Tjek hos {operator}, om denne dato kan bookes.",
-  "sales.checked": "tjekket {date}"
+  "sales.checked": "tjekket {date}",
+  "trip.smallShow": "＋ Vis også mindre stationer ({n})",
+  "trip.smallHide": "Skjul mindre stationer",
+  "trip.legend.smallN": "Mindre stationer ({n})"
 }

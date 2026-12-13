@@ -1,0 +1,10 @@
+{
+  "_comment": "Small night-train stops that are travel destinations in their own right (ski resorts and the like). They always count as main cities on the map, like the hubs and the first/last stops of night trains; every other intermediate stop is shown only when 'smaller stations' is turned on. Add a city id from public/data/cities.json with the source that names it as a destination.",
+  "destinations": [
+    { "id": "st-anton-am-arlberg-at", "why": "ski", "source": "https://www.vayaresorts.com/en/news/with-the-nightjet-to-the-snow/", "checked": "2026-12-13" },
+    { "id": "zell-am-see-at", "why": "ski", "source": "https://boka.snalltaget.se/en/train-to-austria-winter", "checked": "2026-12-13" },
+    { "id": "kitzbuhel-at", "why": "ski", "source": "https://boka.snalltaget.se/en/train-to-austria-winter", "checked": "2026-12-13" },
+    { "id": "jenbach-at", "why": "ski (Zillertal)", "source": "https://boka.snalltaget.se/en/train-to-austria-winter", "checked": "2026-12-13" },
+    { "id": "bad-gastein-at", "why": "ski", "source": "https://boka.snalltaget.se/en/train-to-austria-winter", "checked": "2026-12-13" }
+  ]
+}
