@@ -2381,7 +2381,8 @@ const periodText = (leg: DayLeg) =>
 // Warning shown wherever the site shows a guess: the old timetable repeated into a year the data does not have yet
 function guessWarn() {
   const tt = meta.timetable;
-  const text = tt && tt.nextFrom ? t('guess.warn', { ...ttVars(), n: tt.active - tt.publishedNext, m: tt.active }) : t('route.dataWarn');
+  const key = tt && tt.nextFrom && isoOf(new Date()) >= tt.nextFrom ? 'guess.warn.after' : 'guess.warn';
+  const text = tt && tt.nextFrom ? t(key, { ...ttVars(), n: tt.active - tt.publishedNext, m: tt.active }) : t('route.dataWarn');
   return `<div class="warn">${esc(text)} <a href="?view=status" class="to-status">${esc(t('status.link'))}</a></div>`;
 }
 function wireStatusLinks() {

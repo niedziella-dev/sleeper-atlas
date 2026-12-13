@@ -212,6 +212,7 @@
   "plan.askHome": "Hvor starter du? Skriv din by",
   "guess.short": "Gæt",
   "guess.warn": "Køreplanen for {next} starter {from}. {n} af {m} nattog har den ikke i de åbne data endnu, så siden gætter: den gentager køreplanen for {cur} på de samme ugedage. Tog og dage markeret \"Gæt\" skal tjekkes hos udbyderen.",
+  "guess.warn.after": "Køreplanen for {next} startede {from}. {n} af {m} nattog har den ikke i de åbne data endnu, så siden gætter: den gentager køreplanen for {cur} på de samme ugedage. Tog og dage markeret \"Gæt\" skal tjekkes hos udbyderen.",
   "guess.dayLeg": "Tiderne er tjekket for {period}. Din rejsedag ligger uden for den periode, så tiderne er et gæt ud fra en anden køreplan.",
   "caveat.dayGuess": "Dagtoget {from}–{to} er et gæt på din rejsedag: tiderne er tjekket for {period}.",
   "status.link": "Driftsinfo",

@@ -212,6 +212,7 @@
   "plan.askHome": "Where do you start? Type your city",
   "guess.short": "Guess",
   "guess.warn": "The {next} timetable starts {from}. {n} of {m} night trains do not have it in the open data yet, so the site guesses: it repeats the {cur} timetable on the same weekdays. Trains and days marked \"Guess\" must be checked with the operator.",
+  "guess.warn.after": "The {next} timetable started {from}. {n} of {m} night trains do not have it in the open data yet, so the site guesses: it repeats the {cur} timetable on the same weekdays. Trains and days marked \"Guess\" must be checked with the operator.",
   "guess.dayLeg": "Times checked for {period}. Your travel day is outside that period, so the times are a guess from another timetable.",
   "caveat.dayGuess": "The day train {from}–{to} is a guess on your travel day: its times were checked for {period}.",
   "status.link": "Service status",

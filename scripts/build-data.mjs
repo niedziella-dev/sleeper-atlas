@@ -181,7 +181,7 @@ const arriveFiles = new Map(); // id -> arrivals[] (same shape as departures, on
 const tripsOut = {};
 const skipped = [];
 // For the service status page: how much of the window is a guess, and which trains are suspended
-const guessInfo = { trips: 0, undated: 0, active: 0, firstGuess: null, publishedNext: 0 };
+const guessInfo = { trips: 0, undated: 0, active: 0, firstGuess: null, publishedCurrent: 0, publishedNext: 0 };
 const suspendedOut = [];
 // Per country (ONTD stop_country): how far the published night-train timetable reaches, and from when the site guesses
 const countryInfo = new Map(); // code -> { trips, officialTo, guessFrom }
@@ -283,6 +283,7 @@ for (const trip of Object.values(trips)) {
     const ds = iso(addDays(startDate, e - 2));
     if (!guessInfo.firstGuess || ds < guessInfo.firstGuess) guessInfo.firstGuess = ds;
   }
+  if (svc.to && svc.to >= TIMETABLE_YEARS[CURRENT_YEAR]?.[0]) guessInfo.publishedCurrent++;
   if (svc.to && svc.to >= NEXT_FROM) guessInfo.publishedNext++;
   {
     const lastR = cal.lastIndexOf('R');
@@ -436,6 +437,7 @@ await writeFile(
 );
 await writeFile(path.join(OUT, 'trips.json'), JSON.stringify(tripsOut));
 await writeFile(path.join(OUT, 'agencies.json'), JSON.stringify(agOut));
+const FOCUS_YEAR = guessInfo.publishedCurrent < guessInfo.active - guessInfo.undated ? CURRENT_YEAR : NEXT_YEAR; // undated trips never get a year
 await writeFile(
   path.join(OUT, 'meta.json'),
   JSON.stringify({
@@ -444,14 +446,17 @@ await writeFile(
     days: DAYS,
     timetableYears: TIMETABLE_YEARS,
     // service status: timetable change and how much of the window repeats an old timetable (status E)
+    // "next" = the timetable year the site watches for. Right after the December change the open data
+    // usually still lacks the year that has just started, so until every train has it, that year stays
+    // "next" (and the year before it "current"); only then does the page move on to the following year.
     timetable: {
-      current: CURRENT_YEAR,
-      next: NEXT_YEAR,
-      currentTo: TIMETABLE_YEARS[CURRENT_YEAR]?.[1] ?? null,
-      nextFrom: TIMETABLE_YEARS[NEXT_YEAR]?.[0] ?? null,
-      nextTo: TIMETABLE_YEARS[NEXT_YEAR]?.[1] ?? null,
+      current: FOCUS_YEAR - 1,
+      next: FOCUS_YEAR,
+      currentTo: TIMETABLE_YEARS[FOCUS_YEAR - 1]?.[1] ?? null,
+      nextFrom: TIMETABLE_YEARS[FOCUS_YEAR]?.[0] ?? null,
+      nextTo: TIMETABLE_YEARS[FOCUS_YEAR]?.[1] ?? null,
       active: guessInfo.active,
-      publishedNext: guessInfo.publishedNext,
+      publishedNext: FOCUS_YEAR === CURRENT_YEAR ? guessInfo.publishedCurrent : guessInfo.publishedNext,
       guessing: guessInfo.trips, // trips whose old timetable (or last season) is repeated somewhere in the window
       undated: guessInfo.undated, // trips with no validity period in the data at all
       firstGuess: guessInfo.firstGuess,
