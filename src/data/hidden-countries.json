@@ -1,0 +1,10 @@
+{
+  "_comment": "Countries the site leaves out completely. scripts/build-data.mjs drops every night train with a stop in one of these countries, so neither the train nor the country's cities reach the map, search, journey builder or service page; day trains can then not reach those cities either. Codes = ONTD stop_country. Remove a country here to show it again. Decided by Søren 13/12-2026 for Ukraine (war; Udenrigsministeriet advises against all travel to all of Ukraine, travel advice updated 1/5-2026).",
+  "countries": {
+    "UA": {
+      "reason": "War. Udenrigsministeriet advises against all travel to all of Ukraine.",
+      "source": "https://um.dk/rejse-og-ophold/rejse-til-udlandet/rejsevejledninger/ukraine/",
+      "decided": "2026-12-13"
+    }
+  }
+}
