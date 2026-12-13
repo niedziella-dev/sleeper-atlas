@@ -53,6 +53,7 @@ feed_publisher_name,feed_publisher_url,feed_lang,feed_start_date,feed_end_date,f
 == de-delfi.zip
 "feed_publisher_name","feed_publisher_url","feed_lang","feed_start_date","feed_end_date","feed_version","feed_contact_email","feed_contact_url"
 "DELFI e.V.","https://www.delfi.de","de",20261128,20270331,"2026-12-12T16:20:50","Delfi-Fahrplandaten@rms-consult.de","https://www.delfi.de"
+== eu-es.zip
 == hu-mav-jbb.zip
 == it-trenitalia.zip
 feed_publisher_name,feed_publisher_url,feed_lang,feed_start_date,feed_end_date,feed_version,feed_license_url,feed_contact_url,feed_contact_email

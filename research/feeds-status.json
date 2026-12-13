@@ -1,5 +1,5 @@
 {
- "built": "2026-12-13T10:29:52.234Z",
+ "built": "2026-12-13T10:39:26.989Z",
  "start": "2026-12-13",
  "feeds": [
   {
@@ -223,7 +223,7 @@
    "matchedStops": 239,
    "legs": 179,
    "cities": 45,
-   "seconds": 4
+   "seconds": 3
   },
   {
    "id": "fi-digitraffic",
@@ -235,7 +235,7 @@
    "attribution": "Fintraffic / digitraffic.fi",
    "ok": true,
    "url": "https://rata.digitraffic.fi/api/v1/trains/gtfs-passenger-stops.zip",
-   "fetched": "2026-12-13T10:30:05.426Z",
+   "fetched": "2026-12-13T10:39:39.157Z",
    "lastModified": null,
    "stale": false,
    "errors": [],
@@ -317,7 +317,7 @@
    "matchedStops": 92,
    "legs": 39,
    "cities": 12,
-   "seconds": 4
+   "seconds": 5
   },
   {
    "id": "no-vy",
@@ -748,7 +748,7 @@
    "matchedStops": 872,
    "legs": 172,
    "cities": 23,
-   "seconds": 18
+   "seconds": 15
   },
   {
    "id": "be-sncb",
@@ -842,7 +842,7 @@
    "matchedStops": 106,
    "legs": 16,
    "cities": 6,
-   "seconds": 4
+   "seconds": 3
   },
   {
    "id": "hr-hzpp",
@@ -1075,7 +1075,7 @@
    "attribution": "Železnice Slovenskej republiky",
    "ok": true,
    "url": "https://data.slovensko.sk/download?id=9f1751af-dd3d-4720-b558-12f15248ca3d",
-   "fetched": "2026-12-13T10:30:36.081Z",
+   "fetched": "2026-12-13T10:40:04.739Z",
    "lastModified": null,
    "stale": false,
    "errors": [],
@@ -1187,7 +1187,7 @@
    "attribution": "NAP / DRSI, GTFS copy by derp.si",
    "ok": true,
    "url": "https://gitlab.com/api/v4/projects/derp-si%2Fgtfs-generators/packages/generic/IJPP/latest/ijpp_intl_gtfs.zip",
-   "fetched": "2026-12-13T10:30:37.000Z",
+   "fetched": "2026-12-13T10:40:05.280Z",
    "lastModified": "Sun, 13 Dec 2026 09:50:38 GMT",
    "stale": false,
    "errors": [],
@@ -1447,7 +1447,7 @@
    "matchedStops": 613,
    "legs": 554,
    "cities": 74,
-   "seconds": 4
+   "seconds": 3
   },
   {
    "id": "bg-bdz",
@@ -1890,7 +1890,7 @@
    "matchedStops": 2647,
    "legs": 83,
    "cities": 21,
-   "seconds": 133
+   "seconds": 105
   },
   {
    "id": "de-fv",
@@ -2068,7 +2068,7 @@
    "matchedStops": 974,
    "legs": 863,
    "cities": 128,
-   "seconds": 4
+   "seconds": 3
   },
   {
    "id": "se-trafiklab",
@@ -2323,7 +2323,7 @@
    "matchedStops": 1965,
    "legs": 263,
    "cities": 33,
-   "seconds": 13
+   "seconds": 11
   }
  ]
 }

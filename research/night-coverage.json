@@ -849,6 +849,44 @@
     "Eurostar"
    ],
    "matches": {},
+   "debug": {
+    "trips": 9885,
+    "sample": [
+     {
+      "trip_id": "9002-0102",
+      "trip_short_name": "9002",
+      "trip_headsign": "Paris-Nord",
+      "route_id": "GBSPX-FRPNO",
+      "service_id": "9002-0102",
+      "route": "GBSPX -> FRPNO",
+      "route_long": "St-Pancras-International -> Paris-Nord",
+      "type": "2",
+      "agency": "Eurostar"
+     },
+     {
+      "trip_id": "9002-0109",
+      "trip_short_name": "9002",
+      "trip_headsign": "Paris-Nord",
+      "route_id": "GBSPX-FRPNO",
+      "service_id": "9002-0109",
+      "route": "GBSPX -> FRPNO",
+      "route_long": "St-Pancras-International -> Paris-Nord",
+      "type": "2",
+      "agency": "Eurostar"
+     },
+     {
+      "trip_id": "9002-0116",
+      "trip_short_name": "9002",
+      "trip_headsign": "Paris-Nord",
+      "route_id": "GBSPX-FRPNO",
+      "service_id": "9002-0116",
+      "route": "GBSPX -> FRPNO",
+      "route_long": "St-Pancras-International -> Paris-Nord",
+      "type": "2",
+      "agency": "Eurostar"
+     }
+    ]
+   },
    "n": 0,
    "n2027": 0
   },
@@ -897,26 +935,6 @@
      "medDiffMin": 0,
      "ontdStops": 8
     },
-    "VR IC 266 (T)": {
-     "trips": 1,
-     "matched": 6,
-     "sample": {
-      "trip_id": "266_20271211",
-      "short": "PYO 266",
-      "headsign": "Helsinki",
-      "route": "PYO 266",
-      "agency": "VR",
-      "first": "Rovaniemi",
-      "last": "Helsinki"
-     },
-     "lastAny": "2027-12-11",
-     "n2027": 363,
-     "first2027": "2026-12-13",
-     "last2027": "2027-12-11",
-     "maxDiffMin": 2,
-     "medDiffMin": 0,
-     "ontdStops": 8
-    },
     "VR IC 266 (H)": {
      "trips": 1,
      "matched": 9,
@@ -936,6 +954,26 @@
      "maxDiffMin": 3,
      "medDiffMin": 0,
      "ontdStops": 9
+    },
+    "VR IC 266 (T)": {
+     "trips": 1,
+     "matched": 6,
+     "sample": {
+      "trip_id": "266_20271211",
+      "short": "PYO 266",
+      "headsign": "Helsinki",
+      "route": "PYO 266",
+      "agency": "VR",
+      "first": "Rovaniemi",
+      "last": "Helsinki"
+     },
+     "lastAny": "2027-12-11",
+     "n2027": 363,
+     "first2027": "2026-12-13",
+     "last2027": "2027-12-11",
+     "maxDiffMin": 2,
+     "medDiffMin": 0,
+     "ontdStops": 8
     },
     "VR IC 267": {
      "trips": 3,
@@ -2175,26 +2213,6 @@
      "medDiffMin": 60,
      "ontdStops": 7
     },
-    "PKP IC 82170": {
-     "trips": 5,
-     "matched": 6,
-     "sample": {
-      "trip_id": "PLK_IC_2026_516471911",
-      "short": "82170/1 Uznam",
-      "headsign": "Chełm",
-      "route": "IC",
-      "agency": "PKP Intercity",
-      "first": "Świnoujście",
-      "last": "Chełm"
-     },
-     "lastAny": "2027-01-12",
-     "n2027": 31,
-     "first2027": "2026-12-13",
-     "last2027": "2027-01-12",
-     "maxDiffMin": 38,
-     "medDiffMin": 20,
-     "ontdStops": 6
-    },
     "PKP IC 82170 / EC 431": {
      "trips": 19,
      "matched": 9,
@@ -2214,6 +2232,26 @@
      "maxDiffMin": 35,
      "medDiffMin": 11,
      "ontdStops": 12
+    },
+    "PKP IC 82170": {
+     "trips": 5,
+     "matched": 6,
+     "sample": {
+      "trip_id": "PLK_IC_2026_516471911",
+      "short": "82170/1 Uznam",
+      "headsign": "Chełm",
+      "route": "IC",
+      "agency": "PKP Intercity",
+      "first": "Świnoujście",
+      "last": "Chełm"
+     },
+     "lastAny": "2027-01-12",
+     "n2027": 31,
+     "first2027": "2026-12-13",
+     "last2027": "2027-01-12",
+     "maxDiffMin": 38,
+     "medDiffMin": 20,
+     "ontdStops": 6
     },
     "PKP IC 16170": {
      "trips": 2,
@@ -3428,6 +3466,451 @@
     "Haparanda Stadstrafik"
    ],
    "matches": {},
+   "debug": {
+    "trips": 469927,
+    "sample": [
+     {
+      "trip_id": "14010000733589287",
+      "trip_short_name": "",
+      "trip_headsign": "",
+      "route_id": "9011001000100000",
+      "service_id": "1",
+      "route": "1",
+      "route_long": "",
+      "type": "700",
+      "agency": "AB Storstockholms Lokaltrafik"
+     },
+     {
+      "trip_id": "14010000733589589",
+      "trip_short_name": "",
+      "trip_headsign": "",
+      "route_id": "9011001000100000",
+      "service_id": "1",
+      "route": "1",
+      "route_long": "",
+      "type": "700",
+      "agency": "AB Storstockholms Lokaltrafik"
+     },
+     {
+      "trip_id": "14010000733589674",
+      "trip_short_name": "",
+      "trip_headsign": "",
+      "route_id": "9011001000100000",
+      "service_id": "1",
+      "route": "1",
+      "route_long": "",
+      "type": "700",
+      "agency": "AB Storstockholms Lokaltrafik"
+     },
+     {
+      "trip_id": "14010000702565713",
+      "trip_short_name": "",
+      "trip_headsign": "",
+      "route_id": "9011001001000000",
+      "service_id": "2",
+      "route": "10",
+      "route_long": "Blå linjen",
+      "type": "401",
+      "agency": "AB Storstockholms Lokaltrafik"
+     },
+     {
+      "trip_id": "14010000702569018",
+      "trip_short_name": "",
+      "trip_headsign": "",
+      "route_id": "9011001001000000",
+      "service_id": "55",
+      "route": "10",
+      "route_long": "Blå linjen",
+      "type": "401",
+      "agency": "AB Storstockholms Lokaltrafik"
+     },
+     {
+      "trip_id": "14010000702569130",
+      "trip_short_name": "",
+      "trip_headsign": "",
+      "route_id": "9011001001000000",
+      "service_id": "55",
+      "route": "10",
+      "route_long": "Blå linjen",
+      "type": "401",
+      "agency": "AB Storstockholms Lokaltrafik"
+     },
+     {
+      "trip_id": "14010000702569603",
+      "trip_short_name": "",
+      "trip_headsign": "",
+      "route_id": "9011001001000000",
+      "service_id": "55",
+      "route": "10",
+      "route_long": "Blå linjen",
+      "type": "401",
+      "agency": "AB Storstockholms Lokaltrafik"
+     },
+     {
+      "trip_id": "14010000702569783",
+      "trip_short_name": "",
+      "trip_headsign": "",
+      "route_id": "9011001001000000",
+      "service_id": "55",
+      "route": "10",
+      "route_long": "Blå linjen",
+      "type": "401",
+      "agency": "AB Storstockholms Lokaltrafik"
+     },
+     {
+      "trip_id": "14010000702570593",
+      "trip_short_name": "",
+      "trip_headsign": "",
+      "route_id": "9011001001000000",
+      "service_id": "55",
+      "route": "10",
+      "route_long": "Blå linjen",
+      "type": "401",
+      "agency": "AB Storstockholms Lokaltrafik"
+     },
+     {
+      "trip_id": "14010000702571043",
+      "trip_short_name": "",
+      "trip_headsign": "",
+      "route_id": "9011001001000000",
+      "service_id": "55",
+      "route": "10",
+      "route_long": "Blå linjen",
+      "type": "401",
+      "agency": "AB Storstockholms Lokaltrafik"
+     },
+     {
+      "trip_id": "14010000702571403",
+      "trip_short_name": "",
+      "trip_headsign": "",
+      "route_id": "9011001001000000",
+      "service_id": "55",
+      "route": "10",
+      "route_long": "Blå linjen",
+      "type": "401",
+      "agency": "AB Storstockholms Lokaltrafik"
+     },
+     {
+      "trip_id": "14010000702572005",
+      "trip_short_name": "",
+      "trip_headsign": "",
+      "route_id": "9011001001000000",
+      "service_id": "55",
+      "route": "10",
+      "route_long": "Blå linjen",
+      "type": "401",
+      "agency": "AB Storstockholms Lokaltrafik"
+     },
+     {
+      "trip_id": "14010000702572502",
+      "trip_short_name": "",
+      "trip_headsign": "",
+      "route_id": "9011001001000000",
+      "service_id": "55",
+      "route": "10",
+      "route_long": "Blå linjen",
+      "type": "401",
+      "agency": "AB Storstockholms Lokaltrafik"
+     },
+     {
+      "trip_id": "14010000702572846",
+      "trip_short_name": "",
+      "trip_headsign": "",
+      "route_id": "9011001001000000",
+      "service_id": "55",
+      "route": "10",
+      "route_long": "Blå linjen",
+      "type": "401",
+      "agency": "AB Storstockholms Lokaltrafik"
+     },
+     {
+      "trip_id": "14010000702573190",
+      "trip_short_name": "",
+      "trip_headsign": "",
+      "route_id": "9011001001000000",
+      "service_id": "55",
+      "route": "10",
+      "route_long": "Blå linjen",
+      "type": "401",
+      "agency": "AB Storstockholms Lokaltrafik"
+     },
+     {
+      "trip_id": "14010000702573276",
+      "trip_short_name": "",
+      "trip_headsign": "",
+      "route_id": "9011001001000000",
+      "service_id": "55",
+      "route": "10",
+      "route_long": "Blå linjen",
+      "type": "401",
+      "agency": "AB Storstockholms Lokaltrafik"
+     },
+     {
+      "trip_id": "14010000702573362",
+      "trip_short_name": "",
+      "trip_headsign": "",
+      "route_id": "9011001001000000",
+      "service_id": "55",
+      "route": "10",
+      "route_long": "Blå linjen",
+      "type": "401",
+      "agency": "AB Storstockholms Lokaltrafik"
+     },
+     {
+      "trip_id": "14010000702573448",
+      "trip_short_name": "",
+      "trip_headsign": "",
+      "route_id": "9011001001000000",
+      "service_id": "55",
+      "route": "10",
+      "route_long": "Blå linjen",
+      "type": "401",
+      "agency": "AB Storstockholms Lokaltrafik"
+     },
+     {
+      "trip_id": "14010000702573706",
+      "trip_short_name": "",
+      "trip_headsign": "",
+      "route_id": "9011001001000000",
+      "service_id": "55",
+      "route": "10",
+      "route_long": "Blå linjen",
+      "type": "401",
+      "agency": "AB Storstockholms Lokaltrafik"
+     },
+     {
+      "trip_id": "14010000702574394",
+      "trip_short_name": "",
+      "trip_headsign": "",
+      "route_id": "9011001001000000",
+      "service_id": "55",
+      "route": "10",
+      "route_long": "Blå linjen",
+      "type": "401",
+      "agency": "AB Storstockholms Lokaltrafik"
+     },
+     {
+      "trip_id": "14010000702574590",
+      "trip_short_name": "",
+      "trip_headsign": "",
+      "route_id": "9011001001000000",
+      "service_id": "55",
+      "route": "10",
+      "route_long": "Blå linjen",
+      "type": "401",
+      "agency": "AB Storstockholms Lokaltrafik"
+     },
+     {
+      "trip_id": "14010000702574702",
+      "trip_short_name": "",
+      "trip_headsign": "",
+      "route_id": "9011001001000000",
+      "service_id": "55",
+      "route": "10",
+      "route_long": "Blå linjen",
+      "type": "401",
+      "agency": "AB Storstockholms Lokaltrafik"
+     },
+     {
+      "trip_id": "14010000702575691",
+      "trip_short_name": "",
+      "trip_headsign": "",
+      "route_id": "9011001001000000",
+      "service_id": "55",
+      "route": "10",
+      "route_long": "Blå linjen",
+      "type": "401",
+      "agency": "AB Storstockholms Lokaltrafik"
+     },
+     {
+      "trip_id": "14010000702575781",
+      "trip_short_name": "",
+      "trip_headsign": "",
+      "route_id": "9011001001000000",
+      "service_id": "55",
+      "route": "10",
+      "route_long": "Blå linjen",
+      "type": "401",
+      "agency": "AB Storstockholms Lokaltrafik"
+     },
+     {
+      "trip_id": "14010000702575871",
+      "trip_short_name": "",
+      "trip_headsign": "",
+      "route_id": "9011001001000000",
+      "service_id": "55",
+      "route": "10",
+      "route_long": "Blå linjen",
+      "type": "401",
+      "agency": "AB Storstockholms Lokaltrafik"
+     },
+     {
+      "trip_id": "14010000702576411",
+      "trip_short_name": "",
+      "trip_headsign": "",
+      "route_id": "9011001001000000",
+      "service_id": "55",
+      "route": "10",
+      "route_long": "Blå linjen",
+      "type": "401",
+      "agency": "AB Storstockholms Lokaltrafik"
+     },
+     {
+      "trip_id": "14010000702576771",
+      "trip_short_name": "",
+      "trip_headsign": "",
+      "route_id": "9011001001000000",
+      "service_id": "55",
+      "route": "10",
+      "route_long": "Blå linjen",
+      "type": "401",
+      "agency": "AB Storstockholms Lokaltrafik"
+     },
+     {
+      "trip_id": "14010000702576861",
+      "trip_short_name": "",
+      "trip_headsign": "",
+      "route_id": "9011001001000000",
+      "service_id": "55",
+      "route": "10",
+      "route_long": "Blå linjen",
+      "type": "401",
+      "agency": "AB Storstockholms Lokaltrafik"
+     },
+     {
+      "trip_id": "14010000702576951",
+      "trip_short_name": "",
+      "trip_headsign": "",
+      "route_id": "9011001001000000",
+      "service_id": "55",
+      "route": "10",
+      "route_long": "Blå linjen",
+      "type": "401",
+      "agency": "AB Storstockholms Lokaltrafik"
+     },
+     {
+      "trip_id": "14010000702577378",
+      "trip_short_name": "",
+      "trip_headsign": "",
+      "route_id": "9011001001000000",
+      "service_id": "55",
+      "route": "10",
+      "route_long": "Blå linjen",
+      "type": "401",
+      "agency": "AB Storstockholms Lokaltrafik"
+     },
+     {
+      "trip_id": "14010000702577966",
+      "trip_short_name": "",
+      "trip_headsign": "",
+      "route_id": "9011001001000000",
+      "service_id": "55",
+      "route": "10",
+      "route_long": "Blå linjen",
+      "type": "401",
+      "agency": "AB Storstockholms Lokaltrafik"
+     },
+     {
+      "trip_id": "14010000702578396",
+      "trip_short_name": "",
+      "trip_headsign": "",
+      "route_id": "9011001001000000",
+      "service_id": "56",
+      "route": "10",
+      "route_long": "Blå linjen",
+      "type": "401",
+      "agency": "AB Storstockholms Lokaltrafik"
+     },
+     {
+      "trip_id": "14010000702569693",
+      "trip_short_name": "",
+      "trip_headsign": "",
+      "route_id": "9011001001000000",
+      "service_id": "55",
+      "route": "10",
+      "route_long": "Blå linjen",
+      "type": "401",
+      "agency": "AB Storstockholms Lokaltrafik"
+     },
+     {
+      "trip_id": "14010000702570233",
+      "trip_short_name": "",
+      "trip_headsign": "",
+      "route_id": "9011001001000000",
+      "service_id": "55",
+      "route": "10",
+      "route_long": "Blå linjen",
+      "type": "401",
+      "agency": "AB Storstockholms Lokaltrafik"
+     },
+     {
+      "trip_id": "14010000702570323",
+      "trip_short_name": "",
+      "trip_headsign": "",
+      "route_id": "9011001001000000",
+      "service_id": "55",
+      "route": "10",
+      "route_long": "Blå linjen",
+      "type": "401",
+      "agency": "AB Storstockholms Lokaltrafik"
+     },
+     {
+      "trip_id": "14010000702571582",
+      "trip_short_name": "",
+      "trip_headsign": "",
+      "route_id": "9011001001000000",
+      "service_id": "55",
+      "route": "10",
+      "route_long": "Blå linjen",
+      "type": "401",
+      "agency": "AB Storstockholms Lokaltrafik"
+     },
+     {
+      "trip_id": "14010000702571851",
+      "trip_short_name": "",
+      "trip_headsign": "",
+      "route_id": "9011001001000000",
+      "service_id": "55",
+      "route": "10",
+      "route_long": "Blå linjen",
+      "type": "401",
+      "agency": "AB Storstockholms Lokaltrafik"
+     },
+     {
+      "trip_id": "14010000702572158",
+      "trip_short_name": "",
+      "trip_headsign": "",
+      "route_id": "9011001001000000",
+      "service_id": "55",
+      "route": "10",
+      "route_long": "Blå linjen",
+      "type": "401",
+      "agency": "AB Storstockholms Lokaltrafik"
+     },
+     {
+      "trip_id": "14010000702572674",
+      "trip_short_name": "",
+      "trip_headsign": "",
+      "route_id": "9011001001000000",
+      "service_id": "55",
+      "route": "10",
+      "route_long": "Blå linjen",
+      "type": "401",
+      "agency": "AB Storstockholms Lokaltrafik"
+     },
+     {
+      "trip_id": "14010000702572760",
+      "trip_short_name": "",
+      "trip_headsign": "",
+      "route_id": "9011001001000000",
+      "service_id": "55",
+      "route": "10",
+      "route_long": "Blå linjen",
+      "type": "401",
+      "agency": "AB Storstockholms Lokaltrafik"
+     }
+    ]
+   },
    "n": 0,
    "n2027": 0
   },
@@ -3577,26 +4060,6 @@
     "Železničná spoločnosť Slovensko, a.s."
    ],
    "matches": {
-    "ČD EN 442": {
-     "trips": 2,
-     "matched": 16,
-     "sample": {
-      "trip_id": "126",
-      "short": "442",
-      "headsign": "Praha-Michle autovlak",
-      "route": "EN 442",
-      "agency": "Železničná spoločnosť Slovensko, a.s.",
-      "first": "Humenné",
-      "last": "Praha-Michle autovlak"
-     },
-     "lastAny": "2027-12-10",
-     "n2027": 361,
-     "first2027": "2026-12-13",
-     "last2027": "2027-12-10",
-     "maxDiffMin": 19,
-     "medDiffMin": 2,
-     "ontdStops": 17
-    },
     "PKP/ČD IC 407 / EN 442": {
      "trips": 2,
      "matched": 3,
@@ -3616,6 +4079,26 @@
      "maxDiffMin": 18,
      "medDiffMin": 13,
      "ontdStops": 9
+    },
+    "ČD EN 442": {
+     "trips": 2,
+     "matched": 16,
+     "sample": {
+      "trip_id": "126",
+      "short": "442",
+      "headsign": "Praha-Michle autovlak",
+      "route": "EN 442",
+      "agency": "Železničná spoločnosť Slovensko, a.s.",
+      "first": "Humenné",
+      "last": "Praha-Michle autovlak"
+     },
+     "lastAny": "2027-12-10",
+     "n2027": 361,
+     "first2027": "2026-12-13",
+     "last2027": "2027-12-10",
+     "maxDiffMin": 19,
+     "medDiffMin": 2,
+     "ontdStops": 17
     },
     "PKP/ČD IC 417/EN 442": {
      "trips": 2,
@@ -3848,26 +4331,6 @@
     "Železničná spoločnosť Slovensko, a.s."
    ],
    "matches": {
-    "ČD EN 442": {
-     "trips": 7,
-     "matched": 4,
-     "sample": {
-      "trip_id": "czptt:trip:Pa%3A0054%3A--KADR062976%3A01%3A2027:2",
-      "short": "EN 442",
-      "headsign": "Praha-Michle autovlak",
-      "route": "EN 442",
-      "agency": "České dráhy, a.s.",
-      "first": "Bohumín",
-      "last": "Praha-Michle autovlak"
-     },
-     "lastAny": "2026-12-20",
-     "n2027": 8,
-     "first2027": "2026-12-13",
-     "last2027": "2026-12-20",
-     "maxDiffMin": 11,
-     "medDiffMin": 0,
-     "ontdStops": 17
-    },
     "PKP/ČD IC 407 / EN 442": {
      "trips": 7,
      "matched": 3,
@@ -3887,6 +4350,26 @@
      "maxDiffMin": 25,
      "medDiffMin": 2,
      "ontdStops": 9
+    },
+    "ČD EN 442": {
+     "trips": 7,
+     "matched": 4,
+     "sample": {
+      "trip_id": "czptt:trip:Pa%3A0054%3A--KADR062976%3A01%3A2027:2",
+      "short": "EN 442",
+      "headsign": "Praha-Michle autovlak",
+      "route": "EN 442",
+      "agency": "České dráhy, a.s.",
+      "first": "Bohumín",
+      "last": "Praha-Michle autovlak"
+     },
+     "lastAny": "2026-12-20",
+     "n2027": 8,
+     "first2027": "2026-12-13",
+     "last2027": "2026-12-20",
+     "maxDiffMin": 11,
+     "medDiffMin": 0,
+     "ontdStops": 17
     },
     "PKP/ČD IC 417/EN 442": {
      "trips": 7,
@@ -5146,26 +5629,6 @@
      "medDiffMin": 28,
      "ontdStops": 9
     },
-    "PKP IC 82170": {
-     "trips": 10,
-     "matched": 6,
-     "sample": {
-      "trip_id": "3522528748",
-      "short": "082170",
-      "headsign": "Chelm",
-      "route": "IC",
-      "agency": "PKP Intercity",
-      "first": "Swinoujscie",
-      "last": "Chelm"
-     },
-     "lastAny": "2027-03-31",
-     "n2027": 109,
-     "first2027": "2026-12-13",
-     "last2027": "2027-03-31",
-     "maxDiffMin": 40,
-     "medDiffMin": 14,
-     "ontdStops": 6
-    },
     "PKP IC 82170 / EC 431": {
      "trips": 29,
      "matched": 9,
@@ -5185,6 +5648,26 @@
      "maxDiffMin": 62,
      "medDiffMin": 11,
      "ontdStops": 12
+    },
+    "PKP IC 82170": {
+     "trips": 10,
+     "matched": 6,
+     "sample": {
+      "trip_id": "3522528748",
+      "short": "082170",
+      "headsign": "Chelm",
+      "route": "IC",
+      "agency": "PKP Intercity",
+      "first": "Swinoujscie",
+      "last": "Chelm"
+     },
+     "lastAny": "2027-03-31",
+     "n2027": 109,
+     "first2027": "2026-12-13",
+     "last2027": "2027-03-31",
+     "maxDiffMin": 40,
+     "medDiffMin": 14,
+     "ontdStops": 6
     },
     "PKP EN 430 / IC 28170": {
      "trips": 8,
@@ -5209,6 +5692,520 @@
    },
    "n": 50,
    "n2027": 45
+  },
+  "eu-es": {
+   "agencies": [
+    "European Sleeper"
+   ],
+   "matches": {
+    "ES 452": {
+     "trips": 115,
+     "matched": 13,
+     "sample": {
+      "trip_id": "ES-452-2026-12-10",
+      "short": null,
+      "headsign": null,
+      "route": "ES 452",
+      "agency": "European Sleeper",
+      "first": "Praha hl.n.",
+      "last": "Bruxelles-Midi - Brussel-Zuid"
+     },
+     "lastAny": "2027-09-07",
+     "n2027": 114,
+     "first2027": "2026-12-13",
+     "last2027": "2027-09-07",
+     "maxDiffMin": 66,
+     "medDiffMin": 34,
+     "ontdStops": 13
+    },
+    "ES 453": {
+     "trips": 114,
+     "matched": 14,
+     "sample": {
+      "trip_id": "ES-453-2026-12-11",
+      "short": null,
+      "headsign": null,
+      "route": "ES 453",
+      "agency": "European Sleeper",
+      "first": "Bruxelles-Midi - Brussel-Zuid",
+      "last": "Praha hl.n."
+     },
+     "lastAny": "2027-09-06",
+     "n2027": 113,
+     "first2027": "2026-12-14",
+     "last2027": "2027-09-06",
+     "maxDiffMin": 82,
+     "medDiffMin": 57,
+     "ontdStops": 15
+    },
+    "ES 475": {
+     "trips": 115,
+     "matched": 7,
+     "sample": {
+      "trip_id": "ES-475-2026-12-10",
+      "short": null,
+      "headsign": null,
+      "route": "ES 475",
+      "agency": "European Sleeper",
+      "first": "Paris Gare du Nord",
+      "last": "Berlin Gesundbrunnen"
+     },
+     "lastAny": "2027-09-07",
+     "n2027": 114,
+     "first2027": "2026-12-13",
+     "last2027": "2027-09-07",
+     "maxDiffMin": 127,
+     "medDiffMin": 31,
+     "ontdStops": 7
+    }
+   },
+   "debug": {
+    "trips": 687,
+    "sample": [
+     {
+      "trip_id": "ES-400-2026-12-11",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "ES-400",
+      "service_id": "ES-400-2026-12-11",
+      "route": "ES 400",
+      "route_long": "",
+      "type": "105",
+      "agency": "European Sleeper"
+     },
+     {
+      "trip_id": "ES-400-2026-12-16",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "ES-400",
+      "service_id": "ES-400-2026-12-16",
+      "route": "ES 400",
+      "route_long": "",
+      "type": "105",
+      "agency": "European Sleeper"
+     },
+     {
+      "trip_id": "ES-400-2026-12-23",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "ES-400",
+      "service_id": "ES-400-2026-12-23",
+      "route": "ES 400",
+      "route_long": "",
+      "type": "105",
+      "agency": "European Sleeper"
+     },
+     {
+      "trip_id": "ES-400-2026-12-25",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "ES-400",
+      "service_id": "ES-400-2026-12-25",
+      "route": "ES 400",
+      "route_long": "",
+      "type": "105",
+      "agency": "European Sleeper"
+     },
+     {
+      "trip_id": "ES-400-2027-01-01",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "ES-400",
+      "service_id": "ES-400-2027-01-01",
+      "route": "ES 400",
+      "route_long": "",
+      "type": "105",
+      "agency": "European Sleeper"
+     },
+     {
+      "trip_id": "ES-400-2027-01-04",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "ES-400",
+      "service_id": "ES-400-2027-01-04",
+      "route": "ES 400",
+      "route_long": "",
+      "type": "105",
+      "agency": "European Sleeper"
+     },
+     {
+      "trip_id": "ES-400-2027-01-11",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "ES-400",
+      "service_id": "ES-400-2027-01-11",
+      "route": "ES 400",
+      "route_long": "",
+      "type": "105",
+      "agency": "European Sleeper"
+     },
+     {
+      "trip_id": "ES-400-2027-01-15",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "ES-400",
+      "service_id": "ES-400-2027-01-15",
+      "route": "ES 400",
+      "route_long": "",
+      "type": "105",
+      "agency": "European Sleeper"
+     },
+     {
+      "trip_id": "ES-400-2027-01-22",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "ES-400",
+      "service_id": "ES-400-2027-01-22",
+      "route": "ES 400",
+      "route_long": "",
+      "type": "105",
+      "agency": "European Sleeper"
+     },
+     {
+      "trip_id": "ES-400-2027-01-29",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "ES-400",
+      "service_id": "ES-400-2027-01-29",
+      "route": "ES 400",
+      "route_long": "",
+      "type": "105",
+      "agency": "European Sleeper"
+     },
+     {
+      "trip_id": "ES-400-2027-02-01",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "ES-400",
+      "service_id": "ES-400-2027-02-01",
+      "route": "ES 400",
+      "route_long": "",
+      "type": "105",
+      "agency": "European Sleeper"
+     },
+     {
+      "trip_id": "ES-400-2027-02-05",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "ES-400",
+      "service_id": "ES-400-2027-02-05",
+      "route": "ES 400",
+      "route_long": "",
+      "type": "105",
+      "agency": "European Sleeper"
+     },
+     {
+      "trip_id": "ES-400-2027-02-15",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "ES-400",
+      "service_id": "ES-400-2027-02-15",
+      "route": "ES 400",
+      "route_long": "",
+      "type": "105",
+      "agency": "European Sleeper"
+     },
+     {
+      "trip_id": "ES-400-2027-02-17",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "ES-400",
+      "service_id": "ES-400-2027-02-17",
+      "route": "ES 400",
+      "route_long": "",
+      "type": "105",
+      "agency": "European Sleeper"
+     },
+     {
+      "trip_id": "ES-400-2027-02-22",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "ES-400",
+      "service_id": "ES-400-2027-02-22",
+      "route": "ES 400",
+      "route_long": "",
+      "type": "105",
+      "agency": "European Sleeper"
+     },
+     {
+      "trip_id": "ES-400-2027-03-08",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "ES-400",
+      "service_id": "ES-400-2027-03-08",
+      "route": "ES 400",
+      "route_long": "",
+      "type": "105",
+      "agency": "European Sleeper"
+     },
+     {
+      "trip_id": "ES-400-2027-03-12",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "ES-400",
+      "service_id": "ES-400-2027-03-12",
+      "route": "ES 400",
+      "route_long": "",
+      "type": "105",
+      "agency": "European Sleeper"
+     },
+     {
+      "trip_id": "ES-400-2027-03-19",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "ES-400",
+      "service_id": "ES-400-2027-03-19",
+      "route": "ES 400",
+      "route_long": "",
+      "type": "105",
+      "agency": "European Sleeper"
+     },
+     {
+      "trip_id": "ES-400-2027-03-24",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "ES-400",
+      "service_id": "ES-400-2027-03-24",
+      "route": "ES 400",
+      "route_long": "",
+      "type": "105",
+      "agency": "European Sleeper"
+     },
+     {
+      "trip_id": "ES-400-2027-04-02",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "ES-400",
+      "service_id": "ES-400-2027-04-02",
+      "route": "ES 400",
+      "route_long": "",
+      "type": "105",
+      "agency": "European Sleeper"
+     },
+     {
+      "trip_id": "ES-400-2027-04-05",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "ES-400",
+      "service_id": "ES-400-2027-04-05",
+      "route": "ES 400",
+      "route_long": "",
+      "type": "105",
+      "agency": "European Sleeper"
+     },
+     {
+      "trip_id": "ES-400-2027-04-09",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "ES-400",
+      "service_id": "ES-400-2027-04-09",
+      "route": "ES 400",
+      "route_long": "",
+      "type": "105",
+      "agency": "European Sleeper"
+     },
+     {
+      "trip_id": "ES-400-2027-04-12",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "ES-400",
+      "service_id": "ES-400-2027-04-12",
+      "route": "ES 400",
+      "route_long": "",
+      "type": "105",
+      "agency": "European Sleeper"
+     },
+     {
+      "trip_id": "ES-400-2027-04-19",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "ES-400",
+      "service_id": "ES-400-2027-04-19",
+      "route": "ES 400",
+      "route_long": "",
+      "type": "105",
+      "agency": "European Sleeper"
+     },
+     {
+      "trip_id": "ES-400-2027-04-30",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "ES-400",
+      "service_id": "ES-400-2027-04-30",
+      "route": "ES 400",
+      "route_long": "",
+      "type": "105",
+      "agency": "European Sleeper"
+     },
+     {
+      "trip_id": "ES-400-2027-05-14",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "ES-400",
+      "service_id": "ES-400-2027-05-14",
+      "route": "ES 400",
+      "route_long": "",
+      "type": "105",
+      "agency": "European Sleeper"
+     },
+     {
+      "trip_id": "ES-400-2027-05-31",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "ES-400",
+      "service_id": "ES-400-2027-05-31",
+      "route": "ES 400",
+      "route_long": "",
+      "type": "105",
+      "agency": "European Sleeper"
+     },
+     {
+      "trip_id": "ES-400-2027-06-21",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "ES-400",
+      "service_id": "ES-400-2027-06-21",
+      "route": "ES 400",
+      "route_long": "",
+      "type": "105",
+      "agency": "European Sleeper"
+     },
+     {
+      "trip_id": "ES-400-2027-06-25",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "ES-400",
+      "service_id": "ES-400-2027-06-25",
+      "route": "ES 400",
+      "route_long": "",
+      "type": "105",
+      "agency": "European Sleeper"
+     },
+     {
+      "trip_id": "ES-400-2027-06-30",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "ES-400",
+      "service_id": "ES-400-2027-06-30",
+      "route": "ES 400",
+      "route_long": "",
+      "type": "105",
+      "agency": "European Sleeper"
+     },
+     {
+      "trip_id": "ES-400-2027-07-23",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "ES-400",
+      "service_id": "ES-400-2027-07-23",
+      "route": "ES 400",
+      "route_long": "",
+      "type": "105",
+      "agency": "European Sleeper"
+     },
+     {
+      "trip_id": "ES-400-2027-07-26",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "ES-400",
+      "service_id": "ES-400-2027-07-26",
+      "route": "ES 400",
+      "route_long": "",
+      "type": "105",
+      "agency": "European Sleeper"
+     },
+     {
+      "trip_id": "ES-400-2027-07-28",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "ES-400",
+      "service_id": "ES-400-2027-07-28",
+      "route": "ES 400",
+      "route_long": "",
+      "type": "105",
+      "agency": "European Sleeper"
+     },
+     {
+      "trip_id": "ES-400-2027-08-06",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "ES-400",
+      "service_id": "ES-400-2027-08-06",
+      "route": "ES 400",
+      "route_long": "",
+      "type": "105",
+      "agency": "European Sleeper"
+     },
+     {
+      "trip_id": "ES-400-2027-09-01",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "ES-400",
+      "service_id": "ES-400-2027-09-01",
+      "route": "ES 400",
+      "route_long": "",
+      "type": "105",
+      "agency": "European Sleeper"
+     },
+     {
+      "trip_id": "ES-400-2027-09-06",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "ES-400",
+      "service_id": "ES-400-2027-09-06",
+      "route": "ES 400",
+      "route_long": "",
+      "type": "105",
+      "agency": "European Sleeper"
+     },
+     {
+      "trip_id": "ES-400-2026-12-14",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "ES-400",
+      "service_id": "ES-453-2026-12-14",
+      "route": "ES 400",
+      "route_long": "",
+      "type": "105",
+      "agency": "European Sleeper"
+     },
+     {
+      "trip_id": "ES-400-2026-12-28",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "ES-400",
+      "service_id": "ES-453-2026-12-28",
+      "route": "ES 400",
+      "route_long": "",
+      "type": "105",
+      "agency": "European Sleeper"
+     },
+     {
+      "trip_id": "ES-400-2027-01-13",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "ES-400",
+      "service_id": "ES-453-2027-01-13",
+      "route": "ES 400",
+      "route_long": "",
+      "type": "105",
+      "agency": "European Sleeper"
+     },
+     {
+      "trip_id": "ES-400-2027-01-25",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "ES-400",
+      "service_id": "ES-453-2027-01-25",
+      "route": "ES 400",
+      "route_long": "",
+      "type": "105",
+      "agency": "European Sleeper"
+     }
+    ]
+   },
+   "n": 3,
+   "n2027": 3
   },
   "hu-mav-jbb": {
    "agencies": [
@@ -5415,26 +6412,6 @@
      "medDiffMin": 40,
      "ontdStops": 7
     },
-    "CFR IRN 472/IRN 1743": {
-     "trips": 2,
-     "matched": 4,
-     "sample": {
-      "trip_id": "1:36166546",
-      "short": "InterCity 472",
-      "headsign": "Budapest-Keleti",
-      "route": "IC ISTER",
-      "agency": "MÁV Személyszállítási Zrt.",
-      "first": "Bucureşti Nord",
-      "last": "Budapest-Keleti"
-     },
-     "lastAny": "2027-06-06",
-     "n2027": 176,
-     "first2027": "2026-12-13",
-     "last2027": "2027-06-06",
-     "maxDiffMin": 60,
-     "medDiffMin": 16,
-     "ontdStops": 5
-    },
     "CFR IC 472": {
      "trips": 4,
      "matched": 8,
@@ -5454,6 +6431,26 @@
      "maxDiffMin": 60,
      "medDiffMin": 6,
      "ontdStops": 8
+    },
+    "CFR IRN 472/IRN 1743": {
+     "trips": 2,
+     "matched": 4,
+     "sample": {
+      "trip_id": "1:36166546",
+      "short": "InterCity 472",
+      "headsign": "Budapest-Keleti",
+      "route": "IC ISTER",
+      "agency": "MÁV Személyszállítási Zrt.",
+      "first": "Bucureşti Nord",
+      "last": "Budapest-Keleti"
+     },
+     "lastAny": "2027-06-06",
+     "n2027": 176,
+     "first2027": "2026-12-13",
+     "last2027": "2027-06-06",
+     "maxDiffMin": 60,
+     "medDiffMin": 16,
+     "ontdStops": 5
     },
     "MÁV/ÖBB EN 50237": {
      "trips": 6,
@@ -5884,26 +6881,6 @@
      "medDiffMin": 4,
      "ontdStops": 10
     },
-    "FS IC Notte 1959 (P)": {
-     "trips": 22,
-     "matched": 6,
-     "sample": {
-      "trip_id": "IT::VehicleJourney:railTRENITALIA:0083_340083_0_p_34-1959-2E68-0083_p_34-1959-2E68-0083",
-      "short": "1959",
-      "headsign": "",
-      "route": "0083_ICN",
-      "agency": "TRENITALIA",
-      "first": "ROMA TERMINI",
-      "last": "PALERMO CENTRALE"
-     },
-     "lastAny": "2027-06-12",
-     "n2027": 181,
-     "first2027": "2026-12-13",
-     "last2027": "2027-06-12",
-     "maxDiffMin": 115,
-     "medDiffMin": 30,
-     "ontdStops": 6
-    },
     "FS IC Notte 1959 (S)": {
      "trips": 22,
      "matched": 6,
@@ -5922,6 +6899,26 @@
      "last2027": "2027-06-12",
      "maxDiffMin": 115,
      "medDiffMin": 25,
+     "ontdStops": 6
+    },
+    "FS IC Notte 1959 (P)": {
+     "trips": 22,
+     "matched": 6,
+     "sample": {
+      "trip_id": "IT::VehicleJourney:railTRENITALIA:0083_340083_0_p_34-1959-2E68-0083_p_34-1959-2E68-0083",
+      "short": "1959",
+      "headsign": "",
+      "route": "0083_ICN",
+      "agency": "TRENITALIA",
+      "first": "ROMA TERMINI",
+      "last": "PALERMO CENTRALE"
+     },
+     "lastAny": "2027-06-12",
+     "n2027": 181,
+     "first2027": "2026-12-13",
+     "last2027": "2027-06-12",
+     "maxDiffMin": 115,
+     "medDiffMin": 30,
      "ontdStops": 6
     },
     "FS IC Notte 774": {
@@ -6213,6 +7210,242 @@
     "TCDD Taşımacılık A.Ş."
    ],
    "matches": {},
+   "debug": {
+    "trips": 233,
+    "sample": [
+     {
+      "trip_id": "185566",
+      "trip_short_name": "22014",
+      "trip_headsign": "22014 GÜNEY EKSPRESİ",
+      "route_id": "20",
+      "service_id": "GUNEY_ANK_KTL",
+      "route": null,
+      "route_long": "ANKARA GAR - KURTALAN (ANAHAT)",
+      "type": "102",
+      "agency": ""
+     },
+     {
+      "trip_id": "186754",
+      "trip_short_name": "52013",
+      "trip_headsign": "52013 GÜNEY EKSPRESİ",
+      "route_id": "21",
+      "service_id": "GUNEY_KTL_ANK",
+      "route": null,
+      "route_long": "KURTALAN - ANKARA GAR (ANAHAT)",
+      "type": "102",
+      "agency": ""
+     },
+     {
+      "trip_id": "186021",
+      "trip_short_name": "32721",
+      "trip_headsign": "32721 BASMANE-ÖDEMİŞ",
+      "route_id": "80",
+      "service_id": "DAILY",
+      "route": null,
+      "route_long": "İZMİR (BASMANE) - ÖDEMİŞ ŞEHİR (BÖLGESEL)",
+      "type": "106",
+      "agency": ""
+     },
+     {
+      "trip_id": "185775",
+      "trip_short_name": "92009",
+      "trip_headsign": "92009 DOĞU EKSPRESİ",
+      "route_id": "19",
+      "service_id": "DAILY",
+      "route": null,
+      "route_long": "KARS - ANKARA GAR (ANAHAT)",
+      "type": "102",
+      "agency": ""
+     },
+     {
+      "trip_id": "185906",
+      "trip_short_name": "22010",
+      "trip_headsign": "22010 DOĞU EKSPRESİ",
+      "route_id": "17",
+      "service_id": "DAILY",
+      "route": null,
+      "route_long": "ANKARA GAR - KARS (ANAHAT)",
+      "type": "102",
+      "agency": ""
+     },
+     {
+      "trip_id": "186753",
+      "trip_short_name": "22012",
+      "trip_headsign": "22012 VANGÖLÜ EKSPRESİ",
+      "route_id": "22",
+      "service_id": "VANGOLU_ANK_TTV",
+      "route": null,
+      "route_long": "ANKARA GAR - TATVAN GAR (ANAHAT)",
+      "type": "102",
+      "agency": ""
+     },
+     {
+      "trip_id": "185827",
+      "trip_short_name": "32003",
+      "trip_headsign": "32003 17 EYLÜL EKSPRESİ",
+      "route_id": "37",
+      "service_id": "DAILY",
+      "route": null,
+      "route_long": "İZMİR (BASMANE) - BANDIRMA ŞEHİR (ANAHAT)",
+      "type": "102",
+      "agency": ""
+     },
+     {
+      "trip_id": "185829",
+      "trip_short_name": "32004",
+      "trip_headsign": "32004 17 EYLÜL EKSPRESİ",
+      "route_id": "38",
+      "service_id": "DAILY",
+      "route": null,
+      "route_long": "BANDIRMA ŞEHİR - İZMİR (BASMANE) (ANAHAT)",
+      "type": "102",
+      "agency": ""
+     },
+     {
+      "trip_id": "185919",
+      "trip_short_name": "32011",
+      "trip_headsign": "32011 EGE EKSPRESİ",
+      "route_id": "35",
+      "service_id": "DAILY",
+      "route": null,
+      "route_long": "İZMİR (BASMANE) - ESKİŞEHİR (ANAHAT)",
+      "type": "102",
+      "agency": ""
+     },
+     {
+      "trip_id": "185921",
+      "trip_short_name": "72018",
+      "trip_headsign": "72018 EGE EKSPRESİ",
+      "route_id": "36",
+      "service_id": "DAILY",
+      "route": null,
+      "route_long": "ESKİŞEHİR - İZMİR (BASMANE) (ANAHAT)",
+      "type": "102",
+      "agency": ""
+     },
+     {
+      "trip_id": "185931",
+      "trip_short_name": "32001",
+      "trip_headsign": "32001 6 EYLÜL EKSPRESİ",
+      "route_id": "37",
+      "service_id": "DAILY",
+      "route": null,
+      "route_long": "İZMİR (BASMANE) - BANDIRMA ŞEHİR (ANAHAT)",
+      "type": "102",
+      "agency": ""
+     },
+     {
+      "trip_id": "185933",
+      "trip_short_name": "32002",
+      "trip_headsign": "32002 6 EYLÜL EKSPRESİ",
+      "route_id": "38",
+      "service_id": "DAILY",
+      "route": null,
+      "route_long": "BANDIRMA ŞEHİR - İZMİR (BASMANE) (ANAHAT)",
+      "type": "102",
+      "agency": ""
+     },
+     {
+      "trip_id": "185815",
+      "trip_short_name": "52011",
+      "trip_headsign": "52011 VANGÖLÜ EKSPRESİ",
+      "route_id": "23",
+      "service_id": "VANGOLU_TTV_ANK",
+      "route": null,
+      "route_long": "TATVAN GAR - ANKARA GAR (ANAHAT)",
+      "type": "102",
+      "agency": ""
+     },
+     {
+      "trip_id": "185583",
+      "trip_short_name": "72016",
+      "trip_headsign": "72016 GÖLLER EKSPRESİ",
+      "route_id": "1841",
+      "service_id": "DAILY",
+      "route": null,
+      "route_long": "ISPARTA - İZMİR (BASMANE)",
+      "type": "102",
+      "agency": ""
+     },
+     {
+      "trip_id": "185923",
+      "trip_short_name": "32015",
+      "trip_headsign": "32015 GÖLLER EKSPRESİ",
+      "route_id": "1842",
+      "service_id": "DAILY",
+      "route": null,
+      "route_long": "İZMİR (BASMANE) - ISPARTA",
+      "type": "102",
+      "agency": ""
+     },
+     {
+      "trip_id": "185927",
+      "trip_short_name": "72012",
+      "trip_headsign": "72012 GÜLLER EKSPRESİ",
+      "route_id": "1841",
+      "service_id": "DAILY",
+      "route": null,
+      "route_long": "ISPARTA - İZMİR (BASMANE)",
+      "type": "102",
+      "agency": ""
+     },
+     {
+      "trip_id": "185929",
+      "trip_short_name": "32013",
+      "trip_headsign": "32013 GÜLLER EKSPRESİ",
+      "route_id": "1842",
+      "service_id": "DAILY",
+      "route": null,
+      "route_long": "İZMİR (BASMANE) - ISPARTA",
+      "type": "102",
+      "agency": ""
+     },
+     {
+      "trip_id": "185914",
+      "trip_short_name": "22001",
+      "trip_headsign": "22001 ANKARA EKSPRESİ",
+      "route_id": "26",
+      "service_id": "DAILY",
+      "route": null,
+      "route_long": "ANKARA GAR - İSTANBUL(HALKALI) (ANAHAT)",
+      "type": "102",
+      "agency": ""
+     },
+     {
+      "trip_id": "185916",
+      "trip_short_name": "12002",
+      "trip_headsign": "12002 ANKARA EKSPRESİ",
+      "route_id": "27",
+      "service_id": "DAILY",
+      "route": null,
+      "route_long": "İSTANBUL(HALKALI) - ANKARA GAR (ANAHAT)",
+      "type": "102",
+      "agency": ""
+     },
+     {
+      "trip_id": "185823",
+      "trip_short_name": "72013",
+      "trip_headsign": "72013 PAMUKKALE EKSPRESİ",
+      "route_id": "12",
+      "service_id": "DAILY",
+      "route": null,
+      "route_long": "DENİZLİ - ESKİŞEHİR (ANAHAT)",
+      "type": "102",
+      "agency": ""
+     },
+     {
+      "trip_id": "185825",
+      "trip_short_name": "72014",
+      "trip_headsign": "72014 PAMUKKALE EKSPRESİ",
+      "route_id": "11",
+      "service_id": "DAILY",
+      "route": null,
+      "route_long": "ESKİŞEHİR - DENİZLİ (ANAHAT)",
+      "type": "102",
+      "agency": ""
+     }
+    ]
+   },
    "n": 0,
    "n2027": 0
   },
@@ -6225,6 +7458,44 @@
     "Укрзалізниця"
    ],
    "matches": {},
+   "debug": {
+    "trips": 119,
+    "sample": [
+     {
+      "trip_id": "/Rneo+9cQilY20CA4/bqUw",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "/Rneo+9cQilY20CA4/bqUw",
+      "service_id": "/Rneo+9cQilY20CA4/bqUw",
+      "route": "98",
+      "route_long": "",
+      "type": "102",
+      "agency": "Укрзалізниця"
+     },
+     {
+      "trip_id": "/WbAaGVM3kA0blSSNKVq4A",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "/WbAaGVM3kA0blSSNKVq4A",
+      "service_id": "/WbAaGVM3kA0blSSNKVq4A",
+      "route": "27",
+      "route_long": "",
+      "type": "102",
+      "agency": "Укрзалізниця"
+     },
+     {
+      "trip_id": "02djxoT7uffXe6I2havWUQ",
+      "trip_short_name": null,
+      "trip_headsign": null,
+      "route_id": "02djxoT7uffXe6I2havWUQ",
+      "service_id": "02djxoT7uffXe6I2havWUQ",
+      "route": "33",
+      "route_long": "",
+      "type": "102",
+      "agency": "Укрзалізниця"
+     }
+    ]
+   },
    "n": 0,
    "n2027": 0
   }
