@@ -114,10 +114,17 @@ const state = {
   dt: {} as Record<number, number>, // holiday plan: per leg, how many day trains earlier than the latest one
   pins: {} as Record<string, string>, // trip: night train the traveller chose for a leg, key `from~to` → train id
   info: false, // service status page (view=status)
+  allStops: false, // show the small intermediate stations too (small=1)
   dayTrips: false, // trip: also offer plain day journeys as next stop where night trains leave (day=1)
 };
 let map: maplibregl.Map;
 const COLORS = { before: '#C08214', on: '#2E7D4F', after: '#6A4C93', none: '#9AA0A6', accent: '#1E3A5F', bad: '#B3261E', via: '#5E9C76', day: '#7A8794' };
+// each leg of a trip its own colour (validated: adjacent legs and the green candidates stay apart, numbers on pins as second cue)
+const LEG_COLORS = ['#2563C9', '#C8521A', '#B8337F', '#17324F'];
+const legColor = (k: number) => LEG_COLORS[k % LEG_COLORS.length];
+// main cities: night-train hubs, first/last stops of night trains, day-train start cities
+let MAJOR = new Set<string>();
+const major = (id: string) => state.allStops || MAJOR.has(id);
 const RUNS = new Set(['R', 'E', 'U']);
 const STATUS_RANK: Record<string, number> = { R: 0, E: 1, U: 2, S: 3 };
 const CAT_RANK: Record<Category, number> = { on: 0, before: 1, after: 2 };
@@ -308,9 +315,10 @@ function bestPerDestination(deps: Departure[], target: number) {
   });
 }
 
-function pathOf(o: Option): [number, number][] {
+function pathOf(o: Option, simple = false): [number, number][] {
   const st = trips[o.dep.trip]?.stops ?? [];
-  return st.slice(o.dep.idx, o.dest.idx + 1).map((s) => [s[2], s[3]]);
+  const seg = st.slice(o.dep.idx, o.dest.idx + 1);
+  return seg.filter((s, i) => !simple || i === 0 || i === seg.length - 1 || major(s[0] as string)).map((s) => [s[2], s[3]]);
 }
 
 const importance = (id: string) => (HUB_RANK.has(id) ? 1000 - HUB_RANK.get(id)! : cityById.get(id)?.dest ?? 0);
@@ -367,6 +375,7 @@ function readURL() {
   state.end = state.trip && e && /^\d{4}-\d\d-\d\d$/.test(e) && e > state.date ? e : null;
   state.info = p.get('view') === 'status';
   state.dayTrips = !!state.trip && p.get('day') === '1';
+  state.allStops = p.get('small') === '1';
   state.pins = {};
   for (const part of (p.get('train') ?? '').split(',')) {
     const [a, b, id] = part.split('~');
@@ -388,6 +397,7 @@ function writeURL(push = true) {
   p.set('date', state.date);
   if (state.trip && state.end) p.set('end', state.end);
   if (state.trip && state.dayTrips) p.set('day', '1');
+  if (state.allStops) p.set('small', '1');
   const dt = Object.entries(state.dt).filter(([, v]) => v > 0);
   if (state.trip && dt.length) p.set('dt', dt.map(([k, v]) => `${k}:${v}`).join(','));
   const pins = Object.entries(state.pins);
@@ -610,7 +620,7 @@ function highlightRow(id: string | null) {
 // ---------- city names on the map ----------
 // Three layers: hubs always, the cities that matter in the current view, everything else when zoomed in.
 // Drawn as HTML over the map (no font server needed) with a simple greedy collision test.
-type Label = { id: string; prio: number; kind: 'stop' | 'main' | 'hub' | 'minor'; num?: number };
+type Label = { id: string; prio: number; kind: 'stop' | 'main' | 'hub' | 'minor' | 'bg'; num?: number };
 let labels: Label[] = [];
 const labelEls = new Map<string, HTMLElement>();
 const labelShown = new Set<string>();
@@ -640,7 +650,7 @@ function placeLabels() {
   const all: Label[] = [...labels];
   const have = new Set(all.map((l) => l.id));
   // everything else gets a name once you zoom in
-  if (zoom >= 5.5) for (const c of cities) if (onMap(c) && !have.has(c.id)) all.push({ id: c.id, prio: 5000 - c.dest, kind: 'minor' });
+  if (zoom >= 5.5 && state.allStops) for (const c of cities) if (onMap(c) && !have.has(c.id)) all.push({ id: c.id, prio: 5000 - c.dest, kind: 'minor' });
   all.sort((a, b) => a.prio - b.prio);
   const W = map.getContainer().clientWidth, H = map.getContainer().clientHeight;
   const boxes: [number, number, number, number][] = [];
@@ -1960,8 +1970,10 @@ async function renderTrip(stops: Stop[], refit = true) {
   // night trains are the point of the site: plain day journeys are offered only where no direct night train leaves the city
   // that day, or when the traveller turns them on (kept in the link, so a shared trip looks the same)
   const dayOn = state.dayTrips || nNight === 0;
+  const smallCands = allCands.filter((c) => (dayOn || c.kind !== 'day') && !MAJOR.has(c.city));
   const candList = allCands
     .filter((c) => dayOn || c.kind !== 'day')
+    .filter((c) => major(c.city) || (swapping !== null && c.fits))
     .sort((a, b) => KIND_RANK[a.kind] - KIND_RANK[b.kind] || Number(b.fits) - Number(a.fits) || importance(b.city) - importance(a.city));
   const homeLeg = swapping === null && stops.length > 1 && last.city !== home ? await planLeg(last.city, home, pivotDay, stops.length - 1) : null;
   const homeAsked = swapping === null && stops.length > 1 && last.city !== home;
@@ -2070,7 +2082,7 @@ async function renderTrip(stops: Stop[], refit = true) {
         : '';
     const arrTime = !legIn ? '' : legIn.opt ? legIn.opt.dest.time : legIn.day ? hhmm(legIn.day.arr) : legIn.conn ? connBody(legIn.conn).arrTime : '';
     const arr = arrTime ? `<span class="muted small">${esc(shortDate(legArrDay(legIn!)))} ${esc(arrTime)}</span>` : '';
-    return `<li class="stop${swapping === k ? ' swapping' : ''}" data-k="${k}">
+    return `<li class="stop${swapping === k ? ' swapping' : ''}" data-k="${k}" style="--leg:${legColor(k)};--leg-in:${k ? legColor(k - 1) : legColor(0)}">
       <div class="stop-head"><span class="num">${k + 1}</span><span class="name">${esc(cityName(s.city))}</span>${arr}
         ${k > 0 ? `<span class="stop-acts"><button type="button" class="link" data-act="swap" data-k="${k}">${esc(t('trip.swap'))}</button><button type="button" class="x" data-act="remove" data-k="${k}" aria-label="${esc(t('trip.remove'))} ${esc(cityName(s.city))}">×</button></span>` : ''}
       </div>
@@ -2119,7 +2131,10 @@ async function renderTrip(stops: Stop[], refit = true) {
             const tog = dayCands.length && nNight
               ? `<button type="button" class="daytog" data-act="toggleday" aria-pressed="${state.dayTrips}">${esc(state.dayTrips ? t('trip.dayHide') : t('trip.dayShow', { n: dayCands.length }))}</button>`
               : '';
-            return g('night') + g('via') + g('day') + tog;
+            const small = smallCands.length
+              ? `<button type="button" class="daytog" data-act="togglesmall" aria-pressed="${state.allStops}">${esc(state.allStops ? t('trip.smallHide') : t('trip.smallShow', { n: smallCands.length }))}</button>`
+              : '';
+            return g('night') + g('via') + g('day') + small + tog;
           })()}
         </div>`;
 
@@ -2179,6 +2194,8 @@ async function renderTrip(stops: Stop[], refit = true) {
           return render(false);
         case 'toggleday':
           return go({ dayTrips: !state.dayTrips });
+        case 'togglesmall':
+          return go({ allStops: !state.allStops });
         case 'clear':
           return setTrip(null, { undoText: t('trip.removed', { city: t('trip.title') }) });
         case 'home':
@@ -2231,10 +2248,10 @@ async function renderTrip(stops: Stop[], refit = true) {
   const ll = (id: string): [number, number] => [cityById.get(id)!.lon, cityById.get(id)!.lat];
   for (const c of candList) {
     const city = cityById.get(c.city)!;
-    const color = swapping === null || c.fits ? (c.kind === 'night' ? COLORS.on : c.kind === 'via' ? COLORS.via : COLORS.day) : COLORS.none;
+    const color = swapping === null || c.fits ? COLORS.on : COLORS.none;
     const id = routes.length;
-    const line = c.kind === 'day' ? [ll(pivot.city), ll(c.city)] : c.kind === 'via' ? [ll(pivot.city), ...pathOf(c.opt!)] : pathOf(c.opt!);
-    routes.push({ type: 'Feature', id, geometry: { type: 'LineString', coordinates: line }, properties: { color, width: c.kind === 'night' ? 2.4 : 1.4, opacity: c.kind === 'night' ? 0.85 : 0.5, dashed: c.kind === 'via' } });
+    const line = c.kind === 'day' ? [ll(pivot.city), ll(c.city)] : c.kind === 'via' ? [ll(pivot.city), ...pathOf(c.opt!, true)] : pathOf(c.opt!, true);
+    routes.push({ type: 'Feature', id, geometry: { type: 'LineString', coordinates: line }, properties: { color, width: c.kind === 'night' ? 2 : 1.6, opacity: c.kind === 'night' ? 0.8 : 0.7, dashed: c.kind !== 'night' } });
     routeIndex.set(c.city, id);
     feats.push(cityFeature(city, { color, r: 5, opacity: 1 }, i++));
     coords.push([city.lon, city.lat]);
@@ -2242,9 +2259,9 @@ async function renderTrip(stops: Stop[], refit = true) {
   for (const l of plan.legs) {
     const a = cityById.get(stops[l.k].city)!, b = cityById.get(stops[l.k + 1].city)!;
     const night = (coordinates: [number, number][]) =>
-      routes.push({ type: 'Feature', id: routes.length, geometry: { type: 'LineString', coordinates }, properties: { color: COLORS.accent, width: 4, opacity: 0.95 } });
+      routes.push({ type: 'Feature', id: routes.length, geometry: { type: 'LineString', coordinates }, properties: { color: legColor(l.k), width: 5, opacity: 0.95 } });
     const dayLine = (x: string, y: string) =>
-      routes.push({ type: 'Feature', id: routes.length, geometry: { type: 'LineString', coordinates: [ll(x), ll(y)] }, properties: { color: COLORS.day, width: 2.5, opacity: 0.9 } });
+      routes.push({ type: 'Feature', id: routes.length, geometry: { type: 'LineString', coordinates: [ll(x), ll(y)] }, properties: { color: legColor(l.k), width: 3, opacity: 0.9, dashed: true } });
     if (l.opt) night(pathOf(l.opt));
     else if (l.day) dayLine(stops[l.k].city, stops[l.k + 1].city);
     else if (l.conn) {
@@ -2258,24 +2275,22 @@ async function renderTrip(stops: Stop[], refit = true) {
   const lbl: Label[] = [];
   stops.forEach((s, k) => {
     const c = cityById.get(s.city)!;
-    feats.push(cityFeature(c, { color: '#FFFFFF', r: 10, opacity: 1, stroke: COLORS.accent, sw: 2.5 }, i++));
+    feats.push(cityFeature(c, { color: '#FFFFFF', r: 10, opacity: 1, stroke: k ? legColor(k - 1) : legColor(0), sw: 2.5 }, i++));
     coords.push([c.lon, c.lat]);
     lbl.push({ id: s.city, prio: k, kind: 'stop', num: k + 1 });
   });
   for (const c of candList) lbl.push({ id: c.city, prio: 100 + (1000 - importance(c.city) / 2), kind: 'main' });
   setMapData(feats, routes);
-  setLabels([...lbl, ...hubLabels(new Set(lbl.map((l) => l.id)))]);
+  setLabels([...lbl, ...hubLabels(new Set(lbl.map((l) => l.id))).map((l) => ({ ...l, kind: 'bg' as const }))]);
   setLegend(
     swapping !== null && nextStop
-      ? [[COLORS.accent, t('trip.legend.leg')], [COLORS.on, t('trip.legend.fits')], [COLORS.none, t('trip.legend.other')]]
+      ? [[legColor(0), t('trip.legend.leg')], [COLORS.on, t('trip.legend.fits')], [COLORS.none, t('trip.legend.other')]]
       : [
-          [COLORS.accent, t('trip.legend.leg')],
+          ...plan.legs.slice(0, 4).map((l) => [legColor(l.k), `${l.k + 1}–${l.k + 2}`] as LegendItem),
           [COLORS.on, t('trip.legend.next')],
-          [COLORS.via, t('trip.legend.via')],
-          ...(dayCands.length
-            ? [nNight
-                ? ([COLORS.day, t('trip.legend.dayN', { n: dayCands.length }), { pressed: dayOn, onToggle: () => go({ dayTrips: !state.dayTrips }) }] as LegendItem)
-                : ([COLORS.day, t('trip.legend.dayN', { n: dayCands.length })] as LegendItem)]
+          ...(smallCands.length ? [[COLORS.none, t('trip.legend.smallN', { n: smallCands.length }), { pressed: state.allStops, onToggle: () => go({ allStops: !state.allStops }) }] as LegendItem] : []),
+          ...(dayCands.length && nNight
+            ? [[COLORS.day, t('trip.legend.dayN', { n: dayCands.length }), { pressed: dayOn, onToggle: () => go({ dayTrips: !state.dayTrips }) }] as LegendItem]
             : []),
         ]
   );
@@ -2780,6 +2795,8 @@ export async function start() {
     trips = tr;
     agencies = ag;
     for (const x of cities) cityById.set(x.id, x);
+    MAJOR = new Set([...cfg.hubs, ...cfg.daycities.map((d) => d.id)]);
+    for (const tr of Object.values(trips)) { const st = tr.stops; if (st.length) { MAJOR.add(st[0][0] as string); MAJOR.add(st[st.length - 1][0] as string); } }
     // start cities without a night train of their own (Aarhus, Aalborg), reached by day trains to a hub
     for (const x of cfg.daycities) if (!cityById.has(x.id)) { const c = { ...x, trips: 0, dest: 0 }; cities.push(c); cityById.set(c.id, c); }
   } catch (e) {
