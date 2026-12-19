@@ -188,6 +188,30 @@
       "attribution": "livetransport.eu"
     },
     {
+      "id": "at-railway",
+      "country": "AT",
+      "name": "Mobilitätsverbünde Österreich, Railway Current Reference Data (GTFS)",
+      "kind": "official",
+      "urls": [
+        "https://data.mobilitaetsverbuende.at/api/public/v1/data-sets/66/{year}/file"
+      ],
+      "headers": {
+        "accept": "application/zip"
+      },
+      "oidc": {
+        "token": "https://user.mobilitaetsverbuende.at/auth/realms/dbp-public/protocol/openid-connect/token",
+        "clientId": "dbp-public-ui",
+        "userEnv": "MVO_USERNAME",
+        "passEnv": "MVO_PASSWORD"
+      },
+      "page": "https://data.mobilitaetsverbuende.at/",
+      "licence": "Mobilitätsverbünde Österreich terms of use (commercial use allowed with attribution)",
+      "attribution": "Data source: Mobilitätsverbünde Österreich OG - data.mobilitaetsverbuende.at",
+      "terms": "https://mobilitaetsverbuende.atlassian.net/wiki/spaces/DBP/pages/185237505/Terms+of+Use",
+      "transitous": "at / Railway-Current-Reference-Data-2026 and -2027",
+      "note": "One file per timetable year ({year}); ÖBB (incl. Intercity bus), WESTbahn, GYSEV, Montafonerbahn, ÖGEG. Downloads need a free account: login via OpenID Connect with GitHub secrets MVO_USERNAME / MVO_PASSWORD, and the licence must be accepted once on the website. The terms ask users to tell services@mobilitaetsverbuende.at about applications using the data."
+    },
+    {
       "id": "ch-sbb",
       "country": "CH",
       "name": "opentransportdata.swiss, Swiss timetable (GTFS)",
