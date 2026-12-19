@@ -1,5 +1,5 @@
 {
-  "_comment": "Official day-train timetables (GTFS) imported by scripts/build-daytrains.mjs. One entry per feed; a country can have several. urls are tried in order; secret = name of an environment variable (GitHub secret) put in where a url says {secret}; minHours = fetch at most this often (download quotas). {year} in a url = a feed in one file per timetable year (this year's and next year's file are read and merged). agencies.include / agencies.exclude are case-insensitive regexes on agency_name (only rail routes are read anyway: route_type 2 and 100-117 except 109 suburban). Where the feeds live comes from the Transitous feed list (CC0, github.com/public-transport/transitous/tree/main/feeds), checked 2026-12-09; the files are downloaded from the sources themselves. kind: official = published by the operator or a national access point; converted = official data converted to GTFS by a volunteer; community = built by volunteers from official data.",
+  "_comment": "Official day-train timetables (GTFS) imported by scripts/build-daytrains.mjs. One entry per feed; a country can have several. urls are tried in order; secret = name of an environment variable (GitHub secret) put in where a url says {secret}; minHours = fetch at most this often (download quotas). {year} in a url = a feed in one file per timetable year (this year's and next year's file are read and merged). agencies.include / agencies.exclude are case-insensitive regexes on agency_name (only rail routes are read anyway: route_type 2 and 100-117 except 109 suburban). Where the feeds live comes from the Transitous feed list (CC0, github.com/public-transport/transitous/tree/main/feeds), checked 2026-12-09; the files are downloaded from the sources themselves. kind: official = published by the operator or a national access point; converted = official data converted to GTFS by a volunteer; community = built by volunteers from official data. stations: extra day-train stations matched to a night-train city (see build-daytrains.mjs).",
   "feeds": [
     {
       "id": "eurostar",
@@ -203,6 +203,46 @@
       "note": "One file per timetable year ({year}); file downloads need no registration (terms checked 2026-12-12). The whole Swiss network incl. buses, so the file is large."
     },
     {
+      "id": "dk-rejseplan",
+      "country": "DK",
+      "name": "Rejseplan, Danish timetable (GTFS)",
+      "kind": "official",
+      "urls": [
+        "https://www.rejseplanen.info/labs/GTFS.zip"
+      ],
+      "page": "https://labs.rejseplan.dk/hc/articles/21955284037405",
+      "licence": "CC BY 4.0",
+      "attribution": "Rejseplanen",
+      "terms": "https://labs.rejseplan.dk/hc/da/articles/21553298043165-Retningslinjer-for-Labs",
+      "note": "Free download without registration since 18 December 2026 (Rejseplan Labs). Updated about every 14 days, at least 2 months ahead (the file of 14 December 2026 runs to 10 March 2027). Has DSB's EuroCity Express and the railjets to Hamburg, Berlin and Prague, Snälltåget and Öresundståg, but no DB or SJ trains. Before de-fv so DSB's own times win for Danish trains. legsTouch keeps only legs with an end in Denmark: the railjets' Hamburg–Berlin–Prague part is listed under DSB here and is left to the German feed. Snälltåget's night trains (300/301 Malmö–Berlin, 304/305 Malmö–Innsbruck) are skipped; they are in the night-train data. works = the 2027 works on the Copenhagen–Hamburg line, as on the hand-checked Danish legs.",
+      "legsTouch": "-dk$",
+      "cutAfterMidnight": true,
+      "skipTrips": {
+        "Snälltåget": "^0*30[0-5]$"
+      },
+      "agencyNames": {
+        "Skånetrafiken": "Öresundståg",
+        "Snälltåget AB": "Snälltåget"
+      },
+      "works": [
+        {
+          "pairs": "^([a-z-]+-dk\\|(hamburg|berlin)-de|(hamburg|berlin)-de\\|[a-z-]+-dk)$",
+          "from": "2027-03-15",
+          "to": "2027-08-31",
+          "en": "Spring and summer 2027: the sources disagree. DB says there will be no through EuroCity trains between Hamburg and Copenhagen from mid-March to the end of July 2027 and that a replacement is being planned. seat61 has rail replacement buses between Padborg and Kolding, Odense and Copenhagen from 20 March to 2 July. DSB has buses on parts of the line from spring through summer, but also a EuroCity every two hours from March. Check Rejseplanen before you travel.",
+          "da": "Forår og sommer 2027: kilderne er uenige. DB skriver, at der ikke kører gennemgående EuroCity-tog mellem Hamborg og København fra midt i marts til slut juli 2027, og at et erstatningstilbud er på vej. seat61 har togbus mellem Padborg og Kolding, Odense og København fra 20. marts til 2. juli. DSB har togbus på dele af strækningen fra foråret til og med sommeren, men også EuroCity hver anden time fra marts. Tjek Rejseplanen før rejsen.",
+          "source": "https://www.deutschebahn.com/de/presse/presse-regional/pr-hamburg-de/aktuell/presseinformationen-regional/Update-Fahrplan-2027-14109180"
+        }
+      ],
+      "train": {
+        "stripZeros": true,
+        "agencyLabel": {
+          "Snälltåget": "Snälltåget",
+          "Öresundståg": "Öresundståg"
+        }
+      }
+    },
+    {
       "id": "de-fv",
       "country": "DE",
       "name": "gtfs.de, German long-distance rail (GTFS from DELFI)",
@@ -236,6 +276,32 @@
         "186": "Skånetrafik (Pågatåg)",
         "187": "Västtrafik (Västtågen)"
       }
+    }
+  ],
+  "stations": [
+    {
+      "city": "kobenhavn-dk",
+      "name": "København H",
+      "lat": 55.672907,
+      "lon": 12.565471,
+      "main": true,
+      "note": "Rejseplan stop 8600626; the night-train data only has Kastrup and København Syd"
+    },
+    {
+      "city": "hamburg-de",
+      "name": "Hamburg Hbf",
+      "lat": 53.552305,
+      "lon": 10.006334,
+      "main": true,
+      "note": "railjets call at Altona and Hbf"
+    },
+    {
+      "city": "berlin-de",
+      "name": "Berlin Hbf",
+      "lat": 52.5250839,
+      "lon": 13.369402,
+      "main": true,
+      "note": "railjets call at Spandau, Hbf and Südkreuz"
     }
   ]
 }
