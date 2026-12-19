@@ -41,6 +41,8 @@ jobs:
         run: npm run daytrains
         env:
           TRAFIKLAB_KEY: ${{ secrets.TRAFIKLAB_KEY }}
+          MVO_USERNAME: ${{ secrets.MVO_USERNAME }}
+          MVO_PASSWORD: ${{ secrets.MVO_PASSWORD }}
       - name: Build site
         run: npm run build
         env:

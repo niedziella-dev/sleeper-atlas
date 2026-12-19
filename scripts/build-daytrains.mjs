@@ -171,6 +171,27 @@ const RESOLVERS = {
   },
 };
 
+// Feeds behind a user login (Mobilitätsverbünde Österreich): an OpenID Connect password grant with the user name
+// and password from environment variables (GitHub secrets). The token is fetched once per run and only sent as a header.
+const TOKENS = new Map();
+async function oidcToken(o) {
+  const key = `${o.token}|${o.clientId}`;
+  if (TOKENS.has(key)) return TOKENS.get(key);
+  const user = process.env[o.userEnv], pass = process.env[o.passEnv];
+  if (!user || !pass) throw new Error(`no login: environment variables ${o.userEnv} / ${o.passEnv} are not set`);
+  const body = new URLSearchParams({ grant_type: 'password', client_id: o.clientId, username: user, password: pass, scope: o.scope ?? 'openid' });
+  const res = await fetch(o.token, { method: 'POST', body, headers: { 'content-type': 'application/x-www-form-urlencoded' }, signal: AbortSignal.timeout(60000) });
+  if (!res.ok) {
+    let why = '';
+    try { const j = await res.json(); why = [j.error, j.error_description].filter(Boolean).join(': '); } catch {}
+    throw new Error(`login failed: HTTP ${res.status}${why ? ` (${why})` : ''}`);
+  }
+  const tok = (await res.json()).access_token;
+  if (!tok) throw new Error('login failed: no access_token in the answer');
+  TOKENS.set(key, tok);
+  return tok;
+}
+
 async function download(feed) {
   await mkdir(FEED_DIR, { recursive: true });
   const zip = path.join(FEED_DIR, `${feed.id}.zip`);
@@ -194,12 +215,20 @@ async function download(feed) {
   // in between the cached file is used without asking the server (a conditional request counts as a call too)
   if (feed.minHours && haveZip && prev.fetched && Date.now() - Date.parse(prev.fetched) < feed.minHours * 3600000)
     return { zip, url: prev.url, lastModified: prev.lastModified ?? null, fetched: prev.fetched, notModified: true };
+  let bearer = null;
+  if (feed.oidc) {
+    try { bearer = await oidcToken(feed.oidc); } catch (e) {
+      if (haveZip) return { zip, url: prev.url, lastModified: prev.lastModified ?? null, fetched: prev.fetched, stale: true, errors: [e.message] };
+      throw e;
+    }
+  }
   for (const url0 of feed.urls) {
     let url = url0;
     try {
       if (feed.resolve) url = await RESOLVERS[feed.resolve](url0);
       const realUrl = secret ? url.replaceAll('{secret}', encodeURIComponent(secret)) : url;
       const headers = { 'user-agent': 'sleeper-atlas-build (+https://github.com/niedziella-dev/sleeper-atlas)', ...(feed.headers ?? {}) };
+      if (bearer) headers.authorization = `Bearer ${bearer}`;
       if (haveZip && prev.url === url) {
         if (prev.etag) headers['if-none-match'] = prev.etag;
         if (prev.lastModified) headers['if-modified-since'] = prev.lastModified;
@@ -219,7 +248,9 @@ async function download(feed) {
       await writeFile(metaFile, JSON.stringify(info));
       return { zip, ...info };
     } catch (e) {
-      errors.push(`${url}: ${secret ? e.message.replaceAll(secret, '***') : e.message}`);
+      let msg = secret ? e.message.replaceAll(secret, '***') : e.message;
+      if (bearer) msg = msg.replaceAll(bearer, '***');
+      errors.push(`${url}: ${msg}`);
     }
   }
   if (haveZip) return { zip, url: prev.url, lastModified: prev.lastModified ?? null, fetched: prev.fetched, stale: true, errors };
