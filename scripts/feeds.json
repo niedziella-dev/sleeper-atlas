@@ -276,6 +276,36 @@
         "186": "Skånetrafik (Pågatåg)",
         "187": "Västtrafik (Västtågen)"
       }
+    },
+    {
+      "id": "cz-czptt",
+      "country": "CZ",
+      "name": "CZPTT, Czech national rail timetable (GTFS by motis.obehy.cz)",
+      "kind": "converted",
+      "urls": [
+        "https://motis.obehy.cz/get-feeds/cz-czptt-gtfs.zip"
+      ],
+      "page": "https://www.transit.land/feeds/f-czptt~cz",
+      "licence": "CC0 1.0",
+      "attribution": "Správa železnic (CIS JŘ / CZPTT), GTFS conversion by motis.obehy.cz",
+      "transitous": "cz / CZPTT",
+      "note": "Volunteer conversion of the state's rail timetable data (CZPTT). CC0 for the conversion per Transitous; the licence of the official XML from Správa železnic is not verified (checked 2026-12-12)."
+    },
+    {
+      "id": "it-trenitalia",
+      "country": "IT",
+      "name": "Trenitalia (GTFS converted from Trenitalia's NeTEx on Italy's NAP)",
+      "kind": "converted",
+      "urls": [
+        "https://raw.githubusercontent.com/deryclem/trenitalia-gtfs/main/gtfs-trenitalia.zip"
+      ],
+      "page": "https://github.com/deryclem/trenitalia-gtfs",
+      "licence": "CC BY 4.0",
+      "attribution": "GTFS © Clément Desouche (deryclem/trenitalia-gtfs), adapted from Trenitalia S.p.A. NeTEx data via Italy's National Access Point (CCISS / MIT)",
+      "note": "Volunteer conversion, updated weekly (Mondays). Source: Trenitalia NeTEx level 1 on the NAP (https://www.cciss.it/nap/mmtis/public/en/catalog/Dataset/1077621); the NAP states no licence for the raw data. Frecciarossa, Frecciargento, Frecciabianca, IC, EC and regional trains; Italo is not in any open feed.",
+      "agencyNames": {
+        "TRENITALIA": "Trenitalia"
+      }
     }
   ],
   "stations": [
