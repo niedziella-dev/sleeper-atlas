@@ -954,8 +954,10 @@ type Port = { leg: DayLeg; trains: DayTrip[]; onward: Onward[] };
 async function portsFrom(from: string, day: number): Promise<Port[]> {
   if (!cfg.portStarts.includes(from) || day < 0 || day >= meta.days) return [];
   const out: Port[] = [];
-  await Promise.all(dayLegsFrom(from).map((l) => departuresFrom(l.to)));
-  for (const leg of dayLegsFrom(from)) {
+  // only the hubs (src/data/hubs.json): an imported timetable also has every station on the way (Padborg, Lund)
+  const legs = dayLegsFrom(from).filter((l) => cfg.hubs.includes(l.to));
+  await Promise.all(legs.map((l) => departuresFrom(l.to)));
+  for (const leg of legs) {
     const deps = await departuresFrom(leg.to);
     if (!deps.length) continue;
     const trains = dayTrains(leg, day).filter((x) => x.arr < 24 * 60);
@@ -978,7 +980,22 @@ async function portsFrom(from: string, day: number): Promise<Port[]> {
     const onward = [...best.values()].sort((a, b) => importance(b.o.dest.city) - importance(a.o.dest.city));
     out.push({ leg, trains, onward });
   }
-  return out.sort((a, b) => b.onward.length - a.onward.length);
+  // one card per hub: an imported timetable can have several legs to one city (Hamburg Hbf and Altona, DSB and
+  // Snälltåget); their trains and onward night trains are shown together, the leg with most trains names the card
+  const byCity = new Map<string, Port>();
+  for (const p of out) {
+    const q = byCity.get(p.leg.to);
+    if (!q) { byCity.set(p.leg.to, p); continue; }
+    const onward = new Map(q.onward.map((x) => [x.o.dest.city, x]));
+    for (const x of p.onward) { const y = onward.get(x.o.dest.city); if (!y || x.via > y.via) onward.set(x.o.dest.city, x); }
+    byCity.set(p.leg.to, {
+      leg: p.trains.length > q.trains.length ? p.leg : q.leg,
+      // the same departure in two legs (to Altona on some dates, to Hbf on others): the earliest arrival
+      trains: [...q.trains, ...p.trains].sort((a, b) => a.dep - b.dep || a.arr - b.arr).filter((x, i, all) => !i || all[i - 1].dep !== x.dep),
+      onward: [...onward.values()].sort((a, b) => importance(b.o.dest.city) - importance(a.o.dest.city)),
+    });
+  }
+  return [...byCity.values()].sort((a, b) => b.onward.length - a.onward.length);
 }
 function portsHtml(from: string, ports: Port[], day: number) {
   if (!ports.length) return '';

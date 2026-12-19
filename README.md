@@ -61,4 +61,4 @@ A destination counts as a night you sleep through when the train arrives 05:00�
 
 ## Credits
 
-Timetables: [Open Night Train Database](https://github.com/Back-on-Track-eu/night-train-data) by Back-on-Track, ODbL 1.0. Day trains: the sources and licences listed in `scripts/feeds.json` (SNCF Voyageurs ODbL, Fintraffic CC BY 4.0, Entur NLOD, OpenOV CC0, NMBS-SNCB CC BY 4.0, HŽPP, Informatică Feroviară OGL-ROU, ŽSR, NAP Slovenia CC BY-SA 4.0, gtfs.kasznia.net CC BY 4.0, livetransport.eu CC BY 4.0). Map: [Natural Earth](https://www.naturalearthdata.com/) (public domain).
+Timetables: [Open Night Train Database](https://github.com/Back-on-Track-eu/night-train-data) by Back-on-Track, ODbL 1.0. Day trains: the sources and licences listed in `scripts/feeds.json` (SNCF Voyageurs ODbL, Fintraffic CC BY 4.0, Entur NLOD, OpenOV CC0, NMBS-SNCB CC BY 4.0, HŽPP, Informatică Feroviară OGL-ROU, ŽSR, NAP Slovenia CC BY-SA 4.0, gtfs.kasznia.net CC BY 4.0, livetransport.eu CC BY 4.0, Rejseplanen CC BY 4.0). Map: [Natural Earth](https://www.naturalearthdata.com/) (public domain).

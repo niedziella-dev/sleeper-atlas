@@ -57,6 +57,13 @@ const meta = JSON.parse(await readFile(path.join(OUT, 'meta.json'), 'utf8'));
 const START = meta.start;
 const DAYS = meta.days;
 const stations = JSON.parse(await readFile(path.join(CACHE, 'ontd-stations.json'), 'utf8'));
+// Day-train stations that are not night-train stations but belong to a city the site plans with: the start cities
+// without a night train (src/data/daycities.json: Aarhus, Aalborg) and main stations missing from the night-train
+// data (scripts/feeds.json "stations": København H). name null = use the feed's own stop name.
+for (const c of JSON.parse(await readFile(path.join(ROOT, 'src/data/daycities.json'), 'utf8')).cities) stations.push({ city: c.id, name: null, lat: c.lat, lon: c.lon });
+// main: true = the station a trip's times are taken from when it calls at several stations of the city (København H,
+// Hamburg Hbf, Berlin Hbf), so the railjet is shown from Hamburg Hbf 12:28 and not Altona 12:58.
+for (const s of config.stations ?? []) stations.push({ city: s.city, name: s.name ?? null, lat: s.lat, lon: s.lon, main: !!s.main });
 // Only legs that start or end in a hub (src/data/hubs.json) are kept: that covers day journeys between the
 // cities people plan with and the day train from a hub to a smaller town; keeping all legs between all
 // night-train towns triples the file (6.6 MB). --all keeps every leg.
@@ -139,7 +146,7 @@ function cityAt(lat, lon) {
     const d = dist(lat, lon, s.lat, s.lon);
     if (d <= bd) { bd = d; best = s; }
   }
-  return best ? { city: best.city, name: best.name, d: bd } : null;
+  return best ? { city: best.city, name: best.name, d: bd, main: best.main && bd <= SAME_STATION_M } : null;
 }
 // Within this distance a feed stop is the same station as the night-train station: use the ONTD name, so the
 // site does not report a station change between "Amsterdam-Centraal" (Eurostar) and "Amsterdam Centraal" (ONTD)
@@ -259,9 +266,12 @@ async function readFeed(feed, dir, P = '') {
   });
 
   const trips = new Map(); // id -> { route, service, name }
+  // skipTrips: { agency name: trip-number regex } to leave out, for night trains whose names say nothing
+  // (Snälltåget 300/301/304/305 in Rejseplan's feed)
+  const skip = new Map(Object.entries(feed.skipTrips ?? {}).map(([k, v]) => [k, new RegExp(v)]));
   await eachRow(path.join(dir, 'trips.txt'), ['trip_id', 'route_id', 'service_id', 'trip_short_name', 'trip_headsign'], (r) => {
     const route = routes.get(P + r.route_id);
-    if (!route || NIGHT.test(r.trip_short_name)) return;
+    if (!route || NIGHT.test(r.trip_short_name) || skip.get(agencies.get(route.agency)?.name)?.test(r.trip_short_name)) return;
     const num = feed.train?.number === 'headsign' ? r.trip_headsign : r.trip_short_name;
     trips.set(P + r.trip_id, { route, service: P + r.service_id, num });
   });
@@ -322,7 +332,7 @@ async function readFeed(feed, dir, P = '') {
     const parent = parents.get(P + r.parent_station);
     if (busType(r.vehicle_type) || parent?.bus || BUS_STOP.test(r.stop_name) || BUS_STOP.test(parent?.name ?? '')) continue;
     const m = cityAt(lat, lon);
-    if (m) stopCity.set(P + r.stop_id, { city: m.city, name: m.d <= SAME_STATION_M ? m.name : parent?.name || r.stop_name });
+    if (m) stopCity.set(P + r.stop_id, { city: m.city, name: m.d <= SAME_STATION_M && m.name ? m.name : parent?.name || r.stop_name, main: !!m.main });
   }
   pending.length = 0;
 
@@ -335,7 +345,13 @@ async function readFeed(feed, dir, P = '') {
     const tid = P + r.trip_id;
     if (!trips.has(tid)) return;
     const arr = toMin(r.arrival_time || r.departure_time), dep = toMin(r.departure_time || r.arrival_time);
-    if (Math.max(arr ?? 0, dep ?? 0) >= 24 * 60) late.add(tid);
+    if (Math.max(arr ?? 0, dep ?? 0) >= 24 * 60) {
+      // cutAfterMidnight: keep the trip and drop only its stops after midnight. For feeds without night trains
+      // (or with skipTrips), where a late-running day train should still count on its day (Rejseplan: the 18:50
+      // from Hamburg reaches Copenhagen after midnight on some dates)
+      if (feed.cutAfterMidnight) return;
+      late.add(tid);
+    }
     if (productRe && !product.has(tid)) {
       const m = productRe.exec(r.stop_id);
       if (m) product.set(tid, m[1].trim());
@@ -343,7 +359,7 @@ async function readFeed(feed, dir, P = '') {
     const sc = stopCity.get(P + r.stop_id);
     if (!sc || arr === null || dep === null) return;
     if (!tripStops.has(tid)) tripStops.set(tid, []);
-    tripStops.get(tid).push([+r.stop_sequence, sc.city, sc.name, arr, dep]);
+    tripStops.get(tid).push([+r.stop_sequence, sc.city, sc.name, arr, dep, sc.main]);
   });
 
   return { agencies, feedInfo, routeTypes, trips, services, perDay, lastYmd, firstYmd: firstYmd === '99999999' ? '' : firstYmd, stopCity, tripStops, late, product };
@@ -483,6 +499,10 @@ for (const feed of config.feeds) {
     if (!out.ok) throw new Error('no rail trains in the date window');
 
     // legs between night-train cities
+    // legsTouch: keep only legs with an end in these cities (Rejseplan's feed has the whole railjet to Prague under
+    // DSB; Hamburg–Berlin is left to the German feed). works: planned works copied onto the legs whose from|to matches
+    const touch = feed.legsTouch ? new RegExp(feed.legsTouch) : null;
+    const works = (feed.works ?? []).map(({ pairs, ...w }) => ({ re: new RegExp(pairs), w }));
     let nLegs = 0;
     const cities = new Set();
     for (const [tripId, stops] of f.tripStops) {
@@ -491,18 +511,28 @@ for (const feed of config.feeds) {
       const days = f.services.get(t.service);
       if (!days?.size) continue;
       stops.sort((a, b) => a[0] - b[0]);
-      // one stop per city (first arrival, last departure)
+      // one stop per city: the main station when the trip calls there, else first arrival and last departure,
+      // each with the station it belongs to
       const seq = [];
       for (const s of stops) {
         const prev = seq[seq.length - 1];
-        if (prev && prev.city === s[1]) prev.dep = s[4];
-        else seq.push({ city: s[1], station: s[2], arr: s[3], dep: s[4] });
+        if (prev && prev.city === s[1]) {
+          if (prev.main) continue;
+          if (s[5]) Object.assign(prev, { arrStation: s[2], arr: s[3], depStation: s[2], dep: s[4], main: true });
+          else Object.assign(prev, { depStation: s[2], dep: s[4] });
+        } else seq.push({ city: s[1], arrStation: s[2], arr: s[3], depStation: s[2], dep: s[4], main: s[5] });
       }
       if (seq.length < 2) continue;
       const ag = f.agencies.get(t.route.agency);
       const prod = f.product.get(tripId);
       if (prod && NIGHT.test(prod)) continue;
-      const train = feed.train?.label
+      // stripZeros: Rejseplan writes train numbers as 000391; agencyLabel: a label instead of a route name that is
+      // only a line number (Snälltåget 083, Öresundståg 802)
+      if (feed.train?.stripZeros && t.num) t.num = t.num.replace(/^0+(?=\d)/, '');
+      const agLabel = feed.train?.agencyLabel?.[ag?.name ?? ''];
+      const train = agLabel
+        ? `${agLabel} ${t.num ?? ''}`.trim()
+        : feed.train?.label
         ? `${feed.train.label} ${(/(\d+)\D*$/.exec(t.num || t.route.short || '') ?? [])[1] ?? ''}`.trim()
         : prod
         ? [prod.replace(/^Train /, ''), t.num].filter(Boolean).join(' ')
@@ -515,20 +545,23 @@ for (const feed of config.feeds) {
           const b = seq[j];
           if (b.arr - a.dep > MAX_LEG_MIN || b.arr <= a.dep) break;
           if (HUBS && !HUBS.has(a.city) && !HUBS.has(b.city)) continue;
+          if (touch && !touch.test(a.city) && !touch.test(b.city)) continue;
           const pk = `${a.city}|${b.city}`, tk = `${a.dep}|${b.arr}`;
           if (!pairTimes.has(pk)) pairTimes.set(pk, new Map());
           const owner = pairTimes.get(pk).get(tk);
           if (owner && owner !== feed.id) continue;
           pairTimes.get(pk).set(tk, feed.id);
           // one leg per station pair and operator, so each train keeps its own operator, source and booking link
-          const key = `${a.city}|${b.city}|${a.station}|${b.station}|${feed.id}|${ag?.name ?? ''}`;
+          const key = `${a.city}|${b.city}|${a.depStation}|${b.arrStation}|${feed.id}|${ag?.name ?? ''}`;
           let leg = legs.get(key);
           if (!leg) {
             leg = {
               from: a.city, to: b.city, operator: ag?.name ?? feed.attribution, url: ag?.url || feed.page, source: feed.page,
-              feed: feed.id, checked: built.slice(0, 10), fromStation: a.station, toStation: b.station,
+              feed: feed.id, checked: built.slice(0, 10), fromStation: a.depStation, toStation: b.arrStation,
               validTo: out.fullUntil, _times: new Map(),
             };
+            const wk = works.find((x) => x.re.test(`${a.city}|${b.city}`));
+            if (wk) leg.works = wk.w;
             legs.set(key, leg);
             nLegs++;
           }
